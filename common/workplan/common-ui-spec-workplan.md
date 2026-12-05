@@ -3,18 +3,19 @@
 | Revision | Date | Author | Summary |
 |---|---|---|---|
 | 0.1 | 2026-12-01 | CodeBuddy (AI) | Initial shared workplan for `UI-CMN-001`. Phase C0 specification work is complete; module work is planned. |
+| 0.2 | 2026-12-03 | opencode (AI) | Phase C1 scope expanded to a project-neutral module catalogue. Tasks renumbered and mapped to the revised `WP-AH-001` Phase 1. |
 
 **Document ID:** `WP-CMN-001`  
 **Scope:** shared UI design in `common/`  
-**Status:** 🟢 APPROVED — Phase C0 complete; Phase C1 and Phase C2 planned  
+**Status:** 🟢 APPROVED — Phase C0 complete; Phase C1 approved; Phase C2 planned  
 **Created:** 2026-12-01  
-**Last revised:** 2026-12-01  
+**Last revised:** 2026-12-03  
 **Controlling documents:** `AGENTS.md` §3, §15, §18; `WP-AH-001`  
-**Approval gate:** Phase C1 starts only after `WP-AH-001` Phase 1 starts under a new owner instruction.
+**Approval gate:** The owner approved the revised Phase 1 scope on 2026-12-03. Execute `TC1.1` to `TC1.7` in task-table order. Phase C2 starts after `TC1.7` and the project build in `WP-AH-001` `T1.9`.
 
 ## 1. Title and description
 
-This workplan controls the shared UI design that more than one dashboard or engineering page uses.
+This workplan controls the shared UI design that more than one project uses.
 `AGENTS.md` §3 requires a workplan in `common/workplan/` for a shared design. `WP-AH-001` holds the
 project implementation tasks and points to this plan.
 
@@ -30,6 +31,7 @@ project pages. Phase 0.1 of `WP-AH-001` delivers the first part only.
 5. Build shared modules once and inline them at build time.
 6. Test every shared module in `common/test/`.
 7. Rebuild and retest every project that uses a changed module.
+8. Maintain a project-neutral module catalogue in `common/README.md` with available / planned / deferred status.
 
 ## 3. Scope summary
 
@@ -39,9 +41,9 @@ project pages. Phase 0.1 of `WP-AH-001` delivers the first part only.
 | `S-C02` | Define `UI-CMN-####` IDs and owner documents | Governance | ✅ COMPLETE | Phase C0 |
 | `S-C03` | Record the boundary with `AGENTS.md` §18 and `SPEC-AH-002` | Governance | ✅ COMPLETE | Phase C0 |
 | `S-C04` | Create this shared workplan | Governance | ✅ COMPLETE | Phase C0 |
-| `S-C05` | Create `common/README.md`, `common/manifest.json` and `common/build/` | Architecture | 🔷 PLANNED | Phase C1 |
-| `S-C06` | Create shared token, shell, control, table and export modules | Code | 🔷 PLANNED | Phase C1 |
-| `S-C07` | Add one Node test per module in `common/test/` | Testing | 🔷 PLANNED | Phase C1 |
+| `S-C05` | Create the manifest schema, `common/README.md`, `common/manifest.json` and `common/build/inline-common.mjs` | Architecture | 🔷 PLANNED | Phase C1 |
+| `S-C06` | Create shared definitions, tokens, theme, layout, shell, navigation, button, form, card, table, overlay, feedback, icon and export modules | Code | 🔷 PLANNED | Phase C1 |
+| `S-C07` | Add one Node test per module and one for the inline helper in `common/test/` | Testing | 🔷 PLANNED | Phase C1 |
 | `S-C08` | Inline the modules in the `asme_harness` build | Build | 🔷 PLANNED | Phase C2 |
 | `S-C09` | Add layout and pipeline harness checks for the shared rules | Verification | 🔷 PLANNED | Phase C2 |
 | `S-C10` | Record the module version in each delivered HTML | Build | 🔷 PLANNED | Phase C2 |
@@ -71,10 +73,15 @@ project pages. Phase 0.1 of `WP-AH-001` delivers the first part only.
 | `TC0.2` | `TC0.1` | IDs follow the spec content. |
 | `TC0.3` | `TC0.1`, `TC0.2` | The boundary needs both spec files. |
 | `TC0.4` | `TC0.1`–`TC0.3` | This plan records the delivered Phase C0 work. |
-| `TC1.1` | `TC0.4`, `WP-AH-001` `T1.1` | Shared folders are created in `WP-AH-001` Phase 1. |
-| `TC1.2` | `TC1.1`, `UI-CMN-001` §3.2–§3.8 | Modules implement the shared rules. |
-| `TC1.3` | `TC1.2` | Each module needs a test. |
-| `TC2.1` | `TC1.2`, `WP-AH-001` `T1.3` | The build inlines the modules. |
+| `TC1.1` | `TC0.4`, `WP-AH-001` `T1.2` | Controlled docs and logs are created before shared code tasks. |
+| `TC1.2` | `TC1.1`, `WP-AH-001` `T1.3` | The manifest schema follows the controlled contract. |
+| `TC1.3` | `TC1.2`, `WP-AH-001` `T1.4` | Manifest and catalogue follow the schema. |
+| `TC1.4` | `TC1.3`, `WP-AH-001` `T1.5` | Foundation modules follow the manifest. |
+| `TC1.5` | `TC1.4`, `WP-AH-001` `T1.6` | Structure modules consume tokens and layout. |
+| `TC1.6` | `TC1.4`, `WP-AH-001` `T1.7` | Component modules consume tokens and definitions. |
+| `TC1.7` | `TC1.4`, `WP-AH-001` `T1.8` | Export module and inline helper follow the manifest. |
+| `TC1.8` | `TC1.4`–`TC1.7`, `WP-AH-001` `T1.11` | Every module and the helper need a test. |
+| `TC2.1` | `TC1.7`, `WP-AH-001` `T1.9` | The build inlines the modules. |
 | `TC2.2` | `TC2.1`, `UI-CMN-001` §3.9 | Harness checks need a stable build output. |
 | `TC2.3` | `TC2.1` | The version meta tag is written by the build. |
 
@@ -90,7 +97,7 @@ project pages. Phase 0.1 of `WP-AH-001` delivers the first part only.
 
 **Target state**
 
-- `common/` holds one folder per module, one manifest, one inline helper, tests and logs.
+- `common/` holds one folder per implemented module, one manifest, one full module catalogue, one inline helper, tests and deferred logs.
 - Each project build inlines the modules it needs. Delivered HTML has no runtime link to `common/`.
 - `UI-CMN-001` is the shared UI implementation authority under `AGENTS.md` §18.
 - `SPEC-AH-002` holds project UI details and refers to `UI-CMN-001`.
@@ -149,51 +156,66 @@ completed phase. `WP-AH-001` Phase 0 is closed and Phase 0.1 is the approved fol
 
 ### Phase C1 — Common module implementation
 
-**Status:** 🔷 PLANNED  
-**Timeline:** After `WP-AH-001` Phase 1 starts under a new owner instruction.  
-**Milestones:** Manifest, one inline helper, shared modules, one test per module.  
-**Deliverables:** `common/README.md`, `common/manifest.json`, `common/build/inline-common.mjs`,
-one module folder per shared module, one test per module.
+**Status:** 🟢 APPROVED — execute `TC1.1` to `TC1.8` in task-table order  
+**Timeline:** After the owner approval of 2026-12-03 and `WP-AH-001` `T1.2`.  
+**Milestones:** Controlled baseline, manifest schema, manifest and catalogue, foundation modules, structure modules, component modules, export module and helper, test suite.  
+**Deliverables:** Root manifest schema, `common/README.md`, `common/manifest.json`, the common module folders, `common/build/inline-common.mjs`, one test per module and one for the helper.
 
 **What will be updated or created**
 
+- `config/schemas/common_manifest_base_schema.json`
+- `config/schemas/common_manifest_setup_schema.json`
 - `common/README.md`
 - `common/manifest.json`
 - `common/build/inline-common.mjs`
-- `common/tokens/`, `common/shell/`, `common/controls/`, `common/tables/`, `common/export/`
+- `common/definitions/`, `common/tokens/`, `common/theme/`, `common/layout/`
+- `common/shell/`, `common/navigation/`
+- `common/buttons/`, `common/forms/`, `common/cards/`, `common/tables/`, `common/overlay/`, `common/feedback/`, `common/icons/`
+- `common/export/`
 - `common/test/`
 
 **Risks and mitigation**
 
 | Risk | Mitigation |
 |---|---|
+| Common scope grows too large | `common/README.md` holds the full catalogue with status. Manifest lists only implemented modules. |
 | A module carries project data | `AGENTS.md` §3 forbids project data; a harness check reads the module source. |
 | A project redeclares a shared token | `AGENTS.md` §18.3 and `UI-CMN-0003` forbid it; a layout check scans project CSS. |
-| A module has no test | `WP-CMN-001` `TC1.3` requires one test per module. |
+| A module has no test | `WP-CMN-001` `TC1.8` requires one test per module and one for the helper. |
+| Accessibility fails in a theme | `UI-CMN-0014` and the layout harness check contrast, focus, target size and motion. |
 
 **Potential future issues**
 
-- A vendored 3D library may need a licence review before it enters `common/vendor/`.
+- A vendored 3D library may need a licence review before it enters `common/vendor/`. It is deferred to `WP-AH-001` Phase 3.
+- `charts/`, `welcome/`, `XLSX reader`, layout switch control and empty-state patterns stay in the catalogue as deferred or planned.
 - A change to one module may need a rebuild of every page that uses it.
 
 **Success criteria**
 
-- `common/manifest.json` lists each module with a version and `dependsOn`.
+- The manifest schema validates and `common/manifest.json` is the only data instance.
+- `common/README.md` lists every candidate item with available / planned / deferred status.
+- `common/manifest.json` lists each implemented module with a version and `dependsOn`.
 - Each module has one `Common<Name>` namespace export.
-- Each module has a passing Node test in `common/test/`.
+- Every module and the inline helper have a passing Node test in `common/test/`.
 - No module contains project data or a literal colour.
+- WCAG 2.2 AA rules are encoded in tokens, definitions and checks.
 
 **References**
 
 - `AGENTS.md` §3, §6.1, §18.1, §18.3
-- `UI-CMN-001` §3.2–§3.8
+- `UI-CMN-001` §3.2–§3.14
 - `WP-AH-001` Phase 1
 
 | Task | Description | Category | Status | Tests | Acceptance |
 |---|---|---|---|---|---|
-| `TC1.1` | Create the shared folder contract files | Init | 🔷 PLANNED | — | `README.md` and `manifest.json` exist. |
-| `TC1.2` | Implement shared modules | Code | 🔷 PLANNED | — | Each module meets `AGENTS.md` §3. |
-| `TC1.3` | Add one Node test per module | Testing | 🔷 PLANNED | — | `common/test/` covers every module. |
+| `TC1.1` | Update controlled docs and create project governance files | Governance | 🔷 PLANNED | — | Controlled docs agree. `knowledge.json` and the three logs exist. |
+| `TC1.2` | Create the cross-project manifest schema | Schema | 🔷 PLANNED | — | Base and setup schema validate. |
+| `TC1.3` | Create `common/manifest.json` and `common/README.md` catalogue | Schema/Docs | 🔷 PLANNED | — | Manifest validates. Catalogue marks every candidate. |
+| `TC1.4` | Implement `definitions`, `tokens`, `theme` and `layout` | Code | 🔷 PLANNED | — | Each module meets `AGENTS.md` §3. |
+| `TC1.5` | Implement `shell` and `navigation` | Code | 🔷 PLANNED | — | Regions and nav use tokens only. |
+| `TC1.6` | Implement `buttons`, `forms`, `cards`, `tables`, `overlay`, `feedback` and `icons` | Code | 🔷 PLANNED | — | Variants, states and accessibility rules pass. |
+| `TC1.7` | Implement `export` and `common/build/inline-common.mjs` | Code | 🔷 PLANNED | — | One generic export. No project path in helper. |
+| `TC1.8` | Add Node tests for every module and the helper | Testing | 🔷 PLANNED | — | `common/test/` covers the full Phase C1 set. |
 
 ### Phase C2 — Adoption by project pages
 
@@ -232,7 +254,7 @@ one module folder per shared module, one test per module.
 **References**
 
 - `AGENTS.md` §3, §24, §29
-- `UI-CMN-001` §3.1, §3.9, §3.10
+- `UI-CMN-001` §3.1, §3.10, §3.13
 - `WP-AH-001` Phase 1 and Phase 2
 
 | Task | Description | Category | Status | Tests | Acceptance |
@@ -248,6 +270,7 @@ on 2026-12-01. `WP-AH-001` revision 0.4 records those decisions. Phase C0 is com
 
 Next gate:
 
-- Do not start Phase C1 or Phase C2 until `WP-AH-001` Phase 1 starts under a new owner instruction.
-- Create `common/log/` with the project logs in `WP-AH-001` Phase 1.
+- Execute Phase C1 under the owner approval of 2026-12-03.
+- Start Phase C2 after `TC1.7` and `WP-AH-001` `T1.9`.
+- Project logs live in `asme_harness/log/`. `common/log/` stays deferred.
 - Update this workplan and `UI-CMN-001` in the same edit cycle when a shared rule changes.

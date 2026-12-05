@@ -3,13 +3,14 @@
 | Revision | Date | Author | Summary |
 |---|---|---|---|
 | 0.2 | 2026-12-01 | CodeBuddy (AI) | Phase 0.1 UI split. Scope narrowed to engineering, configuration, calculation, data, build and verification. §7 UI sections, layout harness criteria and Appendix C moved to `SPEC-AH-002`. Master trace matrix gains a `Target document` column. Duplicate and dangling requirement IDs fixed. Requirement register added. |
+| 0.3 | 2026-12-03 | opencode (AI) | Phase 1 scope revision. §6.2 common tree updated to the project-neutral module catalogue and root manifest schema. Build contract kept unchanged. |
 | 0.1 | 2026-12-01 | CodeBuddy (AI) | Initial combined spec. Subject-based merge of the two archived workplans. Phase 0 deliverable. |
 
 **Document ID:** `SPEC-AH-001`  
 **Project:** `asme_harness`  
-**Status:** BASELINE — Phase 0.1 revision; changes need a workplan impact review  
+**Status:** BASELINE — Phase 1 revision 0.3; changes need a workplan impact review  
 **Created:** 2026-12-01  
-**Last revised:** 2026-12-01  
+**Last revised:** 2026-12-03  
 **Controlling documents:** `AGENTS.md`, `WP-AH-001`  
 **Related UI specifications:** `UI-CMN-001`, `SPEC-AH-002`  
 **Archived source A:** `../archive/superseded-workplans/fa_gusset_tie_rod_calculation_workplan.md`  
@@ -692,31 +693,46 @@ Each delivered HTML:
 
 Shared build-time source lives in repo-level `common/`:
 
+The manifest schema lives in root `config/schemas/`. `common/manifest.json` is the only data
+instance. `common/README.md` lists every candidate item with available / planned / deferred
+status. The implemented set is declared in the manifest.
+
 ```text
 common/
   README.md
   manifest.json
+  definitions/
   tokens/tokens.css
+  theme/
+  layout/
   shell/
-  controls/
+  navigation/
+  buttons/
+  forms/
+  cards/
   tables/
+  overlay/
+  feedback/
+  icons/
   export/
-  vendor/three/
+  vendor/three/          (deferred to Phase 3)
   build/inline-common.mjs
   test/
   workplan/
-  log/
+  log/                   (deferred)
 ```
 
 Rules:
 
 - delivered HTML must not reference `common/`;
-- each common module has one `Common<Name>` namespace export;
+- each common module has one `Common<Name>` namespace export, with definitions and classes kept project-neutral;
 - modules declare `dependsOn` in `common/manifest.json`;
+- the manifest validates against the root schema in `config/schemas/`;
+- a project selects implemented modules by name in `asme_harness/config/project.json`;
 - modules carry no project data;
 - modules use tokens, not literal colours;
 - module CSS uses module-prefixed class names;
-- each module has a test in `common/test/`;
+- each module and the inline helper have a test in `common/test/`;
 - semantic version in `common/manifest.json` is written to `<meta name="common-version">`.
 
 Map source B module names to the new structure:

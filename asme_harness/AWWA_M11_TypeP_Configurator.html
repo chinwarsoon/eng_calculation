@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AWWA M11 Type-P Harness Configurator (v23 - Correlated Lug Plate & Gusset Controls)</title>
+  <title>AWWA M11 Type-P Harness Configurator (v24 - Interactive 3D Part Inspector)</title>
   <style>
     :root {
       --bg-dark: #0f172a;
@@ -101,7 +101,7 @@
 
     /* 3D Viewport */
     #viewport-container { flex: 1; height: 100%; position: relative; }
-    #canvas3d { width: 100%; height: 100%; display: block; }
+    #canvas3d { width: 100%; height: 100%; display: block; cursor: pointer; }
 
     .hud-controls {
       position: absolute;
@@ -126,6 +126,89 @@
     }
     .hud-btn:hover { background: #38bdf8; color: #000; border-color: #38bdf8; }
     .hud-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+
+    /* Part Inspector Popup */
+    .part-popup {
+      position: absolute;
+      top: 64px;
+      right: 16px;
+      width: 315px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+      display: none;
+    }
+    .part-popup.active {
+      display: block;
+    }
+    .part-popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .part-popup-title {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .part-popup-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .part-popup-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .part-popup-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    .part-prop-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .part-prop-table tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .part-prop-table tr:last-child {
+      border-bottom: none;
+    }
+    .part-prop-table td {
+      padding: 5px 0;
+      vertical-align: top;
+    }
+    .part-prop-table td:first-child {
+      color: var(--text-muted);
+      width: 48%;
+      padding-right: 8px;
+    }
+    .part-prop-table td:last-child {
+      font-family: monospace;
+      font-weight: 600;
+      color: #f8fafc;
+      text-align: right;
+    }
 
     .info-card {
       position: absolute;
@@ -194,7 +277,7 @@
   <div id="sidebar">
     <div class="panel-header">
       <h1>AWWA M11 Type-P Configurator</h1>
-      <p>Continuous Transverse Lug • Angled Tapered Gussets • 6-DOF Labels</p>
+      <p>Continuous Transverse Lug • Angled Tapered Gussets • Click 3D Parts to Inspect</p>
     </div>
 
     <div class="panel-content">
@@ -529,7 +612,7 @@
         <input type="range" id="moment-my" min="-10" max="10" step="0.5" value="0" />
       </div>
 
-      <!-- 5. Exploded View -->
+      <!-- 6. Exploded View -->
       <div class="section-title" style="color:var(--accent-gold);">
         🔍 Assembly Inspection
       </div>
@@ -558,12 +641,25 @@
 
     <canvas id="canvas3d"></canvas>
 
+    <!-- Interactive 3D Part Properties Popup -->
+    <div class="part-popup" id="part-popup">
+      <div class="part-popup-header">
+        <div class="part-popup-title">
+          <span class="part-popup-dot" id="popup-color-dot"></span>
+          <span id="popup-part-name">Part Properties</span>
+        </div>
+        <button class="part-popup-close" id="popup-close-btn" title="Close">×</button>
+      </div>
+      <table class="part-prop-table" id="popup-prop-body"></table>
+    </div>
+
     <div class="info-card">
       <h3>
         <span>Geometric Fit & Welds Status</span>
         <span class="status-badge" id="fitment-badge">PASS - SOLID ASSEMBLY</span>
       </h3>
       <div class="coord-list">
+        <div>• <strong>Interactive Inspector:</strong> Click any 3D part (Pipe, Lugs, Gussets, Tie Rod, Nuts, Welds) to view live properties</div>
         <div>• <strong>Coordinate Convention:</strong> +X Transverse (Red), +Y Radial Up (Green), +Z Axial Fwd (Blue)</div>
         <div>• <strong>Moments:</strong> Right-Hand Rule around +X, +Y, +Z (Sign reverses sense)</div>
         <div>• <strong>Pipe Shell:</strong> Hollow cylinder (OD <span id="lbl-pipe-od">600</span> mm × Wall <span id="lbl-pipe-wall">12</span> mm, ID <span id="lbl-pipe-id">576</span> mm)</div>
@@ -677,7 +773,7 @@
     grid.position.y = -350;
     scene.add(grid);
 
-    // Crisp Sprite Badge Helper (consistent font size & style matched to "Front Transverse Lug Plate", auto-widened to fit text)
+    // Crisp Sprite Badge Helper
     function makeTextSprite(text, bgColor = 'rgba(15, 23, 42, 0.94)', borderColor = '#38bdf8', textColor = '#38bdf8', scaleW = 190, scaleH = 40) {
       const fontSize = 42;
       const fontSpec = `bold ${fontSize}px monospace`;
@@ -686,7 +782,6 @@
       const innerPadX = 32;
       const borderW = 8;
 
-      // Measure text first at the unified font size so the canvas & box fit the text completely
       const measureCanvas = document.createElement('canvas');
       const mCtx = measureCanvas.getContext('2d');
       mCtx.font = fontSpec;
@@ -715,7 +810,6 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(text, canvasW / 2, canvasH / 2 + 2);
 
-      // Reference width (~34 chars) so longer & shorter labels share identical apparent character size without clipping
       const refChars = 30;
       const refTextW = mCtx.measureText('W'.repeat(refChars)).width;
       const refBoxW = refTextW + innerPadX * 2 + borderW * 2;
@@ -760,6 +854,15 @@
     const assemblyGroup = new THREE.Group();
     scene.add(assemblyGroup);
 
+    // Interactive Part Registry for Click-to-Inspect
+    const interactiveMeshes = [];
+    let selectedPartKey = null;
+
+    function registerPart(mesh, partKey, title, colorHex, props) {
+      mesh.userData = { partKey, title, colorHex, props };
+      interactiveMeshes.push(mesh);
+    }
+
     // Hollow Pipe Cylinder Geometry Generator (Thick-walled annular tube along Z)
     function createHollowPipeGeometry(outerR, innerR, length, radialSegments = 72) {
       const pipeShape = new THREE.Shape();
@@ -779,35 +882,26 @@
       return geo;
     }
 
-    // Helper: local (uLocal, y, sLocal) rotated around +Y by yawRad gives world X:
     function localToWorldX(xAnchor, yawRad, uLocal, sLocal) {
       return xAnchor + uLocal * Math.cos(yawRad) + sLocal * Math.sin(yawRad);
     }
 
-    // Helper: local (uLocal, y, sLocal) rotated around +Y by yawRad gives world Z offset from frontFaceZ:
-    // x' = u*cos(a) + s*sin(a), z' = -u*sin(a) + s*cos(a)
     function localToWorldZ(frontFaceZ, yawRad, uLocal, sLocal) {
       return frontFaceZ - uLocal * Math.sin(yawRad) + sLocal * Math.cos(yawRad);
     }
 
-    // Helper: cylindrical pipe OD elevation y = sqrt(R^2 - x_world^2)
     function pipeSurfaceYAtLocal(xAnchor, yawRad, R, uLocal, sLocal) {
       const xW = localToWorldX(xAnchor, yawRad, uLocal, sLocal);
       return Math.sqrt(Math.max(0, R * R - xW * xW));
     }
 
-    // Helper: solves for local s along the gusset where the plate hits the lug plate's front/rear or side boundary
-    // Lug plate spans world X in [-halfW, +halfW] and world Z in [-lugThick/2, +lugThick/2] (frontFaceZ = +lugThick/2).
     function trimmedLugStartS(xAnchor, frontFaceZ, yawRad, uLocal, halfW, lugThick) {
       const cosA = Math.cos(yawRad);
       const sinA = Math.sin(yawRad);
-      // At s = 0, worldX = xAnchor + uLocal * cosA, worldZ = frontFaceZ - uLocal * sinA.
-      // Find minimum s >= 0 such that worldX is within [-halfW, +halfW] and worldZ <= frontFaceZ (and >= -lugThick/2).
       let sMin = 0;
       const x0 = xAnchor + uLocal * cosA;
       const z0 = frontFaceZ - uLocal * sinA;
 
-      // If x0 is outside [-halfW, +halfW], intersect ray x(s) = x0 + s * sinA with x = ±halfW
       if (Math.abs(sinA) > 1e-6) {
         if (x0 > halfW) {
           const sHit = (halfW - x0) / sinA;
@@ -818,7 +912,6 @@
         }
       }
 
-      // If z0 is forward of frontFaceZ (due to positive uLocal * sinA), intersect z(s) = z0 + s * cosA with z = frontFaceZ
       if (Math.abs(cosA) > 1e-6 && z0 > frontFaceZ) {
         const sHitZ = (frontFaceZ - z0) / cosA;
         if (sHitZ > sMin) sMin = sHitZ;
@@ -827,7 +920,6 @@
       return Math.max(0, sMin);
     }
 
-    // Helper: computes exact local s bounds along the gusset bottom saddle excluding front & rear chamfer copes
     function gussetBottomWeldSpan(xAnchor, frontFaceZ, yawRad, uSideOffset, lGus, hGus, lTop, endH, cSize, isFullLength, halfW, lugThick, backLugInfo, yPipeAtGusset) {
       const sTrim = trimmedLugStartS(xAnchor, frontFaceZ, yawRad, uSideOffset, halfW, lugThick);
       const sCopeFront = Math.min(cSize, (lGus - sTrim) * 0.35);
@@ -850,7 +942,6 @@
       return { sStart, sEnd, sCopeFront };
     }
 
-    // Helper: builds a curved 3D path in local gusset coordinates along the pipe OD intersection
     function createGussetSaddleCurve(xAnchor, yawRad, R, uLocal, sStart, sEnd, segments = 32) {
       const pts = [];
       const safeEnd = Math.max(sStart + 2, sEnd);
@@ -863,10 +954,7 @@
       return new THREE.CatmullRomCurve3(pts);
     }
 
-    // Custom Watertight Manifold Solid Saddled Gusset Geometry in Local Plate Frame (u = thickness, s = axial/angled weld axis)
-    // Builds an ordered closed CCW contour in (s, y) for uMin (-halfThick) and uMax (+halfThick):
-    //   - Side caps (uMin & uMax) are triangulated cleanly via ear-clipping (handles non-convex stepped & tapered shapes with zero overlap)
-    //   - Perimeter side-wall quads connect every contour edge (i -> i+1) between uMin and uMax with exact outward normals
+    // Custom Watertight Manifold Solid Saddled Gusset Geometry in Local Plate Frame
     function createSolidGussetGeometry(halfThick, R, xAnchor, frontFaceZ, yawRad, lGus, hGus, lTop, endH, cSize, isFullLength, halfW, lugThick, backLugInfo = null) {
       const geo = new THREE.BufferGeometry();
       const positions = [];
@@ -891,7 +979,6 @@
 
       const segs = 32;
 
-      // Helper: converts a world Z plane (such as back lug front face) into local gusset s coordinate
       function worldZToLocalS(u, zTargetWorld) {
         const cosA = Math.cos(yawRad);
         const sinA = Math.sin(yawRad);
@@ -900,14 +987,11 @@
         return (zTargetWorld - z0) / cosA;
       }
 
-      // Builds an ordered closed CCW polygon in (s, y) for a given plate face u
       function buildContour2D(u, sStart, sTop, sEnd, sCope) {
         const rawPts = [];
         const yBase0 = pipeSurfaceYAtLocal(xAnchor, yawRad, R, u, sStart);
-        // 1. Front bottom cope corner at front lug connection edge
         rawPts.push({ s: sStart, y: yBase0 + sCope });
 
-        // Determine if back lug plate exists and where its front face intersects this gusset face u
         let hasRearCope = false;
         let sBackFace = sEnd;
         let sRearCope = 0;
@@ -924,14 +1008,12 @@
         const yToe = (!isFullLength && sTop < sEnd - 0.5) ? Math.min(yTop - 4, yRef + endH) : yTop;
 
         if (!hasRearCope) {
-          // 2. Curved bottom saddle along pipe OD from (sStart + sCope) to sEnd
           for (let i = 0; i <= segs; i++) {
             const t = i / segs;
             const sVal = (sStart + sCope) + t * (sEnd - (sStart + sCope));
             rawPts.push({ s: sVal, y: pipeSurfaceYAtLocal(xAnchor, yawRad, R, u, sVal) });
           }
 
-          // 3. Rear edge & tapered top profile (collapses cleanly to a single 90-deg corner when L_top == L_gus)
           if (isFullLength || sTop >= sEnd - 0.5) {
             rawPts.push({ s: sEnd, y: yTop });
           } else {
@@ -939,7 +1021,6 @@
             rawPts.push({ s: sTop, y: yTop });
           }
         } else {
-          // 2a. Curved bottom saddle along pipe OD up to rear cope start (sBackFace - sRearCope)
           const sSaddleEnd = Math.max(sStart + sCope + 2, sBackFace - sRearCope);
           for (let i = 0; i <= segs; i++) {
             const t = i / segs;
@@ -947,11 +1028,9 @@
             rawPts.push({ s: sVal, y: pipeSurfaceYAtLocal(xAnchor, yawRad, R, u, sVal) });
           }
 
-          // 2b. Corner chamfer cope at rear end where gusset meets back lug plate
           const yRearAtFace = pipeSurfaceYAtLocal(xAnchor, yawRad, R, u, sBackFace);
           rawPts.push({ s: sBackFace, y: yRearAtFace + sRearCope });
 
-          // 3. Rear edge & tapered top profile
           if (isFullLength || sTop >= sEnd - 0.5) {
             rawPts.push({ s: sEnd, y: yTop });
           } else {
@@ -960,10 +1039,8 @@
           }
         }
 
-        // 4. Front top corner at lug connection edge
         rawPts.push({ s: sStart, y: yTop });
 
-        // Deduplicate any coincident adjacent vertices to guarantee non-zero edge vectors for ear-clipping
         const pts = [];
         for (let i = 0; i < rawPts.length; i++) {
           const curr = rawPts[i];
@@ -989,16 +1066,6 @@
         normals.push(norm.x, norm.y, norm.z, norm.x, norm.y, norm.z, norm.x, norm.y, norm.z);
       }
 
-      // 1. Perimeter side walls (bottom saddle, rear toe, tapered/stepped top, front lug edge, chamfer cope)
-      // Since polyMin/polyMax are CCW in (s, y):
-      // Tangent T = (0, dy, ds), width vector W = (+du, 0, 0).
-      // Cross(W, T) = (0, -ds, +dy) -> points strictly OUTWARD from the 2D polygon!
-      // Therefore quad (P_i, P_{i+1}, Q_{i+1}, Q_i) has outward normal (P_{i+1}-P_i) x (Q_i-P_i) = T x W = (0, +ds, -dy)?
-      // Wait: T = P_{i+1}-P_i = (0, dy, ds), W = Q_i-P_i = (+du, 0, 0).
-      // T x W = (dy*0 - ds*0, ds*du - 0, 0 - dy*du) = (0, +ds*du, -dy*du).
-      // For bottom edge (+ds, dy~0): T x W = (0, +ds*du, 0) [UP, inward].
-      // So (Q_i - P_i) x (P_{i+1} - P_i) = W x T = (0, -ds*du, +dy*du) [DOWN for bottom edge, UP for top edge, +Z for rear edge, -Z for front edge] = STRICTLY OUTWARD!
-      // That means winding (P_i, Q_i, Q_{i+1}, P_{i+1}) has outward normal (Q_i - P_i) x (Q_{i+1} - P_i) = W x T!
       for (let i = 0; i < count; i++) {
         const j = (i + 1) % count;
         const p0 = new THREE.Vector3(uMin, polyMin[i].y, polyMin[i].s);
@@ -1010,7 +1077,6 @@
         pushTri(p0, q1, p1);
       }
 
-      // 2. Ear-clipping triangulation for planar side faces (uMin and uMax)
       function earClipIndices(poly) {
         const n = poly.length;
         const idx = Array.from({ length: n }, (_, k) => k);
@@ -1040,10 +1106,8 @@
             const b = poly[iCurr];
             const c = poly[iNext];
 
-            // Must be convex vertex (CCW turn in (s, y))
             if (cross2D(a, b, c) <= 1e-7) continue;
 
-            // Ensure no other polygon vertex lies inside triangle (a, b, c)
             let containsOther = false;
             for (let r = 0; r < m; r++) {
               const iTest = idx[r];
@@ -1068,23 +1132,19 @@
         return tris;
       }
 
-      // uMin side cap (outward normal = -X local = (-1, 0, 0))
       const trisMin = earClipIndices(polyMin);
       for (const [i0, i1, i2] of trisMin) {
         const a = new THREE.Vector3(uMin, polyMin[i0].y, polyMin[i0].s);
         const b = new THREE.Vector3(uMin, polyMin[i1].y, polyMin[i1].s);
         const c = new THREE.Vector3(uMin, polyMin[i2].y, polyMin[i2].s);
-        // For CCW in (s, y): (b-a)x(c-a) in (x,y,z) = (0, dy1, ds1) x (0, dy2, ds2) = (dy1*ds2 - ds1*dy2, 0, 0) = (-cross2D, 0, 0) = (-X)!
         pushTri(a, b, c);
       }
 
-      // uMax side cap (outward normal = +X local = (+1, 0, 0))
       const trisMax = earClipIndices(polyMax);
       for (const [i0, i1, i2] of trisMax) {
         const a = new THREE.Vector3(uMax, polyMax[i0].y, polyMax[i0].s);
         const b = new THREE.Vector3(uMax, polyMax[i1].y, polyMax[i1].s);
         const c = new THREE.Vector3(uMax, polyMax[i2].y, polyMax[i2].s);
-        // Reverse winding to point toward +X
         pushTri(a, c, b);
       }
 
@@ -1094,7 +1154,6 @@
     }
 
     // Verified outward-winding right-triangular fillet weld prism along a polyline of stations
-    // Each station provides { origin, leg1Dir, leg2Dir, leg1Len, leg2Len }
     function createFilletPrismFromStations(stations) {
       const positions = [];
       const normals = [];
@@ -1106,7 +1165,6 @@
         if (n.lengthSq() < 1e-12) return;
         n.normalize();
         if (hintOutDir && n.dot(hintOutDir) < 0) {
-          // Flip triangle winding so normal points strictly outward
           n.negate();
           positions.push(p0.x, p0.y, p0.z, p2.x, p2.y, p2.z, p1.x, p1.y, p1.z);
         } else {
@@ -1150,12 +1208,10 @@
         pushOutwardTri(r0.b, r1.o, r1.b, l2Hint);
       }
 
-      // Start cap (pointing backward along tangent r0.centroid - r1.centroid)
       const startRing = rings[0];
       const startOut = startRing.centroid.clone().sub(rings[1].centroid).normalize();
       pushOutwardTri(startRing.o, startRing.a, startRing.b, startOut);
 
-      // End cap (pointing forward along tangent rLast.centroid - rPrev.centroid)
       const endRing = rings[rings.length - 1];
       const prevRing = rings[rings.length - 2];
       const endOut = endRing.centroid.clone().sub(prevRing.centroid).normalize();
@@ -1167,7 +1223,6 @@
       return geo;
     }
 
-    // Corner-accurate right-triangle fillet weld geometry (extruded triangular cross-section along a line)
     function createCornerFilletWeldGeometry(leg1, leg2, axis1, axis2, runVec, segments = 1) {
       const a1 = axis1.clone().normalize();
       const a2 = axis2.clone().normalize();
@@ -1192,8 +1247,6 @@
       return createFilletPrismFromStations(stations);
     }
 
-    // Corner-accurate fillet weld extruded along a 3D curve along the gusset-to-pipe saddle
-    // Uses outward pipe surface normal & gusset face normal at each station so the weld sits cleanly on both faces
     function createCurvedCornerFilletGeometry(curve, leg1, leg2, axis1, segments = 48) {
       const a1 = axis1.clone().normalize();
       const steps = Math.max(2, segments);
@@ -1238,15 +1291,6 @@
       }
     }
 
-    /**
-     * Right-Hand Rule Moment Arc Arrow:
-     * Local plane is X-Y with positive rotation counter-clockwise (+Z right-hand rule: +X -> +Y).
-     * When magnitude < 0, sign = -1 flips the arc direction to clockwise (-Z right-hand rule: +Y -> +X).
-     * Axis orientation maps local +Z onto target axis:
-     *  - 'z': identity (local +Z = +Z)
-     *  - 'x': rotation.y = +PI/2 (maps local +Z -> +X, local +X -> -Z, local +Y -> +Y; +Y -> -Z is RHR around +X)
-     *  - 'y': rotation.x = -PI/2 (maps local +Z -> +Y, local +X -> +X, local +Y -> -Z; +Z -> +X is RHR around +Y)
-     */
     function createMomentArrow(radius, axis, magnitude, color) {
       const sign = Math.sign(magnitude) || 1;
       const group = new THREE.Group();
@@ -1260,12 +1304,10 @@
       const headMesh = new THREE.Mesh(headGeo, headMat);
 
       if (sign > 0) {
-        // Counter-clockwise from 0 to +arc; tangent at endAngle is (-sin(arc), cos(arc), 0)
         const endAngle = arc;
         headMesh.position.set(radius * Math.cos(endAngle), radius * Math.sin(endAngle), 0);
-        headMesh.rotation.z = endAngle; // Cone +Y points along (-sin(endAngle), cos(endAngle))
+        headMesh.rotation.z = endAngle;
       } else {
-        // Clockwise sense: place cone at angle 0 pointing toward -Y (angle = PI)
         headMesh.position.set(radius, 0, 0);
         headMesh.rotation.z = Math.PI;
       }
@@ -1287,6 +1329,7 @@
       while (assemblyGroup.children.length > 0) {
         assemblyGroup.remove(assemblyGroup.children[0]);
       }
+      interactiveMeshes.length = 0;
 
       const R = params.pipeOD / 2;
       const maxWall = Math.max(4, R - 20);
@@ -1295,13 +1338,19 @@
       const pipeID = params.pipeOD - 2 * safeWall;
       const exp = params.explodeDist;
 
-      // Keep global axis origin cleanly visible at pipe center or front reference
       axisGroup.position.set(0, 0, 0);
 
       // 1. Hollow Thick-Walled Pipe Cylinder (Red)
       const pipeGeo = createHollowPipeGeometry(R, innerR, params.pipeLen, 72);
       const pipeMesh = new THREE.Mesh(pipeGeo, matPipe);
       assemblyGroup.add(pipeMesh);
+      registerPart(pipeMesh, 'pipe', 'Pipe Cylinder Shell', '#ef4444', [
+        ['Outer Diameter (Do)', `${params.pipeOD} mm`],
+        ['Inner Diameter (ID)', `${pipeID} mm`],
+        ['Wall Thickness (t_pipe)', `${safeWall} mm`],
+        ['Segment Length (L_pipe)', `${params.pipeLen} mm`],
+        ['Cross-Section Area', `${(Math.PI * (R * R - innerR * innerR)).toFixed(0)} mm²`]
+      ]);
 
       const holeRadius = params.lugHole / 2;
       const holeY = R + params.rodOffset;
@@ -1327,7 +1376,6 @@
       const safeLugWidth = Math.min(maxLugWidth, Math.max(minLugWidth, params.lugWidth));
       document.getElementById('val-lug-width').textContent = safeLugWidth + ' mm';
 
-      // Ring OD bounds (must surround pipe OD and clear rod hole)
       const minFrontRingOD = Math.ceil(Math.max(params.pipeOD + 24, (holeY + holeRadius + minEdgeMargin) * 2));
       const sliderFrontRingOD = document.getElementById('front-ring-od');
       sliderFrontRingOD.min = minFrontRingOD;
@@ -1370,6 +1418,14 @@
       const lugMesh = new THREE.Mesh(lugGeo, matLug);
       lugMesh.position.set(0, exp * 0.3, 0);
       assemblyGroup.add(lugMesh);
+      registerPart(lugMesh, 'front_lug', isFrontRing ? 'Front Full-Ring Lug' : 'Front Transverse Lug Plate', '#94a3b8', [
+        ['Configuration', isFrontRing ? 'Full Annular Ring' : 'Saddled Rectangular Plate'],
+        [isFrontRing ? 'Ring Outer Dia (OD)' : 'Plate Width (W_lug)', isFrontRing ? `${safeFrontRingOD} mm` : `${safeLugWidth} mm`],
+        ['Crown Height (H_lug)', isFrontRing ? `${((safeFrontRingOD - params.pipeOD) / 2).toFixed(0)} mm` : `${effectiveLugHeight} mm`],
+        ['Thickness (t_lug)', `${params.lugThick} mm`],
+        ['Tie-Rod Hole Dia', `Ø ${params.lugHole} mm (${params.holeStandard.toUpperCase()})`],
+        ['Rod Offset (E)', `${params.rodOffset} mm from Pipe OD`]
+      ]);
 
       // 3. Two Solid Saddled Axial Tapered Gusset Plates
       const frontFaceZ = params.lugThick / 2;
@@ -1455,8 +1511,32 @@
       leftGussetGroup.add(meshLeftGusset);
       assemblyGroup.add(leftGussetGroup);
 
+      const gussetProps = [
+        ['Height at Lug (H_gus)', `${hGus} mm`],
+        ['Axial Length (L_gus)', `${lGus} mm`],
+        ['Top Landing (L_top)', `${lTop} mm`],
+        ['Rear Toe Height (H_toe)', isFullLength ? 'Full Height (Rect.)' : `${endH} mm`],
+        ['Thickness (t_gus)', `${params.harnThick} mm`],
+        ['Edge Inset (X_offset)', `${safeInset} mm`],
+        ['Splay Angle (θ_weld)', `${params.gussetAngle}°`],
+        ['Corner Cope (C_weld)', `${cSize.toFixed(1)} × ${cSize.toFixed(1)} mm`]
+      ];
+      registerPart(meshRightGusset, 'gusset_right', 'Gusset Plate (Right +X)', '#64748b', gussetProps);
+      registerPart(meshLeftGusset, 'gusset_left', 'Gusset Plate (Left -X)', '#64748b', gussetProps);
+
       const wLeg = params.weldHeight;
       const wBeadRadius = Math.max(2.0, wLeg * 0.72);
+      const exceededParts = [];
+      if (wLeg > safeWall) exceededParts.push(`Pipe wall (t_pipe = ${safeWall} mm)`);
+      if (wLeg > params.lugThick) exceededParts.push(`Lug plate (t_lug = ${params.lugThick} mm)`);
+      if (wLeg > params.harnThick) exceededParts.push(`Gusset plate (t_gus = ${params.harnThick} mm)`);
+
+      const weldProps = [
+        ['Weld Type', 'Continuous Fillet Weld'],
+        ['Leg Size (h_weld)', `${wLeg.toFixed(1)} mm`],
+        ['Effective Throat (a)', `${(wLeg * 0.707).toFixed(2)} mm`],
+        ['Code Check', exceededParts.length > 0 ? 'EXCEEDS MIN THICKNESS' : 'PASS (Within Plate/Wall)']
+      ];
 
       // 3b. Optional Back Lug (Rectangular Plate or Full Ring Around Pipe)
       const rodRadius = params.rodDia / 2;
@@ -1551,6 +1631,13 @@
         const backLugMesh = new THREE.Mesh(backLugGeo, matLug);
         backLugMesh.position.set(0, exp * 0.3, backLugCenterZ + exp * 0.4);
         assemblyGroup.add(backLugMesh);
+        registerPart(backLugMesh, 'back_lug', isBackRing ? 'Back Full-Ring Lug' : 'Back Lug Plate', '#94a3b8', [
+          ['Configuration', isBackRing ? 'Full Annular Ring' : 'Saddled Rectangular Plate'],
+          [isBackRing ? 'Ring Outer Dia (OD)' : 'Plate Width (W_back)', isBackRing ? `${safeBackRingOD} mm` : `${safeBackWidth} mm`],
+          ['Plate Height (H_back)', isBackRing ? `${((safeBackRingOD - params.pipeOD) / 2).toFixed(0)} mm` : `${effBackH} mm`],
+          ['Thickness (t_back)', `${backThick} mm`],
+          ['Rod Intersection', backLugCutsRod ? `Drilled Ø ${params.lugHole} mm + Rear Nut` : 'Clear of Tie Rod']
+        ]);
 
         // Back lug fillet welds along pipe OD & double-sided gusset-to-back-lug welds
         if (params.showWelds && exp === 0) {
@@ -1559,18 +1646,24 @@
             const wBackRingF = new THREE.Mesh(fullCircleFront, matWeld);
             wBackRingF.position.set(0, 0, backLugCenterZ + backHalfThick + wBeadRadius * 0.5);
             assemblyGroup.add(wBackRingF);
+            registerPart(wBackRingF, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
             const fullCircleRear = new THREE.TorusGeometry(R + wBeadRadius * 0.5, wBeadRadius, 12, 72);
             const wBackRingR = new THREE.Mesh(fullCircleRear, matWeld);
             wBackRingR.position.set(0, 0, backLugCenterZ - backHalfThick - wBeadRadius * 0.5);
             assemblyGroup.add(wBackRingR);
+            registerPart(wBackRingR, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
           } else {
             const backThetaHalf = Math.asin(Math.min(0.999, backHalfW / R));
             const backFrontArc = new PipeArcCurve(R, backThetaHalf, backLugCenterZ + backHalfThick + wBeadRadius * 0.8);
-            assemblyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(backFrontArc, 48, wBeadRadius, 12, false), matWeld));
+            const wBackArcF = new THREE.Mesh(new THREE.TubeGeometry(backFrontArc, 48, wBeadRadius, 12, false), matWeld);
+            assemblyGroup.add(wBackArcF);
+            registerPart(wBackArcF, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
             const backRearArc = new PipeArcCurve(R, backThetaHalf, backLugCenterZ - backHalfThick - wBeadRadius * 0.8);
-            assemblyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(backRearArc, 48, wBeadRadius, 12, false), matWeld));
+            const wBackArcR = new THREE.Mesh(new THREE.TubeGeometry(backRearArc, 48, wBeadRadius, 12, false), matWeld);
+            assemblyGroup.add(wBackArcR);
+            registerPart(wBackArcR, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
           }
 
           function addBackLugGussetWelds(xAnchor, angleRad) {
@@ -1608,6 +1701,7 @@
             const wInBack = new THREE.Mesh(inCornerWeldGeo, matWeld);
             wInBack.position.set(-halfThick, yWeldBot, sFace);
             sideGroup.add(wInBack);
+            registerPart(wInBack, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
             const outCornerWeldGeo = createCornerFilletWeldGeometry(
               wLeg, wLeg,
@@ -1618,6 +1712,7 @@
             const wOutBack = new THREE.Mesh(outCornerWeldGeo, matWeld);
             wOutBack.position.set(halfThick, yWeldBot, sFace);
             sideGroup.add(wOutBack);
+            registerPart(wOutBack, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
             const topCornerWeldGeo = createCornerFilletWeldGeometry(
               wLeg, wLeg,
@@ -1628,6 +1723,7 @@
             const wTopBack = new THREE.Mesh(topCornerWeldGeo, matWeld);
             wTopBack.position.set(-halfThick, yTopAtFace, sFace);
             sideGroup.add(wTopBack);
+            registerPart(wTopBack, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
             const sRearEnd = Math.max(sFace, lGus);
             const yRearTop = (!isFullLength && lTop < lGus) ? (yPipeAtGusset + endH) : (yPipeAtGusset + hGus);
@@ -1640,6 +1736,7 @@
             const wTopRearEnd = new THREE.Mesh(rearEndTopWeldGeo, matWeld);
             wTopRearEnd.position.set(-halfThick, yRearTop, sRearEnd);
             sideGroup.add(wTopRearEnd);
+            registerPart(wTopRearEnd, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
             assemblyGroup.add(sideGroup);
           }
@@ -1648,12 +1745,20 @@
           addBackLugGussetWelds(xAnchorLeft, -yawRad);
         }
 
+        const nutProps = [
+          ['Compatible Rod', `Ø ${params.rodDia} mm`],
+          ['Across Flats / OD', `${(nutRadius * 2).toFixed(1)} mm`],
+          ['Nut Thickness', `${nutThick.toFixed(1)} mm`],
+          ['Rear Stick-Out', `${params.rodStickout} mm`]
+        ];
+
         if (backLugCutsRod) {
           const zBackNutCenter = backLugCenterZ - backHalfThick - nutThick / 2 - 2;
           const backNutMesh = new THREE.Mesh(nutGeo, matNut);
           backNutMesh.rotation.x = Math.PI / 2;
           backNutMesh.position.set(0, holeY + exp * 0.8, zBackNutCenter + exp * 0.4);
           assemblyGroup.add(backNutMesh);
+          registerPart(backNutMesh, 'back_nut', 'Hex Nut (Back Lug)', '#38bdf8', nutProps);
 
           zRearEnd = Math.min(zRearEnd, zBackNutCenter - nutThick / 2 - params.rodStickout);
           document.getElementById('val-back-rod-status').textContent = 'Rod Cut Hole + Rear Nut';
@@ -1672,6 +1777,12 @@
       rearNutMesh.rotation.x = Math.PI / 2;
       rearNutMesh.position.set(0, holeY + exp * 0.8, zRearNutCenter - exp * 0.5);
       assemblyGroup.add(rearNutMesh);
+      registerPart(rearNutMesh, 'front_nut', 'Hex Nut (Front Lug)', '#38bdf8', [
+        ['Compatible Rod', `Ø ${params.rodDia} mm`],
+        ['Across Flats / OD', `${(nutRadius * 2).toFixed(1)} mm`],
+        ['Nut Thickness', `${nutThick.toFixed(1)} mm`],
+        ['Rear Stick-Out', `${params.rodStickout} mm`]
+      ]);
 
       // 5. Tie Rod (Blue)
       const zFrontEnd = frontFaceZ + params.rodFwd;
@@ -1683,13 +1794,17 @@
       rodMesh.rotation.x = Math.PI / 2;
       rodMesh.position.set(0, holeY + exp * 0.8, rodCenterZ);
       assemblyGroup.add(rodMesh);
+      registerPart(rodMesh, 'tie_rod', 'Tie Rod', '#0284c7', [
+        ['Rod Diameter (d_rod)', `Ø ${params.rodDia} mm`],
+        ['Tensile Stress Area', `${(Math.PI * rodRadius * rodRadius).toFixed(0)} mm²`],
+        ['Total Rod Length', `${totalRodLength.toFixed(0)} mm`],
+        ['Forward Span', `${params.rodFwd} mm`],
+        ['Rear Stick-Out', `${params.rodStickout} mm`],
+        ['Radial Offset (E)', `${params.rodOffset} mm`],
+        ['Applied Tension (Fz)', `${params.loadFz >= 0 ? '+' : ''}${params.loadFz} kN`]
+      ]);
 
       // 6. Welds (Golden Beads) & Code Thickness Check
-      const exceededParts = [];
-      if (wLeg > safeWall) exceededParts.push(`Pipe wall (t_pipe = ${safeWall} mm)`);
-      if (wLeg > params.lugThick) exceededParts.push(`Lug plate (t_lug = ${params.lugThick} mm)`);
-      if (wLeg > params.harnThick) exceededParts.push(`Gusset plate (t_gus = ${params.harnThick} mm)`);
-
       const warnBox = document.getElementById('weld-code-warning');
       const warnDetails = document.getElementById('weld-warning-details');
       const groupWeld = document.getElementById('group-weld-height');
@@ -1711,7 +1826,6 @@
       }
 
       if (params.showWelds && exp === 0) {
-        // A. Front Lug Bottom Welds (Full Circumferential Ring Welds if Ring Style, or Saddle Arc if Rectangular Plate)
         if (isFrontRing) {
           const ringFrontWeld = new THREE.Mesh(
             new THREE.TorusGeometry(R + wBeadRadius * 0.5, wBeadRadius, 12, 72),
@@ -1719,6 +1833,7 @@
           );
           ringFrontWeld.position.set(0, 0, frontFaceZ + wBeadRadius * 0.5);
           assemblyGroup.add(ringFrontWeld);
+          registerPart(ringFrontWeld, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
           const ringRearWeld = new THREE.Mesh(
             new THREE.TorusGeometry(R + wBeadRadius * 0.5, wBeadRadius, 12, 72),
@@ -1726,18 +1841,20 @@
           );
           ringRearWeld.position.set(0, 0, -params.lugThick / 2 - wBeadRadius * 0.5);
           assemblyGroup.add(ringRearWeld);
+          registerPart(ringRearWeld, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
         } else {
           const thetaHalf = Math.asin(Math.min(0.999, halfW / R));
           const frontArc = new PipeArcCurve(R, thetaHalf, frontFaceZ + wBeadRadius * 0.8);
-          const frontWeldGeo = new THREE.TubeGeometry(frontArc, 48, wBeadRadius, 12, false);
-          assemblyGroup.add(new THREE.Mesh(frontWeldGeo, matWeld));
+          const frontWeldMesh = new THREE.Mesh(new THREE.TubeGeometry(frontArc, 48, wBeadRadius, 12, false), matWeld);
+          assemblyGroup.add(frontWeldMesh);
+          registerPart(frontWeldMesh, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
           const rearArc = new PipeArcCurve(R, thetaHalf, -params.lugThick / 2 - wBeadRadius * 0.8);
-          const rearWeldGeo = new THREE.TubeGeometry(rearArc, 48, wBeadRadius, 12, false);
-          assemblyGroup.add(new THREE.Mesh(rearWeldGeo, matWeld));
+          const rearWeldMesh = new THREE.Mesh(new THREE.TubeGeometry(rearArc, 48, wBeadRadius, 12, false), matWeld);
+          assemblyGroup.add(rearWeldMesh);
+          registerPart(rearWeldMesh, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
         }
 
-        // B. DOUBLE-SIDED CORNER FILLET WELDS: Gusset-to-Lug Connection Edge
         function addLugEdgeWeldsForSide(group, xAnchor, angleRad) {
           const sTrim = trimmedLugStartS(xAnchor, frontFaceZ, angleRad, 0, halfW, params.lugThick);
           const yPipeEdge = pipeSurfaceYAtLocal(xAnchor, angleRad, R, 0, sTrim);
@@ -1754,6 +1871,7 @@
           const wIn = new THREE.Mesh(inVertGeo, matWeld);
           wIn.position.set(-halfThick, yBotEdge, sTrim);
           group.add(wIn);
+          registerPart(wIn, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
           const outVertGeo = createCornerFilletWeldGeometry(
             wLeg, wLeg,
@@ -1764,6 +1882,7 @@
           const wOut = new THREE.Mesh(outVertGeo, matWeld);
           wOut.position.set(halfThick, yBotEdge, sTrim);
           group.add(wOut);
+          registerPart(wOut, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
 
           const topReturnGeo = createCornerFilletWeldGeometry(
             wLeg, wLeg,
@@ -1774,12 +1893,12 @@
           const wTop = new THREE.Mesh(topReturnGeo, matWeld);
           wTop.position.set(-halfThick, yPipeEdge + hGus, sTrim);
           group.add(wTop);
+          registerPart(wTop, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
         }
 
         addLugEdgeWeldsForSide(rightGussetGroup, xAnchorRight, yawRad);
         addLugEdgeWeldsForSide(leftGussetGroup, xAnchorLeft, -yawRad);
 
-        // C. Double-Sided Corner Fillet Saddle Welds along Gusset-to-Pipe OD Intersection
         function buildCurvedSaddleWeldMesh(xAnchor, angleRad, sideSign) {
           const uFace = sideSign * halfThick;
           const { sStart: sWeldStart, sEnd: sWeldEnd } = gussetBottomWeldSpan(
@@ -1793,7 +1912,9 @@
             new THREE.Vector3(sideSign, 0, 0),
             48
           );
-          return new THREE.Mesh(filletGeo, matWeld);
+          const mesh = new THREE.Mesh(filletGeo, matWeld);
+          registerPart(mesh, 'welds', 'Fillet Weld Seam', '#f59e0b', weldProps);
+          return mesh;
         }
 
         rightGussetGroup.add(buildCurvedSaddleWeldMesh(xAnchorRight, yawRad, -1));
@@ -1862,6 +1983,8 @@
       matLug.wireframe = params.wireframe;
       matHarness.wireframe = params.wireframe;
       matRod.wireframe = params.wireframe;
+      matNut.wireframe = params.wireframe;
+      matWeld.wireframe = params.wireframe;
 
       // Update HUD Values
       document.getElementById('lbl-pipe-od').textContent = params.pipeOD;
@@ -1894,21 +2017,17 @@
           labelGroup.add(new THREE.Line(lineGeo, lineMat));
         }
 
-        // Pipe
         const pipeAnchor = new THREE.Vector3(0, -R * 0.65, -params.pipeLen * 0.25);
         addPartCallout('Pipe', pipeAnchor, new THREE.Vector3(-R * 0.55, -R * 0.85, -params.pipeLen * 0.25), '#ef4444', '#fca5a5', 265, 40);
 
-        // Front Transverse Lug Plate
         const lugAnchor = new THREE.Vector3(0, lugTopY + exp * 0.3, frontFaceZ);
         addPartCallout('Front Transverse Lug Plate', lugAnchor, new THREE.Vector3(0, lugTopY + 60 + exp * 0.3, frontFaceZ + 20), '#cbd5e1', '#f8fafc', 265, 40);
 
-        // Back Lug Plate (if enabled)
         if (params.enableBackLug && backLugCenterZ !== null && backLugTopY !== null) {
           const backLugAnchor = new THREE.Vector3(0, backLugTopY + exp * 0.3, backLugCenterZ + exp * 0.4);
           addPartCallout('Back Lug Plate', backLugAnchor, new THREE.Vector3(0, backLugTopY + 55 + exp * 0.3, backLugCenterZ + 25 + exp * 0.4), '#cbd5e1', '#f8fafc', 265, 40);
         }
 
-        // Gusset Plate Right & Left
         const rightMidS = lGus * 0.55;
         const rightMidY = pipeSurfaceYAtLocal(xAnchorRight, yawRad, R, 0, rightMidS) + hGus * 0.65;
         const rightAnchor = new THREE.Vector3(
@@ -1927,16 +2046,13 @@
         );
         addPartCallout('Gusset Plate Left', leftAnchor, new THREE.Vector3(leftAnchor.x - 125, leftAnchor.y + 45, leftAnchor.z + 30), '#38bdf8', '#7dd3fc', 265, 40);
 
-        // Tie Rod
         const rodZ = frontFaceZ + params.rodFwd * 0.55;
         const rodAnchor = new THREE.Vector3(0, holeY + exp * 0.8, rodZ);
         addPartCallout('Tie Rod', rodAnchor, new THREE.Vector3(0, holeY + 58 + exp * 0.8, rodZ), '#0284c7', '#7dd3fc', 265, 40);
 
-        // Nut
         const nutAnchor = new THREE.Vector3(0, holeY + exp * 0.8, zRearNutCenter - exp * 0.5);
         addPartCallout('Nut', nutAnchor, new THREE.Vector3(0, holeY + 55 + exp * 0.8, zRearNutCenter - 35 - exp * 0.5), '#38bdf8', '#bae6fd', 265, 40);
 
-        // Welds
         if (params.showWelds && exp === 0) {
           const weldS = sStartMidRight + Math.min(cSize + 25, (lGus - sStartMidRight) * 0.45);
           const weldY = pipeSurfaceYAtLocal(xAnchorRight, yawRad, R, halfThick + wBeadRadius, weldS);
@@ -1954,7 +2070,91 @@
       document.getElementById('lbl-stickout').textContent = params.rodStickout + ' mm';
       document.getElementById('lbl-chamfer').textContent = params.chamferSize + ' × ' + params.chamferSize + ' mm';
       document.getElementById('lbl-gusset-angle').textContent = (params.gussetAngle > 0 ? '+' : '') + params.gussetAngle + '°';
+
+      // Refresh selection highlight & live popup data if a part is currently selected
+      applySelectionHighlight();
     }
+
+    // --- Interactive Raycaster & Popup Controller ---
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const popupEl = document.getElementById('part-popup');
+    const popupTitleEl = document.getElementById('popup-part-name');
+    const popupDotEl = document.getElementById('popup-color-dot');
+    const popupBodyEl = document.getElementById('popup-prop-body');
+
+    function renderPopup(data) {
+      if (!data) {
+        popupEl.classList.remove('active');
+        return;
+      }
+      popupTitleEl.textContent = data.title;
+      popupDotEl.style.backgroundColor = data.colorHex;
+      popupBodyEl.innerHTML = data.props
+        .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`)
+        .join('');
+      popupEl.classList.add('active');
+    }
+
+    function applySelectionHighlight() {
+      for (const mesh of interactiveMeshes) {
+        if (mesh.userData._origMat) {
+          mesh.material = mesh.userData._origMat;
+          delete mesh.userData._origMat;
+        }
+      }
+      if (!selectedPartKey) return;
+
+      let matchedData = null;
+      for (const mesh of interactiveMeshes) {
+        if (mesh.userData.partKey === selectedPartKey) {
+          mesh.userData._origMat = mesh.material;
+          const hlMat = mesh.material.clone();
+          hlMat.emissive = new THREE.Color(0x38bdf8);
+          hlMat.emissiveIntensity = 0.35;
+          mesh.material = hlMat;
+          matchedData = mesh.userData;
+        }
+      }
+      if (matchedData) {
+        renderPopup(matchedData);
+      } else {
+        selectedPartKey = null;
+        renderPopup(null);
+      }
+    }
+
+    document.getElementById('popup-close-btn').addEventListener('click', () => {
+      selectedPartKey = null;
+      applySelectionHighlight();
+      renderPopup(null);
+    });
+
+    let downPos = { x: 0, y: 0 };
+    canvas.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      const moveDist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (moveDist > 5) return;
+
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+
+      if (hits.length > 0) {
+        selectedPartKey = hits[0].object.userData.partKey;
+        applySelectionHighlight();
+      } else {
+        selectedPartKey = null;
+        applySelectionHighlight();
+        renderPopup(null);
+      }
+    });
 
     // --- Slider & Input Listeners ---
     function bindSlider(id, key, valId, unit) {

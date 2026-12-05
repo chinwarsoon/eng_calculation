@@ -3,10 +3,11 @@
 | Revision | Date | Author | Summary |
 |---|---|---|---|
 | 0.1 | 2026-12-01 | CodeBuddy (AI) | Initial common UI spec. Phase 0.1 of `WP-AH-001`. Shared UI implementation rules with `UI-CMN-####` IDs. |
+| 0.2 | 2026-12-03 | opencode (AI) | Phase 1 scope revision. Added layout, theme engine, component API and accessibility contracts as `UI-CMN-0011` to `UI-CMN-0014`. |
 
 **Document ID:** `UI-CMN-001`  
 **Scope:** repository-level shared UI design  
-**Status:** BASELINE — Phase 0.1 deliverable; changes need a workplan impact review  
+**Status:** BASELINE — Phase 1 revision 0.2; changes need a workplan impact review  
 **Created:** 2026-12-01  
 **Controlling documents:** `AGENTS.md` §18, `WP-CMN-001`, `WP-AH-001`  
 **Owner decisions:** 2026-12-01 — put the general UI spec in `common/`; use the `common-ui-spec` file name; use `UI-CMN-####` IDs.
@@ -48,6 +49,10 @@ register of `REQ-AH-####` IDs.
 | `UI-CMN-0008` | `UI-CMN-001` | §3.8 | Shared components | Layout harness (planned) |
 | `UI-CMN-0009` | `UI-CMN-001` | §3.9 | Layout harness criteria | Layout harness (planned) |
 | `UI-CMN-0010` | `UI-CMN-001` | §3.10 | Change control | Workplan review |
+| `UI-CMN-0011` | `UI-CMN-001` | §3.11 | Layout system contract | Layout harness (planned) |
+| `UI-CMN-0012` | `UI-CMN-001` | §3.12 | Theme engine contract | Layout harness (planned) |
+| `UI-CMN-0013` | `UI-CMN-001` | §3.13 | Component API contract | Common test (planned) |
+| `UI-CMN-0014` | `UI-CMN-001` | §3.14 | Accessibility contract | Layout harness (planned) |
 
 ## 3. Shared UI implementation rules
 
@@ -136,6 +141,39 @@ A change to this document gets a revision entry, a workplan impact review and a 
 check in the same edit cycle. A change to a shared module needs a rebuild, test and harness run
 for every project that uses the module, or a pin in that project workplan. See `AGENTS.md` §3,
 §13, §24 and §29.
+
+### 3.11 Layout system contract
+
+`UI-CMN-0011`
+
+A shared layout module owns spacing, grid, containers, density and responsive rules. A project
+uses layout tokens and classes. It does not set raw spacing or breakpoint values in component CSS.
+The shell module consumes layout; layout does not contain project content.
+
+### 3.12 Theme engine contract
+
+`UI-CMN-0012`
+
+Token values stay in `common/tokens/tokens.css`. A separate theme module applies a named theme,
+persists the choice to the project storage key, restores it on load and reports the active theme.
+The picker UI is a component; the theme state logic is not a component. See `AGENTS.md` §18.4.
+
+### 3.13 Component API contract
+
+`UI-CMN-0013`
+
+Each common component exports one `Common<Name>` namespace. It defines variants, sizes and states
+as names. It accepts all project values as arguments. It exposes definitions or a class where
+behaviour is needed. It has one Node test in `common/test/`. See `AGENTS.md` §3.
+
+### 3.14 Accessibility contract
+
+`UI-CMN-0014`
+
+Tokens and definitions carry focus-ring, target-size, contrast, reduced-motion and forced-colour
+rules. Components consume those values. Every interactive component is keyboard operable, has an
+accessible name and exposes correct state. WCAG 2.2 AA is the baseline. See `AGENTS.md` §8.2
+assertion 56.
 
 ## 4. Verification evidence
 

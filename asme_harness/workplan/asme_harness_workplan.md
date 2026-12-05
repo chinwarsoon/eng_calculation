@@ -3,6 +3,8 @@
 | Revision | Date | Author | Summary |
 |---|---|---|---|
 | 0.5 | 2026-12-01 | CodeBuddy (AI) | Phase 0.1 complete. `AGENTS.md` revision 1.30, `UI-CMN-001`, `WP-CMN-001`, `SPEC-AH-002` and `SPEC-AH-001` revision 0.2 delivered. Requirement IDs and cross-references corrected. Phase 0.1 report published. Phase 1 waits for a new owner instruction. |
+| 0.6 | 2026-12-03 | opencode (AI) | T1.1 complete. Required lowercase folders created in `asme_harness`. T1.2 to T1.8 remain planned. |
+| 0.7 | 2026-12-03 | opencode (AI) | Phase 1 scope revised to a project-neutral common module catalogue. Phase 1 tasks renumbered in execution order. Controlled documents updated in the same edit cycle. |
 | 0.4 | 2026-12-01 | CodeBuddy (AI) | Common UI spec review decisions recorded. Phase 0.1 added as a follow-up phase. `common/common-ui-spec.md` and `SPEC-AH-002` planned. No spec or `AGENTS.md` edits made. |
 | 0.3 | 2026-12-01 | CodeBuddy (AI) | Phase 0 complete. Owner approval recorded. `SPEC-AH-001` created with subject-based merge, source trace matrix, and revised schedule and readiness. |
 | 0.2 | 2026-12-01 | CodeBuddy (AI) | Review decisions recorded: one technical spec under `docs/`, subject-based merge, archived files unchanged, revised schedule and readiness, source trace matrix, and approved token and `ui_help.json` rules. |
@@ -10,10 +12,10 @@
 
 **Document ID:** `WP-AH-001`  
 **Project:** `asme_harness`  
-**Status:** 🟢 APPROVED — Phase 0 and Phase 0.1 complete; Phase 1 not started  
+**Status:** 🟢 APPROVED — Phase 0 and Phase 0.1 complete; Phase 1 approved; T1.1 complete; T1.2 to T1.14 planned  
 **Created:** 2026-12-01  
-**Last revised:** 2026-12-01  
-**Approval gate:** Phase 0 and Phase 0.1 are complete. Do not start Phase 1, Phase 2, or Phase 3 implementation until the owner gives a new instruction.
+**Last revised:** 2026-12-03  
+**Approval gate:** Phase 0, Phase 0.1 and Phase 1 planning are approved. The owner approved T1.1 on 2026-12-03 with "proceed t1.1 now" and approved the revised Phase 1 scope with "agreed, revise workplan for phase 1 now". Execute T1.2 to T1.14 in the order shown. Phase 2 and Phase 3 still need a new owner instruction.
 
 ## 1. Title and description
 
@@ -76,10 +78,11 @@ The main change is to move from loose HTML files to a source/build/dist structur
 
 **Active controlled specifications**
 
-- [ASME_Harness_Technical_Spec.md](<../docs/ASME_Harness_Technical_Spec.md>) — `SPEC-AH-001` revision 0.2
-- [ASME_Harness_UI_Spec.md](<../docs/ASME_Harness_UI_Spec.md>) — `SPEC-AH-002` revision 0.1
-- [common-ui-spec.md](<../../common/common-ui-spec.md>) — `UI-CMN-001` revision 0.1
-- [common-ui-spec-workplan.md](<../../common/workplan/common-ui-spec-workplan.md>) — `WP-CMN-001` revision 0.1
+- [AGENTS.md](<../../AGENTS.md>) — revision 1.31
+- [ASME_Harness_Technical_Spec.md](<../docs/ASME_Harness_Technical_Spec.md>) — `SPEC-AH-001` revision 0.3
+- [ASME_Harness_UI_Spec.md](<../docs/ASME_Harness_UI_Spec.md>) — `SPEC-AH-002` revision 0.2
+- [common-ui-spec.md](<../../common/common-ui-spec.md>) — `UI-CMN-001` revision 0.2
+- [common-ui-spec-workplan.md](<../../common/workplan/common-ui-spec-workplan.md>) — `WP-CMN-001` revision 0.2
 
 **Phase reports**
 
@@ -114,18 +117,27 @@ The main change is to move from loose HTML files to a source/build/dist structur
 | `T0.12` | `T0.11` | Cross-source audit needs final IDs and references. |
 | `T0.13` | `T0.12` | Phase 0.1 report needs audit results. |
 | `T1.1` | `T0.1` approval, `T0.13` | Folder changes affect all later work and need Phase 0.1 closure. |
-| `T1.2` | `T1.1`, `T0.5`, `T0.8` | Common modules must match both specs. |
-| `T1.3` | `T1.2`, `T0.5`, `T0.8` | Build script must implement both specs. |
-| `T1.4` | `T1.1` | `knowledge.json` and logs need project folders. |
-| `T1.5` | `T1.3` | Harness checks need a stable build output. |
+| `T1.2` | `T1.1` | Governance baseline and logs must exist before code and test IDs. |
+| `T1.3` | `T1.2` | Manifest schema follows the controlled module contract. |
+| `T1.4` | `T1.3` | Manifest and catalogue follow the schema. |
+| `T1.5` | `T1.4` | Foundation modules follow the manifest. |
+| `T1.6` | `T1.5` | Structure modules consume tokens and layout. |
+| `T1.7` | `T1.5` | Component modules consume tokens and definitions. |
+| `T1.8` | `T1.5` | Export module and inline helper follow the manifest. |
+| `T1.9` | `T1.8`, `T0.5`, `T0.8` | Project build imports the inline helper and implements both specs. |
+| `T1.10` | `T1.9` | Page manifest and harness registration need a stable build. |
+| `T1.11` | `T1.5`–`T1.8` | Common test suite needs all modules and the helper. |
+| `T1.12` | `T1.9`, `T1.11` | Layout checks need build output and test evidence. |
+| `T1.13` | `T1.9`, `T1.11` | Pipeline checks need build output and test evidence. |
+| `T1.14` | `T1.12`, `T1.13` | Phase report needs all check results. |
 | `T2.1` | `T0.1` approval, `T0.5`, `T0.9` | Page mode must match both specs. |
 | `T2.2` | `T2.1`, `T0.5` | Engine extraction follows the technical spec contract. |
 | `T2.3` | `T2.2` | Calculation engine uses configuration parameters. |
-| `T2.4` | `T1.3`, `T2.3`, `T0.9` | Page migration needs the build script, engines, and UI spec. |
+| `T2.4` | `T1.9`, `T2.3`, `T0.9` | Page migration needs the build script, engines, and UI spec. |
 | `T2.5` | `T2.3`, `T0.5` | Rev B controls must match the technical spec. |
 | `T3.1` | `T0.1` approval, `T0.5`, `T0.9` | 3D path must match both specs. |
 | `T3.2` | `T3.1` | Migration follows the selected 3D path. |
-| `T3.3` | `T1.3`, `T3.2` | Configurator migration needs the build script. |
+| `T3.3` | `T1.9`, `T3.2` | Configurator migration needs the build script. |
 
 ## 6. Evaluation and alignment with existing architecture
 
@@ -141,7 +153,7 @@ The main change is to move from loose HTML files to a source/build/dist structur
 **Target state**
 
 - `asme_harness` is one project. Each delivered page is a standalone artifact.
-- `common/` holds build-time tokens, components, helpers, tests, and approved vendored code.
+- `common/` holds build-time modules, definitions, classes, tokens, helpers, tests, and approved vendored code. `common/manifest.json` lists implemented modules. `common/README.md` lists every candidate item with available / planned / deferred status.
 - `ui/src/` holds page source. `ui/dist/` holds delivered standalone HTML.
 - `engine/configuration/` and `engine/calculation/` hold testable source modules.
 - `ui_help.json` is a build source only. The delivered HTML does not fetch it.
@@ -166,8 +178,10 @@ This workplan follows `AGENTS.md` §3, §6, §6.1, §13, §15, §16, §18, §26,
 | `asme_harness/workplan/asme_harness_workplan.md` | `WP-AH-001` | Tasks, phases, status, and schedule |
 
 `SPEC-AH-002` and `UI-CMN-001` were created in Phase 0.1 at revision 0.1. `SPEC-AH-001` is at
-revision 0.2. The shared workplan `WP-CMN-001` lives in `common/workplan/`. The two archived
-Markdown files stay unchanged as provenance.
+revision 0.2. Phase 1 revision 0.7 updates `AGENTS.md` to 1.31, `UI-CMN-001` to 0.2,
+`WP-CMN-001` to 0.2, `SPEC-AH-001` to 0.3 and `SPEC-AH-002` to 0.2. The shared workplan
+`WP-CMN-001` lives in `common/workplan/`. The two archived Markdown files stay unchanged as
+provenance.
 
 The documents must not overlap:
 
@@ -443,18 +457,41 @@ artifacts and closes the phase.
 
 ### Phase 1 — Common foundation, governance, and one build
 
-**Status:** 🔷 PLANNED  
-**Timeline:** After Phase 0.1 closure (`T0.13`) and a new owner instruction.  
-**Milestones:** Remaining shared folders created. Common modules defined. Single build works. Harness checks run.  
-**Deliverables:** Remaining `common/` files, root `config/`, harness check folders, `knowledge.json`, three logs, one build script, first standalone build output.
+**Status:** 🔶 PARTIAL — T1.1 complete; T1.2 to T1.14 planned  
+**Timeline:** T1.1 completed on 2026-12-03. The owner approved the revised Phase 1 scope on 2026-12-03. Execute T1.2 to T1.14 in task-table order.  
+**Milestones:** Governance baseline and logs exist. Manifest schema and catalogue exist. Foundation, structure, component and export modules exist. One build works. Harness checks run. Phase report published.  
+**Deliverables:** Controlled-doc updates, root `config/schemas/`, `common/README.md`, `common/manifest.json`, common modules, `common/build/inline-common.mjs`, `common/test/`, harness check folders, `knowledge.json`, three logs, one build script, first standalone build output, Phase 1 report.
 
 **What will be updated or created**
 
-- `config/schemas/`
-- `common/`
+- `AGENTS.md` §3
+- `common/common-ui-spec.md`
+- `common/workplan/common-ui-spec-workplan.md`
+- `config/schemas/common_manifest_base_schema.json`
+- `config/schemas/common_manifest_setup_schema.json`
+- `common/README.md`
+- `common/manifest.json`
+- `common/definitions/`
+- `common/tokens/`
+- `common/theme/`
+- `common/layout/`
+- `common/shell/`
+- `common/navigation/`
+- `common/buttons/`
+- `common/forms/`
+- `common/cards/`
+- `common/tables/`
+- `common/overlay/`
+- `common/feedback/`
+- `common/icons/`
+- `common/export/`
+- `common/build/inline-common.mjs`
+- `common/test/`
 - `harness-layout/checks/`
 - `harness-pipeline/checks/`
-- `asme_harness/config/`
+- `asme_harness/config/pages.json`
+- `asme_harness/config/harness.json`
+- `asme_harness/config/project.json`
 - `asme_harness/data/`
 - `asme_harness/engine/build.mjs`
 - `asme_harness/ui/src/`
@@ -462,53 +499,74 @@ artifacts and closes the phase.
 - `asme_harness/test/`
 - `asme_harness/test_output/`
 - `asme_harness/output/`
-- `asme_harness/log/`
+- `asme_harness/log/issue_log.md`
+- `asme_harness/log/update_log.md`
+- `asme_harness/log/test_log.md`
 - `asme_harness/docs/`
 - `asme_harness/knowledge.json`
 - `asme_harness/serve.py`
+- `asme_harness/workplan/reports/phase-1-verification.md`
 
 **Risks and mitigation**
 
 | Risk | Mitigation |
 |---|---|
-| Common module drift | `common/manifest.json` records versions. Harness checks compare versions in output. |
+| Common scope grows too large | `common/README.md` holds the full catalogue with status. `common/manifest.json` lists only implemented modules. Add one module at a time. |
+| Common module drift | `common/manifest.json` records versions. Harness checks compare versions in output. `AGENTS.md` §3 change rule applies. |
+| Stale task references after renumbering | Grep all `T1.x` references and update them in the same edit cycle (§13, §29). |
+| Accessibility failure | Token contrast audit, focus ring, target size, reduced motion and forced colours are in `T1.12`. |
 | Build output gets runtime dependency | Standalone check rejects `https://`, local `src`, local `href`, `fetch(`, and cross-file `import`. |
 | `ui_help.json` fetched at runtime | Build inlines it as embedded JSON. The delivered HTML has no fetch for it. |
 | Tests placed outside `test/` | Directory validation at phase completion. |
 
 **Potential future issues**
 
-- Three.js source may need a licence review before it is stored in `common/`.
+- Three.js source may need a licence review before it enters `common/vendor/`. It is deferred to Phase 3.
+- `charts/`, `welcome/`, `XLSX reader`, layout switch control and empty-state patterns stay in the catalogue as deferred or planned.
 - Root `config/` and `common/` are shared folders. Owner approval for them is recorded in `T0.1`.
 - Fallback tokens from the current HTML may not match the shared token names.
 
 **Success criteria**
 
+- Controlled documents agree on module names, task IDs and versions.
+- Manifest schema validates and every module entry has `version` and `dependsOn`.
+- Every implemented module has one `Common<Name>` export and a passing Node test in `common/test/`.
+- No module contains project data or a literal colour.
+- `common/build/inline-common.mjs` has no hardcoded project path and has a passing test.
 - `node asme_harness/engine/build.mjs` builds all selected pages from one command.
 - Every delivered HTML runs from `file://`.
 - No delivered HTML contains an external URL or a local runtime reference.
-- Common modules have tests in `common/test/`.
+- WCAG 2.2 AA checks pass for contrast, focus, target size, reduced motion and forced colours.
 - Page-specific tests live only in `asme_harness/test/`.
-- Harness checks pass.
-- `knowledge.json` and the three logs exist.
+- `knowledge.json` and the three logs exist and all revision entries are backfilled.
+- Phase 1 report exists in `workplan/reports/`.
 
 **References**
 
-- `AGENTS.md` §3, §6, §6.1, §15, §18, §27
+- `AGENTS.md` §2, §3, §6, §6.1, §13, §15, §18, §24, §27, §29
+- `UI-CMN-001` §3.2–§3.14
+- `WP-CMN-001` Phase C1 and Phase C2
+- `SPEC-AH-001` §6.2–§6.5
 - Owner decision: use common folder
 - Owner decision: `ui_help.json` is for build use only
 - Owner decision: one Node build
 
 | Task | Description | Category | Status | Tests | Acceptance |
 |---|---|---|---|---|---|
-| `T1.1` | Create required folders with exact lowercase names | Init | 🔷 PLANNED | — | All folders in `AGENTS.md` §6 exist. |
-| `T1.2` | Define `common/manifest.json` and common modules | Schema | 🔷 PLANNED | — | Manifest validates and each module has a test. |
-| `T1.3` | Implement `engine/build.mjs` | Code | 🔷 PLANNED | — | One command emits all selected pages. |
-| `T1.4` | Create `knowledge.json`, `issue_log.md`, `update_log.md`, and `test_log.md` | Governance | 🔷 PLANNED | — | Files follow `AGENTS.md` §2 and §27. |
-| `T1.5` | Define page manifest and harness registration | Config | 🔷 PLANNED | — | `pages.json` and `harness.json` validate. |
-| `T1.6` | Add common module tests | Testing | 🔷 PLANNED | — | `common/test/` covers every module. |
-| `T1.7` | Add layout harness checks | Code | 🔷 PLANNED | — | `harness-layout/checks/` passes. |
-| `T1.8` | Add pipeline harness checks | Code | 🔷 PLANNED | — | `harness-pipeline/checks/` passes. |
+| `T1.1` | Create required folders with exact lowercase names | Init | ✅ COMPLETE | — | All folders in `AGENTS.md` §6 exist. Verified on 2026-12-03. |
+| `T1.2` | Update controlled documents and create `knowledge.json` and the three logs | Governance | 🔷 PLANNED | — | `AGENTS.md`, `UI-CMN-001`, `WP-CMN-001`, `SPEC-AH-001` and `SPEC-AH-002` agree. Logs and `knowledge.json` follow §2 and §27. |
+| `T1.3` | Create cross-project manifest schema in root `config/schemas/` | Schema | 🔷 PLANNED | — | Base and setup schema validate. `common/manifest.json` is the only data instance. |
+| `T1.4` | Create `common/manifest.json` and `common/README.md` with the module catalogue | Schema/Docs | 🔷 PLANNED | — | Manifest lists set version, module versions and `dependsOn`. README marks every candidate available / planned / deferred. |
+| `T1.5` | Implement foundation modules: `definitions`, `tokens`, `theme`, `layout` | Code | 🔷 PLANNED | — | One `Common<Name>` export each. Six themes. No raw colour in components. |
+| `T1.6` | Implement structure modules: `shell`, `navigation` | Code | 🔷 PLANNED | — | Regions and nav use tokens only. Keyboard and focus rules pass. |
+| `T1.7` | Implement component modules: `buttons`, `forms`, `cards`, `tables`, `overlay`, `feedback`, `icons` | Code | 🔷 PLANNED | — | Variants and states defined. WCAG 2.2 AA checks pass. |
+| `T1.8` | Implement `export` module and `common/build/inline-common.mjs` | Code | 🔷 PLANNED | — | One generic `inlineCommon(options)` export. No hardcoded project path. |
+| `T1.9` | Implement `asme_harness/engine/build.mjs` | Code | 🔷 PLANNED | — | One command emits all selected pages from project config. |
+| `T1.10` | Define `pages.json`, `harness.json`, `project.json` and module selection | Config | 🔷 PLANNED | — | Files validate. Project selects common modules by name. |
+| `T1.11` | Run and record the common test suite | Testing | 🔷 PLANNED | — | Every module and the helper have a `TLxxx` entry. All pass. |
+| `T1.12` | Add layout harness checks | Code | 🔷 PLANNED | — | `harness-layout/checks/` passes all token, theme and accessibility checks. |
+| `T1.13` | Add pipeline harness checks | Code | 🔷 PLANNED | — | `harness-pipeline/checks/` passes standalone and version checks. |
+| `T1.14` | Publish Phase 1 verification report and close phase | Docs | 🔷 PLANNED | — | Report exists in `workplan/reports/`. Workplan revision updated. Phase frozen. |
 
 ### Phase 2 — Calculation and configuration source migration
 
@@ -622,9 +680,10 @@ artifacts and closes the phase.
 
 ## 8. Approval gate
 
-Phase 0 and Phase 0.1 are complete. Owner approval was recorded on 2026-12-01. `SPEC-AH-001`
-is at revision 0.2. `UI-CMN-001`, `WP-CMN-001` and `SPEC-AH-002` are at revision 0.1. No Phase 1,
-Phase 2, or Phase 3 implementation task has started.
+Phase 0 and Phase 0.1 are complete. Owner approval was recorded on 2026-12-01. Phase 1 planning
+was approved on 2026-12-03. `SPEC-AH-001` is at revision 0.3. `UI-CMN-001` and `SPEC-AH-002`
+are at revision 0.2. `WP-CMN-001` is at revision 0.2. T1.1 is complete. T1.2 to T1.14 are planned.
+Phase 2 and Phase 3 have not started.
 
 Recorded approvals:
 
@@ -638,10 +697,13 @@ Recorded approvals:
 8. Workplan revision 0.4 records Phase 0.1 as a planned follow-up phase.
 9. Owner approved the Phase 0.1 plan on 2026-12-01 with `approved, proceed phase 0.1 now.`
 10. Workplan revision 0.5 records Phase 0.1 closure and the verification report.
+11. Owner approved T1.1 on 2026-12-03 with "proceed t1.1 now".
+12. Owner approved the revised Phase 1 scope on 2026-12-03 with "agreed, revise workplan for phase 1 now".
 
 Next gate:
 
-- Start Phase 1 only after Phase 0.1 closure and a new owner instruction.
-- Create the Phase 1 logs and `knowledge.json` in Phase 1.
+- Execute T1.2 to T1.14 in task-table order under the approval of 2026-12-03.
+- Create the Phase 1 logs and `knowledge.json` in T1.2, before code and test IDs are used.
+- Freeze Phase 1 after T1.14. Put new work in Phase 1.2 or the next phase.
 - Use `AGENTS.md`, `UI-CMN-001`, `SPEC-AH-001`, `SPEC-AH-002`, `WP-AH-001` and `WP-CMN-001` as
   controlled sources after Phase 0.1.

@@ -2,54 +2,25 @@
 
 | Revision | Date | Author | Summary |
 |---|---|---|---|
-| 1.30 | 2026-12-01 | CodeBuddy (AI) | **§1.2 / §3 / §18 — common UI spec registered.** Phase 0.1 of `WP-AH-001`. §1.2 lists `common/` as a shared folder. §3 adds `common/common-ui-spec.md` (`UI-CMN-001`) and `common/workplan/common-ui-spec-workplan.md`. §18 names the controlled UI documents and the approved build-only `ui_help.json` override. |
-| 1.29 | 2026-12-01 | CodeBuddy (AI) | **§1 — repository scope correction.** §1 now describes `eng_calculation` and lists its only subproject, `asme_harness/`. Stale `workbuddy` project, shared-folder, and other-repository lists are removed. |
-| 1.28 | 2026-12-01 | CodeBuddy (AI) | **§18.2 / §18.4 — text contrast closure.** Spec rev 1.121 moves title text to `--chrome-fg`, requires matched semantic fill pairs, requires theme tokens for SVG text, and adds assertion 56 for computed contrast checks. MDL I-171 and common C-10 close the delivered defects. |
-| 1.27 | 2026-11-30 | CodeBuddy (AI) | **§18.1 / §18.3 — shared font source and mandatory MDL font scale.** §18.1 uses the exact shared `--font-ui` stack. §18.3 names the active source `common/tokens/tokens.css` instead of the retired `common/universal_ui_design.css`. Spec rev 1.120 requires MDL to offer `fontScale`. |
-| 1.1 | 2026-10-17 | Codex | Clarified cross-project issue record fields, status codes, lifecycle transitions, ID scope, and legacy-log preservation. |
-| 1.2 | 2026-10-20 | CodeBuddy (AI) | Added §5 Rule 18 — machine-enforceable ask-first approval gate for any change not explicitly discussed (rules 1–2 made operational). |
-| 1.3 | 2026-10-22 | CodeBuddy (AI) | Added §5 Rule 19 — every English reply must follow ASD-STE100 Simplified Technical English, Issue 9 (Jan 2025). Verified against the official copy: 53 rules in 9 sections, dictionary of 875 approved and 1,274 non-approved words. Paired with the always-applied rule file `.codebuddy/rules/asd-ste100-reply-style.md`. |
-| 1.4 | 2026-10-22 | CodeBuddy (AI) | Bundled the ASD-STE100 Issue 9 standard: `docs/ASD-STE100-Issue-9/` now holds the official PDF, an approved-word list (800 of 875) and a not-approved-word list (1,247 of 1,274). Note: §6 forbids unexpected top-level directories; `docs/` was used because the user approved that path for this shared standard. |
-| 1.5 | 2026-10-22 | CodeBuddy (AI) | Added the STE prose lint `harness-writing/ste-lint.mjs` (+ `ste-allow.json`, npm scripts `ste-lint` and `ste-lint:hard`; the tool was later moved out of `harness-layout`, which is layout/visual only). It flags words the standard does not approve. Direction changed after testing: it checks the NOT-APPROVED list, not the approved list, because the PDF text layer is incomplete — `(det)`, `(num)` and `(int)` never appear, and the approved list would flag correct words such as "the" and "is". Findings are candidates; the PDF wins. Updated §5 Rule 19f and the rule file §15. |
-| 1.6 | 2026-10-22 | CodeBuddy (AI) | §5 restructure, **step 1 of 5** — §26 extended with **§26.11 Canonical Log Sections**, **§26.12 Issue ID Scope and Active Log Selection**, **§26.13 Safe Editing and Validation** and **§26.14 Required Validation Workflow**; §26.2, §26.3 and §26.6 gained the row-lifecycle, legend/counting and "not resolved on planned work" rules. The detail came from §5 Rule 17a–g, which is **left in place and unchanged at this step** — nothing was deleted. New subsections were appended (not inserted) because `MDL/log/issue_log.md` cites §26.3, §26.5, §26.6 and §26.9 by number. |
-| 1.7 | 2026-10-22 | CodeBuddy (AI) | §5 restructure, **step 2 of 5** — added **§27 Project Logs**, **§28 Relocation and Import-Path Integrity**, **§29 Pattern-Defect Fix Breadth** and **§30 Path Resolution SSOT and No Hardcoded Fallbacks**, holding the detail of §5 Rules 4, 11, 12, 15 and 16. Those rules are **left in place and unchanged** — nothing was deleted. Two facts recorded honestly: no `*_log.md` files exist in this repository yet, and `global_paths` / `resolve_paths()` / `default_base_path()` appear only in this document with no implementation, so §27 and §30 are target designs rather than descriptions of current behaviour. |
-| 1.8 | 2026-10-22 | CodeBuddy (AI) | §5 restructure, **step 3 of 5** — two small additions so that two rules can later shrink to one sentence: §6 gained **Archive before delete** (from §5 Rule 3) and §11 gained **Messaging and error logging** (from §5 Rule 9). §5 Rules 3 and 9 are **left in place and unchanged** — nothing was deleted. Note: the §11 bullet renders Rule 9's wording as "use" (not "utilize") and "health of code execution" (not "healthyness"); the two typos in §5 Rule 9 itself are unchanged and still pending a decision. |
-| 1.9 | 2026-10-22 | CodeBuddy (AI) | §5 restructure, **pre-step-4 gap closure (the two HIGH items)**. **Decision: the cross-source audit threshold is 3+.** §24 said 5+ in two places, which contradicted §5 Rule 13; both now read 3+, so the threshold does not silently weaken when Rule 13 shrinks. §2 gained a **Lifecycle** block holding the four provisions of §5 Rule 10 that it was missing: creation at project inception (and as the first task when a project is scaffolded), update at every phase completion, and the compliance gate (a project without `knowledge.json` is not compliant and must get one before further development). Cross-references added to §15 and §27. §5 is unchanged — nothing deleted. |
-| 1.10 | 2026-10-22 | CodeBuddy (AI) | §5 restructure, **pre-step-4 gap closure (the four MEDIUM items) plus the typo correction**. §23.2 gained **pre-bootstrap services run first** (logger, telemetry/heartbeat and project-root discovery must run before any bootstrap phase) and **clean failure** (if `common.library` is not importable, exit with a human-readable message — never a bare `ModuleNotFoundError` traceback). §15 gained **Plan before code** (create the workplan and wait for approval before implementing, approval per §5 Rule 18). `asd-ste100-reply-style.md` §15 gained the **`--mode hard` restriction** (do not run hard mode on legacy prose; it fails on words the standard may approve). §5 Rule 9 typo corrected: **"utilize" → "use"** and **"healthyness" → "the health of"**; the §11 bullet written in step 3 now matches Rule 9 verbatim. |
-| 1.11 | 2026-10-22 | CodeBuddy (AI) | §5 restructure, **pre-step-4: the three remaining details are kept, not dropped.** Decision: keep them; final wording to be discussed later. §26.2 now requires a **concise** `Title`, an **evidence-based** `Description`, and an ID unique within the active log set (from Rule 17a). §26.14 step 1 now adds *"Review its local conventions before you edit"* (from Rule 17). `approval-gate.md` rule 5 now adds *"a standing instruction about a different file"* to the no-implied-consent list (from Rule 18e). All three now live in their target sections, so §5 can shrink without losing them. |
-| 1.12 | 2026-10-22 | CodeBuddy (AI) | §5 restructure, **step 4 of 5 — §5 is now an index.** Each of the 19 rules is one sentence ending with a pointer to the section that holds its detail. **Rule numbers and order are unchanged.** Removed from §5, each already reproduced in its named destination: sub-items **17a–g** (→ §26.2, §26.7, §26.11–§26.14), **18a–g** (→ `.codebuddy/rules/approval-gate.md`) and **19a–f** (→ `.codebuddy/rules/asd-ste100-reply-style.md`); the long text of **rules 10–16** (→ §2, §23, §24, §28, §29, §30); and the broken **"see §5.6"** in rule 10, which had no target. §5 shrank from 76 to 25 lines. **No rule was lost** — every clause was checked against its destination in the pre-step-4 review (revisions 1.9–1.11), which added the missing detail to §2, §15, §23.2 and §24, aligned the audit threshold to 3+, corrected two typos, and updated eight stale §5 references in `MDL/log/issue_log.md`. |
-| 1.13 | 2026-10-22 | CodeBuddy (AI) | §5 restructure, **step 5 of 5 — final verification. The restructure is complete.** Audited the whole document: all **28** internal § references resolve; all **19** rules are present and in order, each with a working pointer (**16** to a section, **2** to a rule file, **1** to Rule 18); all **12** destination sections carry their rule's substance; **no** dangling reference remains in `approval-gate.md`, `asd-ste100-reply-style.md`, `MDL/log/issue_log.md` or the STE README; **no** malformed table; section numbers 1–30 ascending. §5 is **26 lines**, down from 77. **No clause was lost** — every clause of every removed rule was checked against its destination before step 4 ran, and the gaps found in that review were closed first (revisions 1.9–1.11). |
-| 1.14 | 2026-10-22 | CodeBuddy (AI) | §1 Projects split into three subsections. **§1.1 Projects in this repository** adds the five project folders of `workbuddy` (remote `https://github.com/chinwarsoon/workbuddy`): `action-log/`, `english-learning/`, `MDL/`, `PPP/`, `sub/`. **§1.2 Shared folders in this repository** adds `docs/` and `harness-layout/`, which are not projects. **§1.3 Projects in another repository** keeps the four original rows — `code_tracer/`, `eks/`, `dcc/`, `releases/` — and records that they are **not in this repository**; they were confirmed present in `chinwarsoon/Engineering-and-Design`. Their purposes and Python versions are unchanged. The project naming convention text after the tables is unchanged. |
-| 1.22 | 2026-11-27 | AWS Quick (AI) | **§18.2 welcome reference updated to spec rev 1.111** (§13): two-column welcome card — top bar with Help, navy guide panel, task panel; columns 1 : 1.618; fixed card height. |
-| 1.23 | 2026-11-27 | CodeBuddy (AI) | **§18.2 welcome reference updated to spec rev 1.112** (§13 cross-reference rule): `successHoldMs` may hold the ready welcome for up to 10 seconds. Dashboard version is unchanged. |
-| 1.25 | 2026-11-28 | AWS Quick (AI) | **§18.4 rewritten — six themes, chrome-family tokens, welcome theme switcher (owner decision 2026-11-28; common `C-08`).** Added `contrast` as a sixth theme and required each theme to use a distinct accent / chart-colour family, not a hue-shifted copy of another dark theme. Added the chrome-token rule: the title bar, status bar, table header and nav rail read `--chrome-*` / `--thead-*` / `--nav-*` tokens instead of a single hard-coded dark fill, so `light` actually reads as light. Required a welcome-page theme picker (same pattern and `localStorage` key as Settings), since no Settings dialog exists before the first load. Spec §6 gains the matching token rows and §8.2 assertion 54 (AA contrast per theme + the welcome picker). |
-| 1.24 | 2026-11-27 | CodeBuddy (AI) | **§18.2 welcome reference updated to spec rev 1.113** (§13 cross-reference rule): `doneDwellMs` holds the painted done step before the shell opens. Dashboard version is unchanged. |
-| 1.26 | 2026-11-28 | CodeBuddy (AI) | **§18.2 welcome reference updated to spec rev 1.116** (§13 cross-reference rule): the shared crosshair contract now includes arrow-key cell movement. Dashboard version is unchanged. |
-| 1.21 | 2026-11-27 | AWS Quick (AI) | **§18.2 welcome reference updated to spec rev 1.110** (§13 cross-reference rule): one fixed-ratio box for the drop area and the load stage keeps one card height in every welcome state; file list at the bottom of the drop area; 1–6 files; success hold. |
-| 1.20 | 2026-11-26 | AWS Quick (AI) | **§18.2 welcome cross-reference updated to spec rev 1.109** (§13 cross-reference rule). Spec rev 1.109 (common `C-03`) makes the drop area a named `role="group"` that is not focusable, with the native `Choose file(s)` button as the keyboard path. The §18.2 bullet text is unchanged; only the revision reference changed. |
-| 1.19 | 2026-11-26 | AWS Quick (AI) | **§3 — `common/workplan/` added.** A workplan for a design that several dashboards share lives in `common/workplan/`. Each dashboard keeps its own main workplan, which holds that dashboard's implementation plan and points to the shared plan. First shared plan: `common/workplan/Welcome-Page-Workplan.md` (WP-WELCOME-001). |
-| 1.18 | 2026-11-26 | AWS Quick (AI) | **`common/` established as build-time shared design source (owner decisions C1–C3, 2026-11-26).** §1.2 lists `common/` as a shared folder. §3 is rewritten: `common/` holds one folder per module, a `manifest.json`, one inline helper, tests and logs; every project build inlines the modules it uses, so each delivered HTML stays standalone (spec §3.9 rev 1.108). Only the `welcome` module is established now; other shared design moves in one module at a time by approved workplan. §6.1 exempts `common/test/`. §18.1 replaces the runtime `<link>` / `<script src>` rule, which conflicted with spec §3.9. §18.15 and §18.16 (`comUI`, `common/universal_ui_design.*`) are marked superseded; those files do not exist in this repository. |
-| 1.17 | 2026-11-26 | AWS Quick (AI) | **§18.2 welcome bullet aligned with UI spec rev 1.107.** The welcome is now one configuration-driven design for every dashboard (spec §3.7.1–§3.7.9). The card is fluid; only the drop area keeps the golden ratio (the card-ratio SHOULD is withdrawn). The welcome scrolls inside itself on a short viewport, and load progress renders on the welcome. |
-| 1.16 | 2026-11-17 | CodeBuddy (AI) | **§18.8 layout switching aligned with the UI spec general rule (`I142`).** A dashboard that offers a panel-column layout control MUST place it in the Settings panel as a labelled select with `one` / `two` / `three` values and `One` / `Two` / `Three` labels (spec §3.1 rev 1.86, §8.2 assertion 27). This supersedes the earlier title-bar or menu-bar layout toggle button. Layout state MUST be saved in `localStorage` and applied on load and on every repaint. |
-| 1.15 | 2026-10-24 | CodeBuddy (AI) | **§18.2 shell rewritten to the MDL model.** The dashboard shell is now a two-row header (navy title bar + white menu bar) above a navy left navigation sidebar and a full-width navy status bar. Removed the 48 px icon bar and the right sidebar; navigation lives in the left sidebar, Settings/Help/Detail move to menu-bar buttons and modal dialogs; global filters live in the menu-bar filter group. **§18.3** dimension tokens updated (dropped `--icon-bar-w`/`--right-sidebar-w`, added `--menubar-h`). **§18.4** default theme is now `light` and the theme picker moved to the menu bar. |
+| 1.32 | 2026-12-03 | opencode (AI) | General rules only. Project-specific details removed; full prior history archived to `archive/AGENTS_revision_history.md`. |
 
 ## 1. Projects
 
-This repository is **`eng_calculation`**. It holds engineering calculation tools for EPC projects.
-§1.1 lists the subprojects in this repository. §1.2 lists the shared folders at the repository
-root. §1.3 records that no project from another repository is named in these guidelines.
+A repository may hold one or more projects. §1.1 lists the projects in this repository. §1.2 lists
+the shared folders at the repository root. §1.3 records that projects in other repositories are not
+named in these guidelines.
 
-### 1.1 Subprojects in this repository
+### 1.1 Projects in this repository
 
 | Folder | Purpose | Stack |
 |--------|---------|-------|
-| `asme_harness/` | Standalone engineering calculators for ASME/AWWA harness lugs, gussets, tie-rods, and thrust restraint; includes the AWWA M11 Type-P harness configurator | Standalone HTML, CSS, JavaScript |
+| `<project-folder>` | `<purpose>` | `<stack>` |
 
 ### 1.2 Shared folders in this repository
 
 | Folder | Purpose |
 |---|---|
-| `common/` | Build-time shared design source and the repository-level common UI spec (`common/common-ui-spec.md`, `UI-CMN-001`). See §3. |
+| `common/` | Build-time shared design source and the shared UI specification. See §3. |
 
 Root-level documentation files are `AGENTS.md` and `README.md`. `common/` is not a project. It
 holds no delivered runtime asset. Each project build inlines the modules it needs, so a delivered
@@ -57,9 +28,9 @@ HTML can be copied and run alone.
 
 ### 1.3 Projects in another repository
 
-No projects from another repository are named in these guidelines.
+Do not name projects from other repositories in these guidelines.
 
-**Project naming convention:** Each subproject listed above must have a single canonical name and abbreviation declared in its `knowledge.json` under `project_metadata.name`. All code, documentation, READMEs, CLI help text, `pyproject.toml` `name` field, and UI elements must use this canonical name. A project-wide grep for alternative names is required before each phase completion.
+**Project naming convention:** Each project must have a single canonical name and abbreviation declared in its `knowledge.json` under `project_metadata.name`. All code, documentation, READMEs, CLI help text, `pyproject.toml` `name` field, and UI elements must use this canonical name. A project-wide grep for alternative names is required before each phase completion.
 
 ## 2. Project Knowledge Base
 
@@ -112,77 +83,56 @@ No projects from another repository are named in these guidelines.
 A shared `config/` folder at the repository root holds cross-project schemas (for example
 `config/schemas/knowledge_base_schema.json`).
 
-A shared `common/` folder holds **design source code** that more than one dashboard uses. It is
+A shared `common/` folder holds **design source code** that more than one project uses. It is
 **build-time only**: each project build inlines the modules it needs into its single delivered
-HTML, and the delivered HTML MUST NOT reference `common/` (spec §3.9). A delivered HTML can
+HTML, and the delivered HTML MUST NOT reference `common/`. A delivered HTML can
 therefore be copied and run alone.
 
 ```
 common/
-  README.md                 # module list, contract, build use, change procedure
-  manifest.json             # common-set version and one entry per module
-  common-ui-spec.md         # UI-CMN-001: shared UI implementation rules
-  <module>/                 # one folder per module (now: welcome/)
+  README.md                 # full module catalogue with status, contract, build use, change procedure
+  manifest.json             # common-set version and one entry per implemented module
+  common-ui-spec.md         # shared UI implementation rules
+  <module>/                 # one folder per implemented module
   build/inline-common.mjs   # the one inline helper every project build uses
   test/                     # Node tests for the common modules (§6.1 exemption)
   workplan/                 # workplans of shared designs (§15)
-    common-ui-spec-workplan.md   # WP-CMN-001
+    common-ui-spec-workplan.md   # workplan of the shared UI design
   log/                      # issue_log.md and update_log.md (§26, §27)
 ```
 
-- **Shared-design workplans:** a workplan for a design that several dashboards share lives in
+- **Shared-design workplans:** a workplan for a design that several projects share lives in
   `common/workplan/`. It holds the shared decisions, the common module work and the adoption
-  sequence. Each dashboard keeps its own main workplan (in its project folder), which holds that
-  dashboard's implementation tasks and points to the shared plan.
+  sequence. Each project keeps its own main workplan (in its project folder), which holds that
+  project's implementation tasks and points to the shared plan.
 
-- **Common UI specification:** `common/common-ui-spec.md` (`UI-CMN-001`) holds the shared UI
-  implementation rules and the `UI-CMN-####` requirement IDs. Its workplan is
-  `common/workplan/common-ui-spec-workplan.md` (`WP-CMN-001`). Project-specific UI details stay in
-  the project `docs/` folder (`SPEC-AH-002` for `asme_harness`). `UI-CMN-001` refers to §18; it
-  does not restate §18 as a separate authority.
+- **Common UI specification:** `common/common-ui-spec.md` holds the shared UI implementation rules
+  and the shared requirement IDs. Its workplan is `common/workplan/common-ui-spec-workplan.md`.
+  Project-specific UI details stay in the owning project's `docs/` folder. The shared UI
+  specification refers to §18; it does not restate §18 as a separate authority.
 
-- **Module contract:** one `Common<Name>` namespace export per module; no imports from projects
-  (only from modules listed in its `dependsOn`); no project data (all project values are passed in);
-  tokens only, no literal colour; module-prefixed class names; revision headers (§13); a Node test
-  in `common/test/`.
+- **Module contract:** one `Common<Name>` namespace export per module; definitions and classes stay
+  project-neutral; no imports from projects (only from modules listed in its `dependsOn`); no
+  project data (all project values are passed in); tokens only, no literal colour; module-prefixed
+  class names; revision headers (§13); a Node test in `common/test/`.
 - **CSS layer order:** project theme tokens → common module CSS (manifest order) → project overrides.
   A project file MUST NOT redeclare a token that a common module defines.
 - **Versioning:** semantic version in `manifest.json` (MAJOR breaking, MINOR new module or option,
   PATCH fix). Every build writes it to `<meta name="common-version">` and to the project
   `knowledge.json`.
 - **Change rule:** a change to a common module MUST be followed, in the same edit cycle, by a rebuild,
-  test and harness run of every dashboard that uses it (§24, §29), or by a pin recorded in that
-  dashboard's workplan.
-- **Current modules:** `welcome` (spec §3.7). Other shared design (tokens, shell, XLSX reader,
-  controls, tables, charts) moves in only by an approved workplan, one module at a time.
+  test and harness run of every project that uses it (§24, §29), or by a pin recorded in that
+  project's workplan.
+- **Current modules:** the implemented module set is declared in `common/manifest.json`. All
+  candidate items, with available / planned / deferred status, are listed in `common/README.md`.
+  A module moves into the implemented set only by an approved workplan, one module at a time.
 
 ## 4. Key Commands
 
-```bash
-# code_tracer — install and run
-pip install ./code_tracer/engine
-code-tracer /path/to/project
-python code_tracer/engine/launch.py /path/to/project
+Project-specific commands belong in the owning project's README or docs. These guidelines hold
+general rules only and do not list commands for any one project.
 
-# code_tracer — Docker
-TARGET_DIR=/path/to/project docker compose -f code_tracer/engine/docker-compose.yml up
-
-# code_tracer — tests (unittest)
-python -m pytest code_tracer/test/
-
-# code_tracer — frontend
-cd code_tracer/engine/frontend && npm start
-npm test  # React tests
-
-# EKS — tests (pytest, must run from repo root)
-python -m pytest eks/test/
-
-# EKS — environment
-conda env create -f eks/eks.yml
-conda activate eks
-```
-
-## 5. Critical Workflow Rules (from `agent_rule.md`)
+## 5. Critical Workflow Rules
 
 §5 is the **index of mandatory rules**. Each rule is one sentence. The detail — the definitions,
 the exceptions, the procedure and the acceptance criteria — lives in the section named beside
@@ -205,8 +155,8 @@ each rule. Read that section before you act on the rule.
 15. **Path resolution SSOT**: Resolve every path through the schema-driven `global_paths`. See §30.
 16. **Hardcoded fallback removal**: Never duplicate a schema or config value in code. See §30.
 17. **Issue log integrity**: Preserve each active issue log's format and follow the canonical record. See §26.
-18. **Ask-first approval gate**: Ask for explicit approval before any mutating action not already discussed. See `.codebuddy/rules/approval-gate.md`.
-19. **Reply style — ASD-STE100 Issue 9**: Write every English reply in Simplified Technical English. See `.codebuddy/rules/asd-ste100-reply-style.md`.
+18. **Ask-first approval gate**: Ask for explicit approval before any mutating action not already discussed.
+19. **Reply style — ASD-STE100 Issue 9**: Write every English reply in Simplified Technical English.
 
 ## 6. Folder Convention (all projects)
 
@@ -234,7 +184,7 @@ until it has been archived, and preserve its revision history when you move it (
 - Embedded test directories (e.g., `<project>/workflow/*/test/`, `<project>/engine/*/tests/`) must be migrated to `<project>/test/`. During migration, create a subfolder within `<project>/test/` (e.g., `test/processor_engine/`) to preserve logical grouping while obeying the single-root rule.
 - Test runtime artifacts (generated files, output directories, temp databases) must be placed in `<project>/test_output/` or use `tempfile.TemporaryDirectory` for automatic cleanup. They must never leak to the repository root.
 - At each phase completion, verify zero test files exist outside `<project>/test/`.
-- **Shared harness folders are exempt.** `harness-layout/` and `harness-pipeline/` are shared harnesses, not product projects; their auto-discovered `checks/*.mjs` (not `<project>/test/`) are the sanctioned location for cross-project harness checks, because a single check may assert across multiple projects and cannot live in one project's `test/`. Their runtime artifacts go to `<harness>/test_output/` and must be git-ignored.
+- **Shared harness folders are exempt.** Shared harnesses are not product projects; their auto-discovered `checks/*.mjs` (not `<project>/test/`) are the sanctioned location for cross-project harness checks, because a single check may assert across multiple projects and cannot live in one project's `test/`. Their runtime artifacts go to `<harness>/test_output/` and must be git-ignored.
 - **`common/` is exempt too.** `common/test/` is the sanctioned location for tests of the common modules, because a common module serves several projects and cannot live in one project's `test/`. Runtime artifacts go to `common/test_output/` and must be git-ignored.
 
 ## 7. Files and Context
@@ -248,7 +198,7 @@ When scanning code for context, ignore:
 Also include:
 - `<project>/knowledge.json` — project knowledge base (high priority)
 
-## 8. Data Column Priority (EKS / dcc)
+## 8. Data Column Priority
 
 When processing tabular data:
 
@@ -258,14 +208,14 @@ When processing tabular data:
 - Always check for duplicate columns in the data frame.
 
 **Priority order:**
-1. **Priority 1 — Meta columns** (such as Project_Code, Department, etc.): forward-fill first. Null-handling must be "bounded" (stop if row index jumps or new file starts).
-2. **Priority 2 — Relational keys** (such as Document_ID, Revision, etc.): validate, never blind-fill. If `Document_Revision` is null, trigger a lookup or flag a validation error.
-3. **Priority 3 — Derived columns** (such as Submission_Closed, Days_Overdue, etc.): recalculate every run. Never have manual data.
+1. **Priority 1 — Meta columns** (such as project code, department, or another group key): forward-fill first. Null-handling must be "bounded" (stop if row index jumps or new file starts).
+2. **Priority 2 — Relational keys** (such as document ID, revision, or another key): validate, never blind-fill. If a required key is null, trigger a lookup or flag a validation error.
+3. **Priority 3 — Derived columns** (such as completion date, days remaining, or another derived value): recalculate every run. Never have manual data.
 
 **Processing sequence:**
-1. Impute Priority 1: such as fill missing Project/Session info to anchor rows.
-2. Validate Priority 2: such as ensure every document has an ID and a Revision.
-3. Calculate Priority 3: such as run logic from `submission_closed_schema.json`.
+1. Impute Priority 1: such as fill missing project or session info to anchor rows.
+2. Validate Priority 2: such as ensure every record has its required key and revision.
+3. Calculate Priority 3: such as run logic from the applicable derived-column schema.
 
 ## 9. Schema Pattern
 
@@ -274,7 +224,7 @@ Schemas follow a 3-layer inheritance model:
 - `*_setup_schema.json` — `properties` and `$ref` to base
 - `*_config.json` — actual values
 
-Three parallel schema sets: **core** (eks_*), **asset** (eks_asset_*), **ontology** (eks_ontology_*).
+Three parallel schema sets are allowed: **core**, **asset** and **ontology**. Name each set with a project-neutral prefix.
 
 **Schema rules:**
 - Flat structure; use array of objects, avoid array of lists.
@@ -286,7 +236,7 @@ Three parallel schema sets: **core** (eks_*), **asset** (eks_asset_*), **ontolog
 - Use Unified Schema Registry (URIs) — every schema gets a unique permanent `$id`.
 - Pattern-based discovery for organizing schema files.
 
-**Fragment pattern (asset):** Asset types compose schema fragments defined in `eks_asset_base_schema.json` (13 fragments: item_core, process_conditions, manufacturer, etc.). Conditional fragments bind to `device_type_code` values.
+**Fragment pattern (asset):** Asset types compose schema fragments defined in the asset base schema. Conditional fragments bind to a type-code field.
 
 **New schema set checklist:** When introducing a new schema set, verify all of:
 1. Base file exists (`*_base_schema.json`) with shared `definitions` and `$schema`/`$id`/`title`/`version`
@@ -313,7 +263,7 @@ Three parallel schema sets: **core** (eks_*), **asset** (eks_asset_*), **ontolog
   logging, so that the health of code execution is observable. Use the message catalog and error
   codes of §19, and the tiered severity levels of §12.
 
-## 12. Debugging (agent_rule.md Section 6)
+## 12. Debugging
 
 **Tiered logging** (categorized by severity):
 - Level 0: silent / only errors
@@ -435,31 +385,30 @@ When documenting modules, provide:
 
 All HTML files must follow these rules:
 
-**Controlled UI specifications (rev 1.30).** Three documents hold UI requirements:
+**Controlled UI specifications.** Three sources hold UI requirements:
 
 | Document | ID | Authority |
 |---|---|---|
 | `AGENTS.md` §18 | — | Governing repository rule |
-| `common/common-ui-spec.md` | `UI-CMN-001` | Shared UI implementation rules, with `UI-CMN-####` IDs |
-| `asme_harness/docs/ASME_Harness_UI_Spec.md` | `SPEC-AH-002` | Project UI details, with `REQ-AH-####` IDs |
+| `common/common-ui-spec.md` | — | Shared UI implementation rules, with shared requirement IDs |
+| `<project>/docs/<project>_UI_Spec.md` | — | Owning project's UI details, with project-specific IDs |
 
-`UI-CMN-001` and `SPEC-AH-002` refer to §18. They do not restate §18 as a separate authority.
-Engineering, data, build and verification contracts stay in `SPEC-AH-001`. For `asme_harness`, the
-owner-approved build-only `ui_help.json` rule (`SPEC-AH-001` §6.4) overrides the runtime `fetch()`
-wording in §18.1 and §18.9. The standalone `file://` rule in §18.2 stays governing.
+The shared and project UI specifications refer to §18. They do not restate §18 as a separate
+authority. A project may record an approved build-only override of a runtime data rule in its own
+specification. The standalone `file://` rule in §18.2 stays governing.
 
 ### 18.1 Dependencies and Stack
 
 - Interactive standalone webpage — no build step, no bundler.
-- Shared design code lives in `common/` (§3) and is inlined by each project build. The delivered HTML MUST NOT link or import `common/` files (spec §3.9). Project CSS adds only overrides and extensions; it MUST NOT redeclare a token or duplicate a rule that a common module defines.
+- Shared design code lives in `common/` (§3) and is inlined by each project build. The delivered HTML MUST NOT link or import `common/` files. Project CSS adds only overrides and extensions; it MUST NOT redeclare a token or duplicate a rule that a common module defines.
 - Schema-driven: all labels, help text, stage definitions, output file names, and default values are stored in `ui_help.json` and loaded at runtime via `fetch()`.
 - Zero npm runtime dependencies in the HTML layer. **No external CDN fonts** — use the shared `--font-ui` stack from `common/tokens/tokens.css`: `'Segoe UI', system-ui, -apple-system, 'Inter', 'Source Sans Pro', Roboto, Helvetica, Arial, sans-serif`. The build inlines the token so pages render correctly on corporate networks that block `fonts.googleapis.com`. A delivered HTML has no runtime reference to `common/`.
 - Always set `Cache-Control: no-cache` meta tags so reloads always reflect the latest server output.
-- All asset paths (CSS, JS, JSON) must be root-relative (e.g. `/common/universal_ui_design.css`, `/ui/eks.css`) or relative to the HTML file's own directory — never hardcoded absolute paths. This ensures files load correctly regardless of the working directory from which `serve.py` is started.
+- All asset paths (CSS, JS, JSON) must be root-relative (e.g. `/common/<module>.css`, `/ui/<project>.css`) or relative to the HTML file's own directory — never hardcoded absolute paths. This ensures files load correctly regardless of the working directory from which `serve.py` is started.
 
 ### 18.2 Layout (VS Code shell model)
 
-The page body uses the MDL two-row header (navy title bar + white menu bar) above a navy left
+The page body uses a two-row header (navy title bar + white menu bar) above a navy left
 navigation sidebar and a flexible content area, with a full-width navy status bar at the bottom.
 The shell fills the viewport exactly with no page scroll:
 
@@ -482,10 +431,10 @@ The shell fills the viewport exactly with no page scroll:
 - **Left sidebar** — navy, collapsible (width → 0 with a CSS transition) and resizable by dragging a 5 px right-edge handle. Holds primary navigation (page links) and the file-loading panel (choose workbooks, drop zone, file list, Load button). Toggle via a menu-bar button or the left-edge handle.
 - **No 48 px icon bar.** Primary navigation lives in the left sidebar, not an icon strip.
 - **No right sidebar.** Settings, Help, and Detail move to menu-bar buttons and modal dialogs.
-- **Content area** — flex: 1; owns a toolbar strip (page title, spacer, action buttons) and a scrollable body. The shared global filter area, when present, lives in the menu-bar filter group (not a separate content strip); the warning area stays inside the content body per the dashboard UI spec §3.5.
+- **Content area** — flex: 1; owns a toolbar strip (page title, spacer, action buttons) and a scrollable body. The shared global filter area, when present, lives in the menu-bar filter group (not a separate content strip); the warning area stays inside the content body per the shared UI specification.
 - **Status bar** — fixed strip at the bottom, navy, ~30 px; left side shows current state / selected file; right side shows the version string.
-- **Welcome (pre-load)** — follows `Dashboard-UI-Design-Spec.md` §3.7 (rev 1.121): one configuration-driven welcome for every dashboard — a two-column card (guide panel and task panel) with one card height in every welcome state. A full-screen centred overlay hides this chrome (header, menu bar, sidebars, status bar) until the first successful load. It fills the viewport with no page scroll and scrolls inside itself (`overflow:auto`) on a short viewport. The two columns split 1 : 1.618 (golden ratio). The load controls MUST live inside the file drop area; load progress MUST render on the welcome; and the welcome MUST NOT hardcode a project title (the project/dashboard title renders from the loaded model after load).
-- **Standalone delivery** — follows `Dashboard-UI-Design-Spec.md` §3.9: the dashboard is delivered as one self-contained HTML that MUST run from `file://` with no web server. It MUST NOT use `fetch` for local files or a cross-file ES-module `import` (the `file:` origin blocks both); the stylesheet, config, engine and images MUST be inlined, and the delivered HTML MUST contain no `href` / `src` pointing at a local file. Engine sources stay as importable modules for the Node tests.
+- **Welcome (pre-load)** — use one configuration-driven welcome for every dashboard — a two-column card (guide panel and task panel) with one card height in every welcome state. A full-screen centred overlay hides this chrome (header, menu bar, sidebars, status bar) until the first successful load. It fills the viewport with no page scroll and scrolls inside itself (`overflow:auto`) on a short viewport. The two columns split 1 : 1.618 (golden ratio). The load controls MUST live inside the file drop area; load progress MUST render on the welcome; and the welcome MUST NOT hardcode a project title (the project/dashboard title renders from the loaded model after load).
+- **Standalone delivery** — the dashboard is delivered as one self-contained HTML that MUST run from `file://` with no web server. It MUST NOT use `fetch` for local files or a cross-file ES-module `import` (the `file:` origin blocks both); the stylesheet, config, engine and images MUST be inlined, and the delivered HTML MUST contain no `href` / `src` pointing at a local file. Engine sources stay as importable modules for the Node tests.
 - `html, body` must be `height: 100%; overflow: hidden` so the shell fills the viewport exactly without page scroll.
 - Custom scrollbar: 6 px width, transparent track, border-colored thumb.
 
@@ -506,27 +455,27 @@ All shared design tokens are defined once in `common/tokens/tokens.css` under `:
 | Radii | `--radius`, `--radius-sm`, `--radius-lg` |
 | Fonts | `--font-ui` (`'Segoe UI', system-ui, -apple-system, 'Inter', 'Source Sans Pro', Roboto, Helvetica, Arial, sans-serif`); `--font-mono` is a project token and is not required by the shared module |
 
-**SSOT rule**: `common/tokens/tokens.css` is the single source of truth for shared design tokens. Project-specific CSS files (e.g. `eks.css`, `dcc-design-system.css`) must never redefine these tokens. A project build inlines the common module and adds only project-specific overrides or component rules. All component colors must reference `var(--token)` — never hardcoded hex in component rules. A project-wide grep for hardcoded hex values used as colors (not neutral border grays) is required before each phase completion.
+**SSOT rule**: `common/tokens/tokens.css` is the single source of truth for shared design tokens. Project-specific CSS files must never redefine these tokens. A project build inlines the common module and adds only project-specific overrides or component rules. All component colors must reference `var(--token)` — never hardcoded hex in component rules. A project-wide grep for hardcoded hex values used as colors (not neutral border grays) is required before each phase completion.
 
 ### 18.4 Theme System
 
 - **Six themes:** `light` (default), `dark`, `sky`, `ocean`, `presentation`, `contrast`. `sky` is a light
   daytime theme; `dark`, `ocean` and `presentation` are dark; `contrast` is maximum-legibility
   black-on-white. Each theme MUST use its own distinct accent and chart-colour family — a dark theme MUST
-  NOT be a hue-shifted copy of another dark theme (rev 2026-11-28).
+  NOT be a hue-shifted copy of another dark theme.
 - Applied by setting `data-theme` attribute on `<html>` (or `<body>`).
 - Theme selection persisted to `localStorage` key `<project>-theme` and restored on load.
-- **Chrome tokens, not one navy fill (rev 2026-11-28).** The title bar, status bar, table header and nav
-  rail each read their own `--chrome-*` / `--thead-*` / `--nav-*` tokens (spec §6 token inventory). In the
+- **Chrome tokens, not one navy fill.** The title bar, status bar, table header and nav
+  rail each read their own `--chrome-*` / `--thead-*` / `--nav-*` tokens per the shared token inventory. In the
   `light` theme these MUST be light-neutral, not the navy ink colour — "light" MUST look light. A project
   MUST NOT point more than one chrome surface at a single hard-coded dark fill.
-- **Chrome text and matched fills (rev 2026-12-01).** Chrome text MUST use `--chrome-fg`; `--on-fill`
+- **Chrome text and matched fills.** Chrome text MUST use `--chrome-fg`; `--on-fill`
   is limited to approved fills such as `--btn-bg` and `--badge-bg`. Warning and error banners and
-  toasts MUST use matched `-fg`/`-bg` pairs. SVG and chart text MUST use theme text tokens. Spec §8.2
-  assertion 56 checks computed contrast on real selectors in all six themes.
+  toasts MUST use matched `-fg`/`-bg` pairs. SVG and chart text MUST use theme text tokens. A
+  computed-contrast check on real selectors in all six themes verifies these rules.
 - Theme picker: a button in the menu bar opens a dropdown menu; each option shows a color dot + label.
   Active option is marked with `.active` class.
-- **Welcome-page theme switcher (rev 2026-11-28).** Before the first load there is no Settings dialog, so
+- **Welcome-page theme switcher.** Before the first load there is no Settings dialog, so
   the welcome top bar MUST offer the same picker (colour dot + label dropdown), beside the Help button. It
   reads and writes the same `<project>-theme` key, so a choice made before load persists into the shell.
 - Theme transition: `transition: background 0.25s, color 0.25s` on `body` for smooth switching.
@@ -542,7 +491,7 @@ Left (and right) sidebar content is organized into collapsible accordion section
 
 ### 18.6 Drag-to-Resize Sidebars
 
-Both sidebars must support mouse drag resizing (`comUI.sidebar.resize()` from the universal JS library):
+Both sidebars must support mouse drag resizing with the shared resize helper:
 
 - Left sidebar: 5 px handle at right edge (`.com-resizer.left-resizer`, `right: -2px`).
 - Right sidebar: 5 px handle at left edge (`.com-resizer.right-resizer`, `left: -2px`).
@@ -563,7 +512,7 @@ Every tool that loads files must implement:
 
 ### 18.8 Layout Switching
 
-- A dashboard that offers a panel-column layout control MUST place it in the Settings panel as a labelled `<select>` with the values `one`, `two` and `three` and the visible labels `One`, `Two` and `Three` (spec §3.1 rev 1.86, §8.2 assertion 27). This supersedes the earlier title-bar or menu-bar layout toggle button. A dashboard MUST NOT hold a layout button in its title bar, menu bar or content area.
+- A dashboard that offers a panel-column layout control MUST place it in the Settings panel as a labelled `<select>` with the values `one`, `two` and `three` and the visible labels `One`, `Two` and `Three`. This supersedes the earlier title-bar or menu-bar layout toggle button. A dashboard MUST NOT hold a layout button in its title bar, menu bar or content area.
 - Layout state MUST be persisted to `localStorage` and applied to `document.body.dataset.layout` on load and on every repaint.
 
 ### 18.9 Help System
@@ -578,7 +527,7 @@ Every tool that loads files must implement:
 
 Dashboards that display pipeline or data metrics must use card components:
 
-- **KPI cards** — grid of metric tiles (`display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr))`). Each card is 72 px high and shows exactly two lines: a 22 px value and a 10 px uppercase label. A 3 px top strip carries the status colour. There is no sub-label, no gauge and no box shadow. `Dashboard-UI-Design-Spec.md` §5 is the normative rule.
+- **KPI cards** — grid of metric tiles (`display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr))`). Each card is 72 px high and shows exactly two lines: a 22 px value and a 10 px uppercase label. A 3 px top strip carries the status colour. There is no sub-label, no gauge and no box shadow. The shared UI specification is the normative rule.
 - **Stage cards** — one card per pipeline stage; each shows a numbered emoji icon, stage name, meta line (truncated with ellipsis), status text (PENDING / RUNNING / PASS / FAIL), and a 4 px progress bar.
 - **Stage cards** must be clickable (`cursor: pointer`): hover state adds `border-color: var(--accent)` + `box-shadow: 0 0 0 1px var(--accent)`. KPI cards are not clickable: they carry no action, so they get no `cursor: pointer` and no hover ring.
 - Stage status colors: PASS → `--success`, FAIL → `--danger`, RUNNING → `--accent`, PENDING → `--text3`.
@@ -622,7 +571,7 @@ Each project that has a UI must include a `serve.py` at the project root. Requir
 
 **Static file serving:**
 - All non-API, non-root `GET` requests fall through to `SimpleHTTPRequestHandler` initialised with `directory = ROOT` where `ROOT = Path(__file__).parent.resolve()` (resolved absolutely at import time, never at request time).
-- HTML files reference assets at root-relative paths (e.g. `/ui/eks.css`) — **never** at paths that assume a specific working directory.
+- HTML files reference assets at root-relative paths (e.g. `/ui/<project>.css`) — **never** at paths that assume a specific working directory.
 - Apply a `Path.is_relative_to(ROOT)` security check on every resolved file path before serving. Return 403 if the path escapes `ROOT`.
 
 **CORS:**
@@ -647,7 +596,7 @@ Each project that has a UI must include a `serve.py` at the project root. Requir
 - Strip versioned prefix and forward to the target backend port. Pass through request body, `Content-Type`, and response status code.
 - Catch `urllib.error.HTTPError` (forward status + body), `urllib.error.URLError` (502 + JSON), bare `Exception` (500 + JSON). Never propagate as unformatted traceback to the browser.
 - Timeout: 120s for long-running pipelines.
-- If the target backend is not reachable (connection refused), return `{"error": "Phase {N} backend not running on port 500{N}. Start it with: python eks/ui/backend/phase{N}_server.py"}` with HTTP 503 — not a generic 502.
+- If the target backend is not reachable (connection refused), return `{"error": "Phase {N} backend not running on port 500{N}. Start it with: python <project>/ui/backend/phase{N}_server.py"}` with HTTP 503 — not a generic 502.
 
 **Ollama proxy** (`_proxy_ollama`):
 - Strip `/ollama` prefix and forward to `localhost:11434`. Handles GET and POST. Timeout: 30s.
@@ -667,21 +616,21 @@ Each phase of a multi-phase pipeline system must have its own dedicated backend 
 
 **Standalone operation (restricted computer requirement):**
 - Every phase server **must** run standalone with `python phase{N}_server.py --port 500{N}` — no launcher required. This is the primary development and testing mode.
-- The conda/virtual environment for that phase must be activated separately. The server should detect missing dependencies at startup and print a clear error: `Missing: duckdb. Run: pip install duckdb==1.5.1` rather than a bare `ModuleNotFoundError` traceback.
+- The conda/virtual environment for that phase must be activated separately. The server should detect missing dependencies at startup and print a clear error: `Missing: <dependency>. Run: pip install <dependency>==<version>` rather than a bare `ModuleNotFoundError` traceback.
 - Accept `--port` via `argparse`. If the default port is occupied, apply the same auto-probe logic as the launcher.
 
 **Health endpoint:**
-- Implement `GET /api/v{N}/status` as the first handled route, returning `{"status": "healthy", "version": "...", "phase": N, "timestamp": "..."}`. This endpoint must succeed even if optional heavy dependencies (Neo4j, Qdrant) are unavailable — report their availability in the response body rather than failing.
+- Implement `GET /api/v{N}/status` as the first handled route, returning `{"status": "healthy", "version": "...", "phase": N, "timestamp": "..."}`. This endpoint must succeed even if optional heavy dependencies are unavailable — report their availability in the response body rather than failing.
 
 **Phase scope:**
-- Each server exposes endpoints for its own phase only. Cross-phase data access (e.g. Phase 2 reading Phase 1's DuckDB registry) is done via direct Python import — not via HTTP calls between phase servers.
+- Each server exposes endpoints for its own phase only. Cross-phase data access (e.g. a later phase reading an earlier phase's registry) is done via direct Python import — not via HTTP calls between phase servers.
 
 **Concurrency guard:**
 - Return HTTP 409 if a long-running job is already `running` when a new start request arrives.
 - Use `threading.RLock` for all shared state. One pipeline execution per phase server at a time.
 
-**DuckDB cross-process safety:**
-- Phases that open the shared DuckDB registry must use `_with_retry(fn, retries=3, delay=0.5)` on all read and write operations to handle lock contention when multiple phase servers run simultaneously.
+**Registry cross-process safety:**
+- Phases that open the shared registry must use `_with_retry(fn, retries=3, delay=0.5)` on all read and write operations to handle lock contention when multiple phase servers run simultaneously.
 - Document clearly in each phase server which database operations are read-only vs read-write.
 
 **CORS:**
@@ -705,48 +654,6 @@ Standard icon assignments across all project UIs:
 | Success / pass | ✓ |
 | Failure / error | ✗ |
 
-### 18.15 Shared JS Library (`comUI`) — superseded
-
-> **Superseded (rev 1.18).** The `comUI` library and `common/universal_ui_design.*` do not exist in this repository; do not create them. Shared code follows the §3 module contract. The text below is kept as history.
-
-All UIs must use `common/universal_ui_design.js` for reusable interactive logic. The library exposes a `window.comUI` namespace with these modules:
-
-| Module | Functions | Purpose |
-|--------|-----------|---------|
-| `comUI.theme` | `apply(name, storageKey)`, `initPicker(storageKey)` | Apply theme, toggle dropdown, persist to localStorage |
-| `comUI.sidebar` | `resize(sbId, handleId, opts)`, `accordion(scopeEl)` | Drag-to-resize sidebars, collapsible accordion sections |
-| `comUI.layout` | `toggle(btnId, opts)` | Cycle 1-col → 2-col → 3-col layout modes |
-| `comUI.toast` | `show(msg, type, duration)` | Fixed-position notification with auto-dismiss |
-| `comUI.modal` | `open(id)`, `close(id)`, `init(id)` | Overlay modal with background-click-to-close |
-| `comUI.file` | `setupDropZone(zoneId, onFile)`, `readFileAsText(file)`, `readFileAsJSON(file)`, `readFileAsDataURL(file)` | Drag-drop zone, FileReader promises |
-| `comUI.table` | `makeSortable(tableId)` | Column header click sort with ▲/▼ indicators |
-| `comUI.utils` | `escHtml(s)`, `formatNum(n)`, `formatBytes(b)`, `setStatus(el, msg)`, `setStatusBar(leftMsg, rightMsg)` | Formatting and status bar helpers |
-
-**Rules:**
-- Include `<script src="/common/universal_ui_design.js">` before any page-specific JS.
-- Use `comUI.*` functions instead of reimplementing theme toggle, sidebar resize, accordion, toast, modal, or layout switching in each page.
-- Storage keys should follow the `<project>-<feature>` convention (e.g. `eks-theme`, `dcc-layout`, `code-tracer-sidebar-w`).
-- The library has zero external dependencies — it is vanilla JS (ES5-compatible) with no npm imports.
-
-### 18.16 Icon Bar and File Loading (from universal JS) — superseded
-
-> **Superseded (rev 1.18).** The `comUI` library and `common/universal_ui_design.*` do not exist in this repository; do not create them. Shared code follows the §3 module contract. The text below is kept as history.
-
-The `comUI.file.setupDropZone()` function implements the drag-and-drop requirements of §18.7. The `comUI.layout.toggle()` function implements the layout switching requirements of §18.8. Theme picker dropdown HTML structure must match:
-
-```html
-<button class="com-theme-btn" id="themeBtn">🎨 <span class="com-theme-dot"></span> Theme</button>
-<div class="com-theme-menu">
-  <div class="com-theme-opt active" data-theme="dark"><span class="com-theme-dot" style="background:#0d1117"></span> Dark</div>
-  <div class="com-theme-opt" data-theme="light"><span class="com-theme-dot" style="background:#ffffff"></span> Light</div>
-  <div class="com-theme-opt" data-theme="sky"><span class="com-theme-dot" style="background:#0b1a2e"></span> Sky</div>
-  <div class="com-theme-opt" data-theme="ocean"><span class="com-theme-dot" style="background:#0a1929"></span> Ocean</div>
-  <div class="com-theme-opt" data-theme="presentation"><span class="com-theme-dot" style="background:#000000"></span> Presentation</div>
-</div>
-```
-
-Initialize with: `comUI.theme.initPicker('myapp-theme')`.
-
 ## 19. Data Health, Score, and Errors
 
 ### 19.1 Error Code Lifecycle
@@ -756,12 +663,12 @@ Every error code must complete a full lifecycle across 5+ sources:
 1. **Define** — error code constant declared in the code module that raises it.
 2. **Register** — code added to `<project>/config/schemas/<project>_error_config.json` with `id`, `category`, `message_template`, `severity`, and `resolution` fields.
 3. **Validate** — code pattern must match the regex in `<project>_error_config_base.json`. Unknown pattern formats cause silent lookup failures in `ErrorManager`.
-4. **Document** — code format and ranges must appear in the project's pipeline message/error design document (e.g., Appendix D).
+4. **Document** — code format and ranges must appear in the project's pipeline message/error design document.
 5. **Resolve** — all code consumers (ErrorManager, BootstrapManager, pipeline orchestrator, test suite) must be able to resolve the code at runtime.
 
 **Error code format conventions:**
 
-All error codes must follow the canonical `X-X-X-XXXX` pattern with 4-digit IDs (review directive 2026-08-08; I289). Legacy formats (`P1-BOOT-{reason}`, `P1-SETUP-{type}{id}`, `B-{module}-{id}`, `S-{cat}-S-{id}`) are retired:
+All error codes must follow the canonical `X-X-X-XXXX` pattern with 4-digit IDs. Legacy formats (`P1-BOOT-{reason}`, `P1-SETUP-{type}{id}`, `B-{module}-{id}`, `S-{cat}-S-{id}`) are retired:
 
 - `S-{cat}-S-{id4}` — system/infrastructure errors (e.g., `S-B-S-0603`)
 - `B-{cat}-S-{id4}` — universal bootstrap errors (e.g., `B-C-S-0001`, `B-H-S-0001`)
@@ -770,14 +677,14 @@ All error codes must follow the canonical `X-X-X-XXXX` pattern with 4-digit IDs 
 **Cross-source validation checklist:** When adding or changing any error code, verify:
 - [ ] Code exists in `error_config.json` (registered with all metadata fields)
 - [ ] Pattern matches regex in `error_code_base.json`
-- [ ] Code format documented in design doc (Appendix D or equivalent)
+- [ ] Code format documented in the project's design document
 - [ ] All 5 sources agree on the same `id`, `category`, and `severity`
 - [ ] Test exercises the error path and verifies the resolved code
 
 ### 19.2 Message Catalog Management
 
 - Every status, milestone, warning, and info message must be registered in `<project>_message_config.json` with a unique `id`.
-- The message manager must use the correct project-specific catalog file (e.g., `eks_message_config.json`, not the generic `message_config.json`).
+- The message manager must use the project-specific catalog file (e.g., `<project>_message_config.json`), not a generic catalog.
 - Message catalog and error catalog must be kept in sync: every bootstrap phase, every pipeline phase, and every major operation must have corresponding entries in both catalogs.
 - When a message ID is added to the catalog, the corresponding message-format definition must be added to the message base schema.
 
@@ -787,17 +694,16 @@ Each business logic unit (function, phase, module) must have at least one indepe
 
 ## 20. Neurogram, Compact Workplans, Records, and Logs for Knowledge of Each Project Folder
 
-Refer to `dcc/workplan/ui_design/log_neurogram/`. Generate a neurogram network JSON file (`dcc_log_graph.json`) in the respective `<project>/output/` folder. Ensure details can be compacted into the JSON file.
+Refer to the project's `workplan/ui_design/log_neurogram/` folder. Generate a neurogram network JSON file (`<project>_log_graph.json`) in that project's `output/` folder. Ensure details can be compacted into the JSON file.
 
 ## 21. Testing Notes
 
-- `code_tracer` tests use `unittest`; `eks` tests use `pytest`.
-- EKS tests must run from the repository root: `python -m pytest eks/test/`.
-- EKS tests expect config files at `eks/config/` (relative to repo root).
-- Test runtime artifacts go to `<project>/test_output/` (per §6.1). EKS tests create `eks/test_output/` for generated files and `eks/output/eks_registry.db` for the registry database.
+- Use the test framework declared by each project.
+- Run tests from the location declared in the project's documentation.
+- Tests use the config path declared by the project.
+- Test runtime artifacts go to `<project>/test_output/` (per §6.1). Declare any registry or database path in the project.
 - Test output directories (`test_output/`) must be added to `.gitignore` at both repository root and per-project levels.
-- Test files that use relative paths (e.g., `Path("test_output/...")`) must scope those paths within the project directory (e.g., `Path("eks/test_output/...")`). Bare `Path("test_output/...")` resolves to the CWD (repo root) and violates §6.1.
-- code_tracer tests use `unittest.main()` and can be run directly or via pytest.
+- Test files that use relative paths (e.g., `Path("test_output/...")`) must scope those paths within the project directory (e.g., `Path("<project>/test_output/...")`). Bare `Path("test_output/...")` resolves to the CWD (repo root) and violates §6.1.
 
 **Minimum test coverage:**
 - Every engine module (files in `engine/core/`, `engine/parsers/`, etc.) must have at least one test file exercising its primary entry points.
@@ -814,7 +720,7 @@ Refer to `dcc/workplan/ui_design/log_neurogram/`. Generate a neurogram network J
 
 ### 23.1 Universal BootstrapManager Pattern
 
-Every pipeline project must use a universal `BootstrapManager` (from `common/library/bootstrap/`) as the single entry point for initialization. The manager runs 8 standardized phases:
+Every pipeline project must use a universal `BootstrapManager` from the shared library as the single entry point for initialization. The manager runs 8 standardized phases:
 
 | Phase | Name | Purpose |
 |-------|------|---------|
@@ -827,30 +733,30 @@ Every pipeline project must use a universal `BootstrapManager` (from `common/lib
 | P7 | Readiness Gate | Run `ValidationManager` (folder/file existence, required dependencies) |
 | P8 | Parameters | Finalize system parameters (log level, retry, timeout, cache TTL) |
 
-A project-specific subclass (e.g., `EKSBootstrapManager`) injects project-specific hooks: `ConfigRegistry` adapter, validation manager, CLI parser, path resolver, and ErrorManager/MessageManager factories.
+A project-specific subclass injects project-specific hooks: `ConfigRegistry` adapter, validation manager, CLI parser, path resolver, and ErrorManager/MessageManager factories.
 
 ### 23.2 Pre-Bootstrap Infrastructure (`_preload_infrastructure()`)
 
-Before any bootstrap phase runs, the pipeline entry point must execute a **pure-stdlib** preload function that guards all `common.library` imports:
+Before any bootstrap phase runs, the pipeline entry point must execute a **pure-stdlib** preload function that guards all shared-library imports:
 
 - Every non-stdlib import must be individually `try/except ImportError`-guarded.
 - Every failure must immediately `print(msg, file=sys.stderr)` — errors are never silently collected.
 - All variables must be pre-bound to safe defaults (`None`) before any step runs — a failure in step N must never cause `NameError` in step N+1.
 - The preload function returns imported **classes** (not instantiated objects) — logger and heartbeat are instantiated in `main()` after the preload gate passes.
 - **Pre-bootstrap services run first**: the logger, telemetry/heartbeat, and project-root discovery must all be running **before any bootstrap phase begins** — before P1 of §23.1 — not during one.
-- **Clean failure**: if `common.library` is not importable, the entry point must exit with a human-readable message. Never surface a bare `ModuleNotFoundError` traceback to the user.
+- **Clean failure**: if the shared library is not importable, the entry point must exit with a human-readable message. Never surface a bare `ModuleNotFoundError` traceback to the user.
 - Repository root must be injected into `sys.path` via a pure-stdlib walk (find ancestor containing both `<project>/` and `common/` anchors) before any import is attempted.
 
 ### 23.3 Environment/Dependency Check
 
-- Bootstrap Phase 6 must run `test_environment()` from `common/library/core/system/tester.py` to verify all required/optional dependencies.
+- Bootstrap Phase 6 must run `test_environment()` from the shared dependency checker to verify all required/optional dependencies.
 - `test_environment()` must maintain a `_PIP_TO_IMPORT` mapping for pip-name-to-import-name mismatches: `python-docx` → `docx`, `qdrant-client` → `qdrant_client`, `pymupdf` → `fitz`, `scikit-learn` → `sklearn`, etc.
-- All dependencies listed in `eks.yml` (conda environment) must also be listed in the config `dependencies.required` or `dependencies.optional` section — the two sources must stay in sync.
-- If `test_environment()` returns `ready=False`, bootstrap must raise a structured `BootstrapError` with the missing dependency names and installation instructions (e.g., "Run: conda activate eks && pip install <package>").
+- All dependencies listed in the project's environment file must also be listed in the config `dependencies.required` or `dependencies.optional` section — the two sources must stay in sync.
+- If `test_environment()` returns `ready=False`, bootstrap must raise a structured `BootstrapError` with the missing dependency names and installation instructions (e.g., "Run: conda activate <env> && pip install <package>").
 
 ### 23.4 Ghost/Stale Directory Prevention
 
-- Empty legacy directories (e.g., `eks/eks/`) can cause `discover_project_root()` to return the wrong project root, silently doubling path prefixes.
+- Empty legacy directories that repeat the project anchor name (e.g., `<project>/<project>/`) can cause `discover_project_root()` to return the wrong project root, silently doubling path prefixes.
 - Before path resolution, scan for and archive/delete any stale subdirectories that match the project anchor name.
 - `discover_project_root()` must fall through to `default_base_path(anchor)` when an anchor directory exists but is empty or contains only irrelevant files.
 
@@ -859,15 +765,15 @@ Before any bootstrap phase runs, the pipeline entry point must execute a **pure-
 When a concept (error code format, message ID, field name, configuration value, version number) spans **3+** independent sources, a formal cross-reference audit must be performed before the feature can be marked complete:
 
 **Typical multi-source concepts and their sources:**
-1. **Error codes**: `error_code_base.json` (pattern), `error_config.json` (registration), `error_setup_schema.json` (properties), design doc (Appendix D), library code (BootstrapError), project code (raise site)
-2. **Message IDs**: `message_base.json` (format), `message_config.json` (registration), `message_setup_schema.json` (properties), design doc (Appendix D), message manager code
+1. **Error codes**: `error_code_base.json` (pattern), `error_config.json` (registration), `error_setup_schema.json` (properties), design document, library code (BootstrapError), project code (raise site)
+2. **Message IDs**: `message_base.json` (format), `message_config.json` (registration), `message_setup_schema.json` (properties), design document, message manager code
 3. **Global paths**: `base_schema.json` (definitions), `config.json` (values), path resolver code, pipeline entry point, bootstrap manager, server code
 4. **System parameters**: `base_schema.json` (definitions), `config.json` (values), `system_parameters` helper, pipeline entry point, each consumer module
 
 **Audit procedure:**
 1. List all sources where the concept appears.
 2. For each source, verify: format names match, regex patterns accept all registered values, field names and types are consistent, and version numbers are aligned.
-3. Run `grep` for the concept's identifiers across the entire project and `common/library/` — ensure no stale references to old names/formats exist.
+3. Run `grep` for the concept's identifiers across the entire project and the shared library — ensure no stale references to old names/formats exist.
 4. Any mismatch in any source is a blocking defect — the feature is not complete until **all** sources agree.
 
 ## 25. File Output Lifecycle Management
@@ -985,7 +891,7 @@ Complex issues should embed a checklist of closure criteria in the Description c
 ```
 [x] Fix search path — Done T1.99.31
 [x] Add 2 regression tests — Done TL003
-[x] Verify 277/277 green — Result: all pass
+[x] Verify all tests pass — Result: all pass
 ```
 
 Each item is a specific, verifiable claim. Simple issues (single-task, trivial) may omit the checklist.
@@ -1091,9 +997,7 @@ Every project keeps **three logs**. Write to them as work proceeds, not at the e
 - Do not create a log entry without the artifact it references: §26.9 Rule 3 requires every `Uxxx`
   marked done to reference at least one `Ixxx` and one `T{phase}.{seq}`.
 - A project that names or locates its logs differently must record that in `knowledge.json`.
-  MDL uses `MDL/log/issue_log.md` as its declared active issue log. The migration to that path is complete.
-- No `*_log.md` files exist in this repository yet. Treat §27 as the target convention for new
-  projects and for migration.
+- Treat §27 as the convention for all projects.
 
 ## 28. Relocation and Import-Path Integrity
 
@@ -1142,6 +1046,6 @@ for *locating the project root* when no CLI argument and no schema value exist. 
 to duplicate schema-defined values in code. No-hardcoded-fallbacks forbids the duplication;
 path-resolution permits only the final fallback step.
 
-**Implementation status.** `global_paths`, `resolve_paths()` and `default_base_path()` appear only
-in this document. No code in this repository implements them yet. Treat §30 as the target design;
-it does not describe current behaviour.
+**Implementation status.** `global_paths`, `resolve_paths()` and `default_base_path()` are the
+target design in this document. They do not describe an existing implementation. Treat §30 as the
+target design; it does not describe current behaviour.

@@ -3,11 +3,13 @@
 | Revision | Date | Author | Summary |
 |---|---|---|---|
 | 0.1 | 2026-12-01 | CodeBuddy (AI) | Initial project UI spec. Phase 0.1 of `WP-AH-001`. Content moved from `SPEC-AH-001` revision 0.1 §7.1–§7.10, §9.5 and Appendix C. |
+| 0.2 | 2026-12-03 | opencode (AI) | Phase 1 scope revision. Project UI sections name the common modules that implement them. Shared rules stay in `UI-CMN-001` revision 0.2. |
 
 **Document ID:** `SPEC-AH-002`  
 **Project:** `asme_harness`  
-**Status:** BASELINE — Phase 0.1 deliverable; changes need a workplan impact review  
+**Status:** BASELINE — Phase 1 revision 0.2; changes need a workplan impact review  
 **Created:** 2026-12-01  
+**Last revised:** 2026-12-03  
 **Controlling documents:** `AGENTS.md` §18, `UI-CMN-001`, `SPEC-AH-001`, `WP-AH-001`  
 **Source:** `SPEC-AH-001` revision 0.1 §7.1–§7.10, §9.5, Appendix C  
 **Owner decision:** 2026-12-01 — keep project UI details in `asme_harness/docs/`.
@@ -54,7 +56,8 @@ Delivered pages use the `AGENTS.md` §18.2 shell model:
 - status bar.
 
 `html` and `body` use `height: 100%` and `overflow: hidden` so the shell fills the viewport. The
-shared shell regions follow `UI-CMN-0006`.
+shared shell regions follow `UI-CMN-0006`. `CommonShell` implements them and consumes
+`CommonLayout` tokens and classes.
 
 ### 2.2 Theme and token application
 
@@ -75,7 +78,8 @@ Use `common/tokens/tokens.css` as the single source of truth. Required token gro
 
 `--font-mono` is a project token. Six themes are required: `light`, `dark`, `sky`, `ocean`,
 `presentation` and `contrast`. Chrome text uses `--chrome-fg`. `--on-fill` is limited to approved
-fills. These project pages do not redeclare a shared token. See `UI-CMN-0003`, `UI-CMN-0004` and
+fills. These project pages do not redeclare a shared token. `CommonTokens` owns the token values and
+theme variants. Accessibility tokens follow `UI-CMN-0014`. See `UI-CMN-0003`, `UI-CMN-0004` and
 `UI-CMN-0005`.
 
 The old token names in source A §6.2 are legacy names. Appendix A maps them to shared tokens.
@@ -100,7 +104,8 @@ Menu actions:
 - help;
 - settings, if required.
 
-The theme picker follows `UI-CMN-0004` and `AGENTS.md` §18.4.
+The theme picker follows `UI-CMN-0004` and `AGENTS.md` §18.4. `CommonTheme` holds theme state and
+`CommonButtons` defines the picker action. See `UI-CMN-0012` and `UI-CMN-0013`.
 
 ### 2.4 Sidebar and content area
 
@@ -113,8 +118,8 @@ The left sidebar holds:
 - configuration summary;
 - assumptions summary.
 
-The content area holds the active page panels. Settings and help open as modal dialogs. The modal
-component follows `UI-CMN-0008`.
+The content area holds the active page panels. Settings and help open as modal dialogs. Navigation
+uses `CommonNavigation`. The modal follows `UI-CMN-0008` and is implemented by `CommonOverlay`.
 
 ### 2.5 KPI cards
 
@@ -130,7 +135,7 @@ Show six KPI cards:
 6. Pipe wall local stress.
 
 Each card shows value, label, and status colour. KPI cards are not clickable. The card component
-follows `AGENTS.md` §18.10 and `UI-CMN-0008`.
+follows `AGENTS.md` §18.10 and `UI-CMN-0008`. `CommonCards` implements the shared card API.
 
 ### 2.6 Input table
 
@@ -150,8 +155,9 @@ Input groups:
 - materials;
 - tie-rod, lug, gusset, weld, and repad geometry.
 
-Editable inputs use the shared input style. Read-only results use the shared read-only style. The
-table component follows `UI-CMN-0008`.
+Editable inputs use the shared input style. Read-only results use the shared read-only style.
+`CommonForms` defines input states. `CommonTables` implements the table component. Both follow
+`UI-CMN-0008` and `UI-CMN-0013`.
 
 ### 2.7 Schematic
 
@@ -238,8 +244,8 @@ Two export paths are required:
    - use vector SVG and clean table borders;
    - avoid page breaks inside cards and tables.
 
-The delivered page stays standalone. It does not fetch `ui_help.json`. See `UI-CMN-0001` and
-`UI-CMN-0007`.
+The delivered page stays standalone. It does not fetch `ui_help.json`. `CommonExport` implements
+the Blob download and print hooks. See `UI-CMN-0001` and `UI-CMN-0007`.
 
 ## 3. Layout harness criteria
 
@@ -255,8 +261,8 @@ The project layout harness checks:
 - no external font or CDN reference in `ui/dist/`;
 - no hardcoded text colour in SVG.
 
-These checks implement `UI-CMN-0009`. `SPEC-AH-001` §9.5 holds the pipeline harness criteria. The
-harness checks are planned; they belong to `WP-AH-001` Phase 1.
+These checks implement `UI-CMN-0009`, `UI-CMN-0011` and `UI-CMN-0014`. `SPEC-AH-001` §9.5 holds
+the pipeline harness criteria. The harness checks are planned; they belong to `WP-AH-001` Phase 1.
 
 ## 4. Requirement register and owner documents
 
