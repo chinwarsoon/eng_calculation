@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBR Tank Bottom-Baffle Stream Pressure &amp; Jet Impingement Calculator</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET
+       ===================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-canvas: #0f172a;
+      --bg-canvas-grad: #1e293b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --pass-bg: #dcfce7;
+      --pass-text: #166534;
+      --pass-border: #86efac;
+      --caution-bg: #fef3c7;
+      --caution-text: #92400e;
+      --caution-border: #fcd34d;
+      --check-bg: #fee2e2;
+      --check-text: #991b1b;
+      --check-border: #fca5a5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --title-h: 58px;
+      --menu-h: 46px;
+      --sidebar-w: 340px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       STICKY TITLE BAR
+       ===================================================================== */
+    .title-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--title-h);
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      border-bottom: 1px solid #334155;
+      box-shadow: var(--shadow-md);
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #ffffff;
+      flex-shrink: 0;
+      letter-spacing: -0.03em;
+    }
+
+    .title-text h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-text p {
+      margin: 0;
+      font-size: 11px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .summary-badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .status-pass { background: var(--pass-bg); color: var(--pass-text); border-color: var(--pass-border); }
+    .status-caution { background: var(--caution-bg); color: var(--caution-text); border-color: var(--caution-border); }
+    .status-check { background: var(--check-bg); color: var(--check-text); border-color: var(--check-border); }
+
+    /* =====================================================================
+       STICKY SUB-MENU BAR
+       ===================================================================== */
+    .menu-bar {
+      position: sticky;
+      top: var(--title-h);
+      z-index: 35;
+      min-height: var(--menu-h);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .menu-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .menu-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: #94a3b8; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .select-speed {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       MAIN APP SHELL (SIDEBAR + CONTENT)
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      align-items: flex-start;
+      min-height: calc(100vh - var(--title-h) - var(--menu-h));
+    }
+
+    /* LEFT COLLAPSIBLE PARAMETER PANEL */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 12px;
+      transition: width 0.2s ease, padding 0.2s ease;
+      overflow-y: auto;
+      max-height: calc(100vh - var(--title-h) - var(--menu-h));
+      position: sticky;
+      top: calc(var(--title-h) + var(--menu-h));
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      border-right: none;
+      overflow: hidden;
+    }
+
+    .param-group {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+
+    .param-group summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .param-group summary::-webkit-details-marker { display: none; }
+    .param-group summary::after {
+      content: "▾";
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+    .param-group:not([open]) summary::after { transform: rotate(-90deg); }
+
+    .param-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: var(--bg-surface);
+    }
+
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .param-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .param-label {
+      font-size: 11.5px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .param-sym {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .param-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .param-controls input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .param-controls input[type="number"] {
+      width: 68px;
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-align: right;
+      color: var(--text-main);
+    }
+    .param-controls input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+    }
+
+    .param-unit {
+      font-size: 10.5px;
+      color: var(--text-light);
+      min-width: 28px;
+    }
+
+    .auto-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 4px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      font-size: 11px;
+      color: #166534;
+      font-family: var(--font-mono);
+    }
+
+    .screening-note {
+      font-size: 10.5px;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 5px 7px;
+      border-radius: 4px;
+      line-height: 1.35;
+    }
+
+    /* =====================================================================
+       MAIN CONTENT AREA
+       ===================================================================== */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 3D SVG VIEWER CARD */
+    .viewer-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .viewer-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .viewer-hint {
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 100%);
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .canvas-wrap:active { cursor: grabbing; }
+
+    #sceneSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-overlay-tl {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .disclaimer-pill {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+      font-size: 10.5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      max-width: 390px;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-overlay-br {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-btn:hover { background: rgba(2, 132, 199, 0.85); }
+
+    .velocity-legend {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: #e2e8f0;
+      font-size: 10.5px;
+      pointer-events: none;
+    }
+
+    .legend-bar {
+      width: 170px;
+      height: 8px;
+      border-radius: 999px;
+      margin: 4px 0 2px;
+      background: linear-gradient(90deg, #3b82f6 0%, #06b6d4 40%, #f59e0b 75%, #ef4444 100%);
+    }
+
+    .legend-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: #cbd5e1;
+    }
+
+    /* =====================================================================
+       KPI SUMMARY STRIP
+       ===================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-light);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* =====================================================================
+       CALCULATION SHEET
+       ===================================================================== */
+    .calc-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .calc-header {
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .calc-header h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .calc-table-wrap {
+      overflow-x: auto;
+    }
+
+    table.calc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    table.calc-table th {
+      text-align: left;
+      padding: 9px 12px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.calc-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    table.calc-table tr.step-header td {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0369a1;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 4px 7px;
+      display: inline-block;
+      color: #0f172a;
+    }
+
+    .result-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .ref-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.38;
+      max-width: 280px;
+    }
+
+    /* =====================================================================
+       RESPONSIVE & PRINT
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .app-shell { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        position: static;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar.collapsed { display: none; }
+      .summary-badge { display: none; }
+      .canvas-wrap { height: 380px; }
+    }
+
+    @media print {
+      .menu-bar, .sidebar, .canvas-overlay-br, .viewer-hint { display: none !important; }
+      .title-bar { position: static; background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .app-shell { display: block; }
+      .main-content { padding: 0; }
+      .canvas-wrap { height: 320px; border: 1px solid #cbd5e1; }
+      .calc-card { page-break-inside: auto; }
+      tr { page-break-inside: avoid; }
+    }
+  #review{padding:16px;background:#f3f9fb;font-size:13px;line-height:1.6;color:#193849}#review aside{color:#954214;background:#fff3da;padding:9px;margin:8px 0}
+#review svg{max-width:100%;display:block;margin:auto}td{overflow-wrap:anywhere}table.calc-table th{white-space:normal}
+#calcBody tr:not(.step-header) td:nth-child(5){font-weight:700;color:#00665f}
+#calcBody td:nth-child(3){background:#f1f7fa;color:#224861}
+#calcBody td:nth-child(4){font-variant-numeric:tabular-nums}
+#calcBody td{line-height:1.5;padding:8px;overflow-wrap:anywhere}
+@media print{#calcBody td{font-size:8.5pt;padding:4px}#calcBody button{overflow-wrap:anywhere;max-width:100%}thead{display:table-header-group}}
+@media print{html,body,.app-shell,.main-content,.calc-card,.calc-table-wrap{display:block!important;overflow:visible!important;height:auto!important;max-height:none!important} .viewer-card{display:none!important}table.calc-table{font-size:9pt;table-layout:fixed}table.calc-table td,table.calc-table th{padding:4px} .step-header{break-after:avoid}#review svg{break-inside:avoid}}
+
+body.reading>:is(.title-bar,.menu-bar,.app-shell){display:none!important}
+#guide[hidden]{display:none!important}
+#guide{background:#edf3f6;color:#193348;font:15px/1.65 system-ui;min-height:100vh}
+#guide header{position:sticky;top:0;background:#102c42;padding:12px 5%;z-index:100}
+#guide header span{float:right;color:#bdd9df;font-size:12px;letter-spacing:2px;margin-top:6px}
+#guide article{max-width:890px;margin:auto;background:white;padding:clamp(16px,5vw,56px)}
+#guide h1{font-size:clamp(24px,4vw,35px);line-height:1.2}
+#guide h2{scroll-margin-top:76px;border-top:1px solid #d1dfe6;padding-top:22px;margin:32px 0 14px;font-size:23px}
+#guide h3{margin-top:24px;color:#076770;font-size:18px}
+#guide p,#guide pre,#guide aside,#guide nav{margin:16px 0}
+#guide li{margin:10px 0 10px 22px}
+#guide pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef6f8;padding:14px;border-left:4px solid #197c89;font:14px/1.7 monospace}
+#guide aside{padding:16px;background:#fff3d9;color:#80460d}
+#guide nav{display:flex;flex-wrap:wrap;gap:7px}
+#guide nav a{background:#e6f1f4;padding:5px 12px;border-radius:6px;text-decoration:none;font-weight:600}
+#guide a{color:#036889}
+#guide table{width:100%;border-collapse:collapse;font-size:14px}
+#guide td,#guide th{text-align:left;vertical-align:top;border-bottom:1px solid #cedee4;padding:8px}
+#guide th{background:#edf5f7}
+#guide td:first-child{font-weight:600;width:32%}
+@media(max-width:600px){#guide header span{display:none}#guide table{font-size:11px}#guide td,#guide th{padding:3px}}
+@media print{#guide header,#guide button,#guide nav{display:none}#guide article{padding:0}#guide,#guide table{font-size:10pt}#guide pre,#guide aside,#guide li{break-inside:avoid}#guide h2,#guide h3{break-after:avoid}}
+#grpGap select{padding:6px;max-width:100%}#grpGap p{color:#325565;font-size:12px}#review h3{margin:18px 0 6px}#review table{background:white}#review table td,#review table th{padding:6px}#review table td{overflow-wrap:normal}input:disabled{opacity:.45}
+@media print{#review table.calc-table{font-size:8pt}#review table.calc-table td{overflow-wrap:anywhere}#review h3{break-after:avoid}}
+button.paramHelp{border:0;background:transparent;cursor:pointer;color:#036584;padding:0;font:inherit;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+button.paramHelp:hover,button.paramHelp:focus-visible{background:#d9f5fa;text-decoration:underline}
+.quick5{padding:10px 16px;background:#10445a;color:white;font-size:13px}
+#jump5{display:block;width:100%;padding:10px;color:#12526d;border:1px solid #8bbbc7;border-radius:6px;font:inherit}
+.entry{scroll-margin-top:86px;border:1px solid #dce5ea;padding:16px 18px;margin:14px 0;border-radius:9px;overflow-wrap:anywhere}
+.entry.selected5,.entry:focus{background:#f1fbfc;border-color:#0c8593;box-shadow:inset 4px 0 #0c8593;outline:none}
+.entry h4{font-size:18px;line-height:1.3;margin:3px 0 8px}.entry small{color:#036b77;text-transform:uppercase;letter-spacing:.06em;font-weight:650}
+#guide .entry p{margin:8px 0}.current,.sample5{background:#e9f2f6;padding:8px 10px;font-size:14px;color:#133d53}
+.trajectory{border-top:1px solid #bfd7e0;margin-top:12px;padding-top:12px}
+@media print{#jump5,label[for=jump5],.quick5{display:none!important}#guide button.paramHelp,button.paramHelp{display:inline!important;color:inherit;text-decoration:none}.entry{break-inside:avoid;margin:6px 0;padding:8px}.entry h4{font-size:12pt}.current,.sample5{font-size:10pt}.entry.selected5{box-shadow:none}}
+</style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       STICKY TITLE BAR
+       =================================================================== -->
+  <header class="title-bar">
+    <div class="title-left">
+      <div class="logo-mark">MBR</div>
+      <div class="title-text">
+        <h1>MBR Tank Bottom-Baffle Stream Pressure &amp; Jet Impingement Calculator</h1>
+        <p>Rev 6   •   Floor-level inlet   /   Submerged baffle   /   Cassette 1</p>
+      </div>
+    </div>
+    <div class="title-badges">
+      <div class="summary-badge" id="hdrSummary">Tank 10.0×4.0×4.0 m | Baffle 2.2×1.4 m | Q = 0.25 m³/s</div>
+      <div class="status-badge status-pass" id="hdrStatus">REVIEW</div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       STICKY SUB-MENU BAR
+       =================================================================== -->
+  <nav class="menu-bar">
+    <div class="menu-group">
+      <button class="btn btn-primary" id="helpOpen">Help &amp; formulas</button><button class="btn active" id="btnToggleSidebar" title="Show/Hide Parameter Panel">☰ Parameters</button>
+      <div class="menu-divider"></div>
+      <button class="btn active" data-view="iso">Isometric</button>
+      <button class="btn" data-view="front">Front Section</button>
+      <button class="btn" data-view="side">Side Elevation</button>
+      <button class="btn" data-view="top">Top Plan</button>
+      <button class="btn" id="btnResetCam">Reset Camera</button>
+    </div>
+
+    <div class="menu-group">
+      <button class="btn active" id="togWater">Water</button>
+      <button class="btn active" id="togStreams">Streams</button>
+      <button class="btn active" id="togAeration">Aeration</button>
+      <button class="btn active" id="togDims">Labels</button>
+      <div class="menu-divider"></div>
+      <button class="btn active" id="btnPlayPause">⏸ Pause</button>
+      <select class="select-speed" id="selSpeed" title="Flow Animation Speed">
+        <option value="0.5">0.5× Speed</option>
+        <option value="1" selected>1× Speed</option>
+        <option value="2">2× Speed</option>
+      </select>
+      <div class="menu-divider"></div>
+      <button class="btn" id="btnResetDefaults">↺ Defaults</button>
+      <button class="btn btn-primary" id="btnPrint">🖨 Print / Export</button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================
+       APP SHELL
+       =================================================================== -->
+  <div class="app-shell">
+
+    <!-- LEFT COLLAPSIBLE PARAMETER PANEL -->
+    <aside class="sidebar" id="sidebar"><div id="adjust" style="position:sticky;top:0;background:#fff4df;color:#933c0b;z-index:8;font-size:13px"></div>
+      <!-- 1. Tank Geometry -->
+      <details class="param-group" open>
+        <summary>1. Tank Geometry</summary>
+        <div class="param-body" id="grpTank"></div>
+      </details>
+
+      <!-- 2. Bottom Inlet & Outlet Openings -->
+      <details class="param-group" open>
+        <summary>2. Bottom Inlet &amp; Outlet</summary>
+        <div class="param-body" id="grpPorts"></div>
+      </details>
+
+      <!-- 3. Floor-Anchored Partial-Width Baffle -->
+      <details class="param-group" open>
+        <summary>3. Baffle plate &amp; floor gap</summary>
+        <div class="param-body" id="grpBaffle">
+          <div class="auto-readout">
+            <span>Gaps L / R</span>
+            <strong id="outWgap">1.80 m (0.90 m ea.)</strong>
+          </div>
+        </div>
+      </details>
+
+      <!-- 4. Membrane Cassettes -->
+      <details class="param-group" open>
+        <summary>4. Membrane Cassettes</summary>
+        <div class="param-body" id="grpCassettes"></div>
+      </details>
+
+      <!-- 5. Hydraulic & Fluid Parameters -->
+      <details class="param-group" open>
+        <summary>5. Hydraulics &amp; Screening</summary>
+        <div class="param-body" id="grpHydro">
+          <div class="screening-note">
+            All defaults are examples. Fractions represent assumed active opening dimensions. Use measured or CFD inputs where available. Set all three downstream spreading angles to zero for a no-decay comparison.
+          </div>
+        </div>
+      </details>
+      <details class="param-group" open><summary>6. Bottom jet &amp; flow split</summary>
+<div class="param-body" id="grpGap"><button type="button" class="paramHelp" data-ref="mode">Flow split</button> <label><select aria-label="Flow split" id="mode"><option value="0">Weighted areas</option><option value="1">Set bottom % only</option><option value="2">Set all shares</option></select></label>
+<p id="explainMode"></p></div></details>
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- 3D SVG VIEWER -->
+      <section class="viewer-card">
+        <div class="viewer-header">
+          <span class="viewer-title">Tank layout · schematic flow paths</span>
+          <span class="viewer-hint">Drag: Rotate • Shift+Drag / Right-Drag: Pan • Scroll: Zoom</span>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <svg id="sceneSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+          <div class="canvas-overlay-tl">
+            <div class="disclaimer-pill">
+              Illustration only. Paths and bubbles do not predict trajectory or mixing. See the computed footprints below.
+            </div>
+          </div>
+
+          <div class="velocity-legend">
+            <div>Path speed vs. trial value (<span id="legLimit">0.50</span> m/s)</div>
+            <div class="legend-bar"></div>
+            <div class="legend-labels">
+              <span>0.00</span>
+              <span id="legMid">0.25</span>
+              <span id="legMax">0.50+ m/s</span>
+            </div>
+          </div>
+
+          <div class="canvas-overlay-br">
+            <button class="zoom-btn" id="btnZoomOut" title="Zoom Out">−</button>
+            <button class="zoom-btn" id="btnZoomIn" title="Zoom In">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI STRIP -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Crest · normal velocity</div>
+          <div class="kpi-value" id="kpiVcrest">0.00 m/s</div>
+          <div class="kpi-sub" id="kpiQcrest">q = 0.0 Pa</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sides · max normal velocity</div>
+          <div class="kpi-value" id="kpiVside">0.00 m/s</div>
+          <div class="kpi-sub" id="kpiQside">q = 0.0 Pa</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sum of patch drag estimates</div>
+          <div class="kpi-value" id="kpiFlat">0.0 N</div>
+          <div class="kpi-sub" id="kpiFlatSub">Cassette 1 Frame</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Bottom jet · C1 plane</div>
+          <div class="kpi-value" id="kpiSplit">44% / 56%</div>
+          <div class="kpi-sub" id="kpiInletV">Inlet v = 0.00 m/s</div>
+        </div>
+      </section>
+
+      <!-- STEP-BY-STEP CALCULATION SHEET -->
+      <section class="calc-card">
+        <div class="calc-header">
+          <h2>Step-by-Step Hydraulic &amp; Stream Pressure Calculation Sheet</h2>
+          <span class="status-badge status-pass" id="sheetStatus">SCREENING: REVIEW</span>
+        </div>
+        <div class="quick5">Select a <b>parameter name or symbol</b> for its definition, selection guidance and calculation context. Press Esc to return. Substitutions show rounded values. Results use full precision.</div><div id="review"></div><div class="calc-table-wrap">
+          <table class="calc-table">
+            <thead>
+              <tr>
+                <th style="width: 16%;">Parameter</th>
+                <th style="width: 9%;">Symbol</th>
+                <th style="width: 18%;">Formula</th>
+                <th style="width: 22%;">Substitution</th>
+                <th style="width: 14%;">Result</th>
+                <th style="width: 21%;">Reference / Assumption Note</th>
+              </tr>
+            </thead>
+            <tbody id="calcBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================
+       APPLICATION SCRIPT
+       =================================================================== -->
+  <main id="guide" hidden>
+<header><button class="btn btn-primary" id="backCalc">← Calculator</button> <button class="btn" id="printGuide">Print help</button><span>MBR HYDRAULICS &nbsp; / &nbsp; 06</span></header>
+<article>
+<h1>How to assess the first cassette</h1>
+<p>Use this worksheet to compare submerged floor-mounted and raised baffles in a rectangular tank. Start with the <b>largest incident pressure on a C1 patch</b>. It represents the velocity of a modelled stream where it intersects the cassette. The actual pressure difference across the membrane assembly remains unknown.</p>
+<nav><a href="#dictionary">Parameter guide</a><a href="#how">Set up</a><a href="#math">Equations</a><a href="#example">Worked check</a><a href="#issues">Issues</a><a href="#values">Inputs</a><a href="#refs">References</a></nav>
+<aside><b>Most important limitation</b><br>Steps 01–02 check the inlet. Steps 03–08 use a separate assumed flow distribution. Changing the inlet size or wall-to-baffle distance alone changes the coverage check but leaves the downstream pressure unchanged at fixed flow and stand-off. A real jet may behave differently. Investigate any direct path before using the results.</aside>
+<h2 id="how">Set up a case</h2>
+<ol><li>Enter internal dimensions in metres and liquid depth from the floor. The inlet is centred across the tank with its invert at zero. Enter the physical plate height hb and underside gap Hg. Zero closes the bottom path. Raising the plate moves its crest to Zb = Hg + hb. The calculator reserves 0.1 m of crest submergence as a numerical limit. If the crest must stay fixed, reduce hb by the increase in Hg. Set Wb = W for a full-width plate.</li>
+<li>Measure xb from the wall to the upstream face. Measure x from the downstream face to the front of Cassette 1 (C1). For a fixed cassette location X₁, set x = X₁ − xb − tb after moving the plate. Positive lateral offset increases the left gap when looking downstream.</li>
+<li>Enter peak flow through this tank opening, including recycle once. Divide m³/h by 3,600. Check operating trains, minimum water depth and credible pump combinations. Use mixed liquor density in kg/m³, distinct from suspended solids concentration.</li>
+<li>Set the flow assumptions using measurements or a hydraulic study where possible. Press Enter after editing a value. Check the adjusted values message and Step 09. Compare the C1 face view with the layout. The animated paths are schematic. Water, bubbles and camera controls affect the drawing only.</li>
+<li>Print the calculation sheet for each case before changing inputs. Returning from Help retains edits in this session. Reloading the file restores the defaults. Print Help separately to retain this guide and the current input register.</li></ol>
+<h2 id="math">Follow the calculation sheet</h2>
+<p>Distances use metres. Flow Q uses m³/s, velocity uses m/s and pressure uses Pa. Looking downstream, y runs from the left wall to the right and z runs upwards from the floor. Angles are entered in degrees. Displayed values are rounded after calculation.</p>
+<h3>01 &nbsp; Inlet conditions</h3>
+<pre>Ai = Win × Hin             Ui = Q / Ai
+qi = ρ Ui² / 2             J = ρ Q Ui
+Uout = Q / (Wout × Hout)</pre>
+<p>Ai is inlet area. Ui assumes uniform discharge. The incoming momentum rate J has units of N. An ideal complete 90° turn removes this incoming horizontal momentum. Plate reactions also depend on pressure, bypass and outlet momentum. Use a separate load assessment for plate sizing and concrete anchors. Uout assumes the full flow exits the indicated port.</p>
+<h3>02 &nbsp; Does the plate cover the entering stream?</h3>
+<pre>δ = xb tan θ
+Bj = min(W, Win + 2δ)      Hj = min(Hw, Hin + δ)
+Uj = Ui √[Ai / (Bj Hj)]</pre>
+<p>θ spreads the jet on both sides and upwards. The floor blocks downward growth. Uj follows from equating ρ A U² at two sections for a uniform equivalent jet. This ignores confinement forces, friction and the plate’s upstream influence. The centreline may remain faster. See [1].</p>
+<pre>gL = (W − Wb)/2 + offset     gR = W − Wb − gL
+I(a,b,c,d) = max(0, min(b,d) − max(a,c))
+Bcov(B) = I((W−B)/2, (W+B)/2, gL, gL+Wb)
+Zb = Hg + hb     Aaligned = Bcov(Win) min(Hin,Hg)
+Ad = Ai − Bcov(Win) I(0,Hin,Hg,Zb)
+η = 100 Bcov(Bj) I(0,Hj,Hg,Zb) / (Bj Hj)</pre>
+<p>I gives the common length of two intervals. Ad is the uncovered inlet projection in m². η is the percentage of the expanded envelope covered. Neither determines bypass flow. Even 100% coverage allows a jet to turn over the crest.</p>
+<h3>03 &nbsp; Divide the flow between open paths</h3>
+<pre>At = Wb (Hw − Zb)          As = (gL + gR) Hw
+Ab = Wb Hg      Uavg = Q / (At + As + Ab)
+Ac = Wb w (Hw − Zb) d     Ag = Wb wb Cc Hg
+AL = gL Hw e               AR = gR Hw e
+D = r Ac + AL + AR + rb Ag
+Qp = Q mp Ap / D           V0,p = Qp / Ap</pre>
+<p>At, As and Ab are physical clear areas. Their sum is W Hw − Wb hb. This stays constant as Hg changes at fixed plate height. Uavg is the net section mean. The model uses smaller active areas Ac, AL, AR and Ag. Divide the displayed percentages w, d and e by 100. The crest patch is centred on the plate and starts at Zb. Each side patch fills the gap width and starts at the floor.</p>
+<p>Ag is the contracted floor opening. wb is the active fraction of plate width (divide the percentage by 100). Cc multiplies the opening height. Both default to full use. The patch is centred under the plate. Cc is an assumed area contraction, separate from drag Cd. The geometric mean speed Qb / Ab differs from the contracted speed Qb / Ag.</p>
+<h3>Choose a split in section 6</h3>
+<ul><li><b>Weighted areas.</b> mp equals r for the crest, 1 at either side and rb at the bottom. Setting r = rb = 1 gives equal initial normal speeds in the active areas. The inlet may preferentially feed the floor path. Test other ratios. With a full-width plate and zero gap the entire flow crosses the crest.</li>
+<li><b>Set bottom % only.</b> Qb = Q fb / 100. Divide Q − Qb among the other paths using their weights and areas. At fixed positive Qb, shrinking Hg increases opening speed and may require unavailable head.</li>
+<li><b>Set all shares.</b> Enter bottom, left and right percentages. The crest receives the balance to 100%. Each Qp = Q fp / 100. Closed openings must receive zero. Grey controls are ignored.</li></ul>
+<p>The gap comparison uses the same split mode at zero and five increments plus the current gap. It does not solve water levels, head loss or pump duty. A gap can change actual tank flow. Compare plausible operating points separately.</p>
+<h3>04–07 &nbsp; Trace crest, left, right and floor jets</h3>
+<pre>sjet<pre>sjet = x / cos β            rise = x tan β
+Δ = max(0, sjet − ℓ) tan α</pre>
+<p>β is the upward crest angle. The side and floor paths use β = 0. The bottom path uses the separate spreading equations below. ℓ delays spreading along the jet. α controls growth on each edge after that distance. V0 is already normal to the vertical plane. The speed along the path is V0 / cos β. Multiplying V0 by cos β again would count inclination twice.</p>
+<pre>y range = [y₀ − Δ, y₀ + width + Δ]
+z range = [z₀ + rise − Δ, z₀ + height + rise + Δ]
+Ax = clipped width × clipped height
+Vn = V0 √(Ap / Ax)          q = ρ Vn² / 2
+Liquid head (mm) = 1000 q / (ρ × 9.81)</pre>
+<p>The crest starts at y₀ = gL + (Wb − Wb w)/2, z₀ = hb. Sides start at y₀ = 0 or W − gR, z₀ = 0. Clip the ranges to [0,W] and [0,Hw]. Vn assumes constant horizontal momentum flux ρ A Vn² per path. Jet growth can entrain tank liquid. Only the initial path flows sum to Q. Surface or wall contact can redirect momentum and invalidate this approximation.</p>
+<h3>07 &nbsp; Floor-attached jet and diffuser check</h3>
+<pre>Run = max(0, x − ℓ)
+t = min(Hw, Cc Hg + Run tan αb)
+B = Wb wb     y₀ = gL + (Wb − B)/2
+Δy = Run tan αy
+Bx = min(W, y₀ + B + Δy) − max(0, y₀ − Δy)
+Ax = Bx t        Vn = (Qb / Ag) √(Ag / Ax)</pre>
+<p>The bottom jet grows upward only, with separate lateral spreading [4]. A closed gap has zero flow and bypasses the division. C1 contact requires t &gt; c and a common width. At the diffuser, replace x by x + Dc/2 + 0.08 m and compare t with the underside zd. The schematic header is centred below C1, spans 90% of Wc, and is 0.16 m deep along flow and 0.14 m tall. Replace this check with actual geometry for design. It flags possible contact, without estimating diffuser force.</p>
+<p>The momentum model ignores wall shear, reattachment, sludge rheology, velocity profiles and entrainment from adjacent jets. A narrow aligned opening can retain a fast core. Check blockage, solids passage and local scouring separately.</p>
+<h3>08 &nbsp; Convert contact to force and moment</h3>
+<pre>C1 spans y = [(W−Wc)/2, (W+Wc)/2], z = [c, c+Hc]
+Ahit = overlap in y × overlap in z
+Fp = Cd q Ahit              Mp = Fp (zp − zR)
+Fsum = Σ Fp                 Msum = Σ Mp
+q* = ρ [max(Vn for paths touching C1)]² / 2</pre>
+<p>Use I from Step 02 for both overlaps. zp is the midpoint of the overlapping height. Each uniform patch gives force in N and moment in N·m about the transverse reference axis. The sheet takes loads above zR as positive. Opposing moments can cancel. Cd must suit the same projected area and flow direction [2]. The calculation excludes lateral torsion and member-level reactions.</p>
+<p>Plane values in the summary may be nonzero even when a jet misses C1. In that case the path contributes zero force. With no contact q* displays zero. The maximum excludes non-contacting paths and does not combine pressure in overlapping patches. “Above trial” compares the highest contacting normal speed with the user threshold. “Screening” gives no safety approval.</p>
+<h3>09 &nbsp; Reproduce the case</h3>
+<p>The final register records all applied inputs. The last cassette ends at xb + tb + x + N Dc + (N − 1)s. Exceeding L invalidates the layout. Wall thickness, outlet elevation and the remaining cassette geometry affect the drawing or fit checks. They do not resolve return currents.</p>
+<h2 id="example">Worked check · full-width baffle</h2>
+<p>Independent of your current case. Set Hg = 0 and select weighted areas. Take W = Wb = 6 m, Hw = 5 m, hb = 1.2 m, Q = 2 m³/s, ρ = 1,005 kg/m³ and a 2 × 0.8 m inlet. Set β = α = 0°. Assume C1 intersects the crest patch.</p>
+<pre>Ui = 2 / 1.6 = 1.25 m/s       qi = 785.16 Pa
+w = d = 100%    Ac = 6 × 3.8 = 22.8 m²
+Vn = 2 / 22.8 = 0.08772 m/s    q = 3.87 Pa
+w = d = 50%     Ac = 3 × 1.9 = 5.7 m²
+Vn = 2 / 5.7 = 0.35088 m/s     q = 61.87 Pa</pre>
+<p>Halving both active dimensions reduces area to one quarter. At fixed flow the speed quadruples and dynamic pressure increases sixteenfold. This is why the net section mean alone cannot establish local pressure.</p>
+<h3>Raised plate check</h3><p>Use a 4 m plate in a 6 m wide tank, Q = 2 m³/s, Hg = 0.30 m and ρ = 1,005 kg/m³. Select a fixed 30% bottom share, full effective width, Cc = 1 and both bottom spreading angles zero. Qb = 0.60 m³/s through 1.20 m². Vn = 0.50 m/s and q = 125.625 Pa. With c = 0.70 m the jet misses C1 and its direct drag is zero. A lower diffuser can still be exposed.</p>
+<h2 id="issues">Issues to resolve before design use</h2>
+<table><thead><tr><th>Observation</th><th>Engineering action</th></tr></thead><tbody>
+<tr><td>Line of sight or incomplete coverage</td><td>Check plate width, height and offset in plan and section. Resolve any fast core separately. The split model can miss direct impingement.</td></tr>
+<tr><td>Opening speed exceeds Ui</td><td>Check upstream head, losses and effective areas. The calculator imposes flow and does not demonstrate that the available head can drive it.</td></tr>
+<tr><td>Surface contact or invalid path</td><td>Clipping can artificially increase speed. Disregard the affected estimate and investigate free-surface turning. A trajectory leaving the water suppresses summary results.</td></tr>
+<tr><td>Jets overlap or miss C1</td><td>Independent sums ignore mixing and shielding. A missed patch can still create circulation or disrupt air scour below the frame.</td></tr>
+<tr><td>Low trial pressure</td><td>Check aeration cycles, solids, partial blockage, transient inflow and vibration. The model excludes these effects. Transmembrane pressure is a filtration parameter and cannot establish allowable lateral loading.</td></tr>
+<tr><td>Uncertain assumptions</td><td>Repeat with zero spread, alternative active areas and plausible flow splits. Compare changes in both contact and force. No single scenario guarantees an upper bound.</td></tr>
+</tbody></table>
+<aside><b>For design review</b><br>Obtain supplier limits for continuous and peak approach velocity, exposure duration, force, moment and vibration. Confirm cassette resistance and support locations. Verify critical scenarios with velocity measurements or validated 3D CFD that includes porous cassette resistance and air scour [3]. Check the baffle and concrete fixings separately for differential head, blockage and transient loads.</aside>
+<h2 id="dictionary">Parameter guide</h2>
+<p>Click a parameter name or symbol in the sheet to open its entry. Press Esc or use Calculator to return. A default is an example. Slider limits describe the software controls only. For each project case record the drawing revision, process balance, supplier data or calibration used.</p>
+<p>For hydraulic calibration, extract velocities at the same operating point and section. Use the same definition of the active jet boundary across sections. Document the contour or profile method chosen and check sensitivity. The geometric and fitted angles below are estimates for the worksheet model. See the references for their scope.</p>
+<label for="jump5">Find an input or calculated result</label>
+<select id="jump5"></select><div id="entries"></div>
+<h2 id="values">Current inputs and example defaults</h2>
+<p>Values refresh whenever Help opens. Numerical defaults are illustrative. Record the project source and revision for every design input.</p>
+<table><thead><tr><th>Parameter</th><th>Symbol</th><th>Current</th><th>Default</th><th>Unit</th></tr></thead><tbody id="register"></tbody></table>
+<h2 id="refs">References and scope</h2>
+<p>The equations and explanations are available offline. Opening external publications requires a connection.</p>
+<ol><li><a target="_blank" rel="noopener" href="https://ocw.mit.edu/courses/12-090-the-environment-of-the-earths-surface-spring-2007/1e6c61fd02d7aacdfd55545e609f0eb5_earthsurface_8.pdf#page=40">MIT OpenCourseWare · The Environment of the Earth’s Surface, Chapter 8, Coasts</a> (2007). Background on turbulent jets and entrainment.</li>
+<li><a target="_blank" rel="noopener" href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">NASA Glenn Research Center · Drag Equation</a>. General dynamic pressure and drag relationship. A membrane-specific Cd must be established separately.</li>
+<li><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/32666953/">Cao et al. (2020), CFD simulation of the aeration process and baffle influence in a full-scale commercial flat sheet module</a>. Water Science and Technology 81(9), 2004–2010. DOI 10.2166/wst.2020.259. Context for aeration modelling in a different configuration.</li><li><a target="_blank" rel="noopener" href="https://www.iahr.org/library/infor?pid=7320">IAHR · Effect of Side Walls on Plane Turbulent Wall Jets</a>. Experiments downstream of a submerged sluice gate. Background on wall jets, without calibration for this baffle.</li></ol>
+<p><b>Model assumptions.</b> The rectangular jet envelopes, active fractions, weighted split, angles, core length, clipping, independent drag summation and trial threshold are worksheet assumptions. The cited sources do not validate these choices for this tank.</p>
+<button class="btn btn-primary" id="backEnd">← Return to calculator</button>
+</article></main>
+
+<script>
+  (() => {
+    "use strict";
+
+    /* -------------------------------------------------------------------
+       1. DEFAULT PARAMETERS & INPUT DEFINITIONS
+       ------------------------------------------------------------------- */
+    const DEFAULTS = { mode:0, inc:100, dz0:0.08, rp:0, lp:0, bp:0, by:8, ba:8, br:1, bw:100, cc:1, gap:0,
+      L: 10.0, W: 4.0, Hw: 4.0, tw: 0.30,
+      Win: 1.4, Hin: 0.8, zin: 0,
+      Wout: 1.4, Hout: 0.8, zout: 0.2,
+      Wb: 2.2, hb: 1.4, tb: 0.20, xb: 1.2, bOffset: 0.0,
+      N: 3, x: 1.2, Wc: 2.2, Dc: 0.8, Hc: 2.6, s: 0.9, c: 0.7,
+      Qpeak: 0.25, rho: 1005, up:10, spread:8, tilt:15, width:75, depth:25, side:35, bias:1, core:0, support:0, Cd: 1.35, vLimit: 0.50
+    };
+
+    const PARAM_DEFS = [
+{"group": "grpBaffle", "key": "gap", "label": "Gap under plate", "sym": "Hg", "unit": "m", "min": 0, "max": 7.5, "step": 0.01},
+{"group": "grpGap", "key": "cc", "label": "Bottom contraction", "sym": "Cc", "unit": "–", "min": 0.1, "max": 1, "step": 0.01},
+{"group": "grpGap", "key": "bw", "label": "Active bottom width", "sym": "wb", "unit": "%", "min": 5, "max": 100, "step": 1},
+{"group": "grpGap", "key": "br", "label": "Bottom / side speed ratio", "sym": "rb", "unit": "×", "min": 0.05, "max": 20, "step": 0.05},
+{"group": "grpGap", "key": "ba", "label": "Wall jet upward spread", "sym": "αb", "unit": "°", "min": 0, "max": 30, "step": 1},
+{"group": "grpGap", "key": "by", "label": "Wall jet lateral spread", "sym": "αy", "unit": "°", "min": 0, "max": 30, "step": 1},
+{"group": "grpGap", "key": "bp", "label": "Bottom flow share", "sym": "fb", "unit": "%", "min": 0, "max": 100, "step": 0.1},
+{"group": "grpGap", "key": "lp", "label": "Left flow share", "sym": "fL", "unit": "%", "min": 0, "max": 100, "step": 0.1},
+{"group": "grpGap", "key": "rp", "label": "Right flow share", "sym": "fR", "unit": "%", "min": 0, "max": 100, "step": 0.1},
+{"group": "grpGap", "key": "dz0", "label": "Diffuser underside", "sym": "zd", "unit": "m", "min": 0, "max": 2, "step": 0.01},
+{"group": "grpGap", "key": "inc", "label": "Gap comparison step", "sym": "Δg", "unit": "mm", "min": 10, "max": 500, "step": 10},
+      // Group 1: Tank Geometry
+      { group: "grpTank", key: "L",  label: "Tank Length",       sym: "L",   unit: "m", min: 5, max: 60, step: 0.2 },
+      { group: "grpTank", key: "W",  label: "Tank Width",        sym: "W",   unit: "m", min: 2, max: 30, step: 0.2 },
+      { group: "grpTank", key: "Hw", label: "Water Depth",       sym: "Hw",  unit: "m", min: 2, max: 8,  step: 0.1 },
+      { group: "grpTank", key: "tw", label: "Wall Thickness",    sym: "tw",  unit: "m", min: 0.15, max: 0.6, step: 0.05 },
+
+      // Group 2: Bottom Inlet & Outlet
+      { group: "grpPorts", key: "Win",  label: "Inlet Width",       sym: "Win",  unit: "m", min: 0.4, max: 6, step: 0.1 },
+      { group: "grpPorts", key: "Hin",  label: "Inlet Height",      sym: "Hin",  unit: "m", min: 0.3, max: 2.5, step: 0.1 },
+      { group: "grpPorts", key: "Wout", label: "Outlet Width",      sym: "Wout", unit: "m", min: 0.4, max: 6, step: 0.1 },
+      { group: "grpPorts", key: "Hout", label: "Outlet Height",     sym: "Hout", unit: "m", min: 0.3, max: 2.5, step: 0.1 },
+      { group: "grpPorts", key: "zout", label: "Outlet Invert",     sym: "zout", unit: "m", min: 0.0, max: 1.5, step: 0.05 },
+
+      // Group 3: Baffle plate &amp; floor gap
+      { group: "grpBaffle", key: "Wb",      label: "Baffle Width",        sym: "Wb", unit: "m", min: 0.6, max: 30,   step: 0.1 },
+      { group: "grpBaffle", key: "hb",      label: "Physical plate height",       sym: "hb", unit: "m", min: 0.4, max: 7.9, step: 0.1 },
+      { group: "grpBaffle", key: "tb",      label: "Baffle Thickness",    sym: "tb", unit: "m", min: 0.05, max: 0.5, step: 0.05 },
+      { group: "grpBaffle", key: "xb",      label: "Dist. from Inlet Wall", sym: "xb", unit: "m", min: 0.4, max: 12.0, step: 0.1 },
+      { group: "grpBaffle", key: "bOffset", label: "Lateral Offset",      sym: "Δy", unit: "m", min: -2.0, max: 2.0, step: 0.1 },
+
+      // Group 4: Membrane Cassettes
+      { group: "grpCassettes", key: "N",  label: "Cassette Count",     sym: "N",  unit: "ea", min: 1, max: 6, step: 1 },
+      { group: "grpCassettes", key: "x",  label: "Stand-off (Baffle→C1)", sym: "x", unit: "m", min: 0.3, max: 12.0, step: 0.1 },
+      { group: "grpCassettes", key: "Wc", label: "Cassette Width",     sym: "Wc", unit: "m", min: 1.0, max: 6.0, step: 0.1 },
+      { group: "grpCassettes", key: "Dc", label: "Cassette Depth",     sym: "Dc", unit: "m", min: 0.4, max: 2.0, step: 0.1 },
+      { group: "grpCassettes", key: "Hc", label: "Cassette Height",    sym: "Hc", unit: "m", min: 1.0, max: 4.5, step: 0.1 },
+      { group: "grpCassettes", key: "s",  label: "Cassette Spacing",   sym: "s",  unit: "m", min: 0.3, max: 2.5, step: 0.1 },
+      { group: "grpCassettes", key: "c",  label: "Bottom Clearance",   sym: "c",  unit: "m", min: 0.3, max: 2.0, step: 0.1 },
+
+      // Group 5: Hydraulics
+      { group: "grpHydro", key: "Qpeak",  label: "Tank flow incl. recycle",  sym: "Q",   unit: "m³/s", min: 0, max: 20, step: 0.001 },
+      { group: "grpHydro", key: "rho",    label: "Mixed liquor density",        sym: "ρ",   unit: "kg/m³", min: 995, max: 1050, step: 1 },
+      {"group": "grpHydro", "key": "up", "label": "Inlet spread half-angle", "sym": "θ", "unit": "°", "min": 0, "max": 25, "step": 1},
+      {"group": "grpHydro", "key": "width", "label": "Crest width used", "sym": "w", "unit": "%", "min": 5, "max": 100, "step": 1},
+      {"group": "grpHydro", "key": "depth", "label": "Crest depth used", "sym": "d", "unit": "%", "min": 5, "max": 100, "step": 1},
+      {"group": "grpHydro", "key": "side", "label": "Side depth used", "sym": "e", "unit": "%", "min": 5, "max": 100, "step": 1},
+      {"group": "grpHydro", "key": "bias", "label": "Crest / side speed ratio", "sym": "r", "unit": "×", "min": 0.05, "max": 10, "step": 0.05},
+      {"group": "grpHydro", "key": "tilt", "label": "Crest upward angle", "sym": "β", "unit": "°", "min": 0, "max": 60, "step": 1},
+      {"group": "grpHydro", "key": "spread", "label": "Jet spread half-angle", "sym": "α", "unit": "°", "min": 0, "max": 25, "step": 1},
+      {"group": "grpHydro", "key": "core", "label": "Unspread travel length", "sym": "ℓ", "unit": "m", "min": 0, "max": 10, "step": 0.05},
+      {"group": "grpHydro", "key": "support", "label": "Moment reference level", "sym": "zR", "unit": "m", "min": 0, "max": 12, "step": 0.05},
+      { group: "grpHydro", key: "Cd",     label: "Drag Coefficient",    sym: "Cd",  unit: "-",   min: 0.8, max: 2.0, step: 0.05 },
+      { group: "grpHydro", key: "vLimit", label: "Trial velocity threshold",  sym: "vlim",unit: "m/s", min: 0.1, max: 1.5, step: 0.05 }
+    ];
+
+    const state = { ...DEFAULTS };
+    const layers = { water: true, streams: true, aeration: true, dims: true };
+    let playing = true;
+    let speedScale = 1.0;
+
+    // Camera state (spherical orbit + pan)
+    const cam = {
+      yaw: -0.62,     // radians
+      pitch: 0.38,    // radians
+      zoom: 1.0,
+      panX: 0,
+      panY: 0
+    };
+
+    const inputsMap = {};
+const manualInput={"L": ["Civil drawing", "Clear distance along flow between inside wall faces.", "Measure on the civil plan at the cassette elevation. Check xb + tb + x + N Dc + (N − 1)s ≤ L. Allow separate maintenance clearances."], "W": ["Civil drawing", "Inside tank width across the incoming flow.", "Use the clear bay width on the plan. Subtract partition thickness. Changing W can change both side gaps and cassette alignment."], "Hw": ["Hydraulic profile", "Liquid level above the finished floor at the baffle.", "Subtract floor elevation from the operating water level for the same flow case. Repeat at credible low and high levels. Exclude freeboard."], "tw": ["Civil drawing", "Concrete wall thickness in the 3D illustration.", "Read the wall section. This value affects the drawing only. Use internal tank dimensions for the hydraulic calculation."], "Win": ["Opening schedule", "Clear horizontal width of the centred inlet at the tank face.", "Measure the actual unobstructed opening perpendicular to flow. A partly open gate or irregular blockage needs its own flow profile."], "Hin": ["Opening schedule", "Distance from the floor to the top of the inlet opening.", "Use the clear section at the discharge face. The model fixes the inlet invert at zero. A raised inlet needs a different interception check."], "Wout": ["Opening schedule", "Clear transverse width of the downstream port.", "Use the submerged opening on the outlet detail. The outlet check assumes all tank flow leaves through this port."], "Hout": ["Opening schedule", "Clear vertical height of the submerged outlet.", "Measure from sill to soffit. For a partially submerged port the displayed outlet speed cannot represent the free-surface discharge."], "zout": ["Civil drawing", "Outlet sill elevation relative to the tank floor.", "Subtract floor level from outlet invert level. Check zout + Hout ≤ Hw. The outlet location is drawn without modelling downstream suction."], "Wb": ["Baffle drawing", "Solid width across the flow.", "Measure edge to edge in plan. Set Wb = W for a sealed full-width plate. Confirm actual side clearances and obstructions."], "hb": ["Baffle drawing", "Vertical steel or concrete plate dimension from underside to top edge.", "Use crest elevation minus underside elevation. For a crest 1.4 m above the floor and a 0.2 m gap enter 1.2 m. Raising the gap alone raises the crest."], "gap": ["Baffle drawing", "Clear height between the floor and underside of the plate.", "Set zero for floor contact. Otherwise measure the clear opening and check floor slope, grout and tolerances. Compare feasible gaps for both flushing and direct jet exposure. A positive gap does not establish the bottom flow share."], "tb": ["Baffle drawing", "Plate dimension along flow.", "Read the section between upstream and downstream faces. This sets the cassette position. Edge losses and contraction are separate assumptions."], "xb": ["Layout drawing", "Horizontal distance from the internal inlet wall to the plate’s upstream face.", "Use the plan dimension along the inlet axis. If moving the plate with C1 fixed, also update x. This input changes the upstream coverage check only at constant x."], "bOffset": ["Layout drawing", "Transverse displacement of the plate centre from the tank centre.", "Looking downstream, subtract W/2 from the plate centre coordinate measured from the left wall. Positive values widen the left gap. Check both gaps on the plan."], "N": ["Vendor layout", "Count of cassettes in series along the modelled flow lane.", "Count positions along the flow direction. Exclude adjacent parallel lanes. This checks layout fit and does not simulate downstream resistance."], "x": ["Layout drawing", "Clear horizontal stand-off from the downstream plate face to C1’s leading face.", "Use X₁ − xb − tb, with X₁ measured from the inside inlet wall. This length determines trajectory rise and spreading. Check both construction tolerances."], "Wc": ["Vendor drawing", "Gross projected width of the first cassette across flow.", "Use the frontal envelope compatible with the supplier’s drag data. The calculator centres C1 across W. Verify any actual transverse offset separately."], "Dc": ["Vendor drawing", "Front-to-back cassette depth along flow.", "Use the installation envelope. It sets the modelled diffuser location and total row length. Check the actual header position separately."], "Hc": ["Vendor drawing", "Vertical dimension of the submerged cassette envelope.", "Use the top minus bottom frame elevation. Check c + Hc ≤ Hw. Do not enter the total membrane filtration area."], "s": ["Vendor layout", "Clear distance between consecutive cassette frames.", "Subtract cassette depth from the longitudinal pitch for identical cassettes. This affects layout fit. The jet travel length in the formulas is a different quantity."], "c": ["Vendor drawing", "Floor-to-bottom clearance of the exposed C1 envelope.", "Use the lowest exposed frame or membrane elevation relevant to this check. A floor jet can miss the frame and still hit equipment underneath."], "Qpeak": ["Process balance", "Liquid flow entering this tank opening, including recycle crossing that opening.", "Use the hydraulic balance for each train arrangement. Divide m³/h by 3,600. Include each recycle once. Check maximum credible flow with a train unavailable and the corresponding water level."], "rho": ["Fluid data", "Bulk liquid or mixed liquor density used in pressure and drag.", "Use measured mass per known liquid volume at the design condition or approved process data. MLSS in mg/L is a solids concentration. Gas entrainment requires separate assessment."], "up": ["Calibration", "Half-angle of the assumed inlet envelope before the plate.", "Fit θ from measured or CFD jet widths at known distances. Before confinement, θ ≈ atan[(Bj − Win)/(2 xb)]. Compare vertical growth separately. This changes coverage only. Test zero spread if the core may persist."], "width": ["Calibration", "Fraction of plate width occupied by the equivalent forward crest stream.", "Use 100 × active crest width / Wb. Estimate width from a velocity traverse or CFD at the downstream plate edge. Use the same jet boundary definition as for depth. Test narrower and wider patches."], "depth": ["Calibration", "Fraction of clear water depth above the crest occupied by the equivalent jet.", "Use 100 × active thickness / (Hw − Hg − hb). Obtain thickness from the vertical velocity profile. The model centres the jet half this thickness above the crest. Vary together with width and flow share."], "side": ["Calibration", "Fraction of water depth active in each lateral opening, starting at the floor.", "Use 100 × active side depth / Hw from side-gap velocity profiles. One value applies on both sides. Different vertical distributions need a separate check."], "bias": ["Calibration", "Ratio of mean forward crest speed to mean side speed on their respective active areas.", "Estimate r = (Qc / Ac) ÷ (Qs / As,active). Combine the two active side areas and flows consistently. One means equal normal speeds. With no sides, crest and bottom weights still set their relative split. Manual shares override the ratio."], "tilt": ["Trajectory assumption", "Upward angle of the crest jet centreline from horizontal. It moves the centreline. Spread controls the thickness.", "Obtain β from the forward velocity field at the crest or track centreline rise over a known horizontal distance. Use the trajectory check below. With no evidence, compare feasible angles and record the governing force and moment separately. The 15° example is uncalibrated."], "spread": ["Calibration", "Downstream half-angle for growth of each free edge of crest and side jets.", "Estimate α ≈ atan[(B₂ − B₁)/(2 Δs)] from two unconfined widths beyond the core, measured along the path. Use a consistent velocity contour. Compare zero spread with plausible growth. Floor flow uses separate angles."], "core": ["Calibration", "Distance along each jet before the worksheet begins spreading it.", "Use the observed distance to the onset of sustained jet growth. Zero starts growth immediately. For a no-growth trial set ℓ at least equal to the path travel distance or set spread angles to zero. One length is shared across paths."], "support": ["Structural drawing", "Elevation of the horizontal reference axis for signed moment.", "Use the structural support or restraint elevation above the same floor datum. Zero gives a floor moment. For suspended cassettes check hanger elevations and transfer of loads with the frame designer."], "Cd": ["Supplier data", "Dimensionless factor relating incident dynamic pressure and gross contact area to drag.", "Request force versus velocity data for the actual cassette orientation and projected area convention. For a uniform test Cd = 2F / (ρ V² A). Check the tested velocity range. The example value 1.35 is unverified. A coefficient for a solid plate may misrepresent a porous cassette."], "vLimit": ["Supplier criterion", "Trial comparison value for the largest contacting normal velocity.", "Ask the vendor for allowable external approach velocity, direction, averaging period and peak duration. Compare like quantities. If unavailable, record a trial only. The 0.5 m/s example is not an acceptance criterion."], "mode": ["Flow assignment", "Method used to divide tank flow across the four openings.", "Use weighted areas for exploratory cases, fixed bottom share when only bottom flow is known, and all shares when a full balance is available. Disabled inputs are ignored. Reset manual shares when closing a gap."], "cc": ["Calibration", "Ratio of effective contracted jet thickness to physical gap height.", "Use Cc = contracted thickness / Hg, with a consistent effective width. Obtain the contraction from a section close to the opening or a matched physical study. One models no contraction. A discharge coefficient also includes other losses and is not interchangeable."], "bw": ["Calibration", "Percentage of bottom opening width carrying the equivalent jet.", "Use 100 × active bottom width / Wb. Check near-floor velocity maps for concentration near the inlet. The worksheet centres the patch under the plate. Do not count the same contraction twice."], "br": ["Calibration", "Ratio of effective bottom speed to side speed in weighted mode.", "Use rb = (Qb / Ag) ÷ (Qs / As,active). With no sides, rb / r is the bottom-to-crest speed ratio. Use measured flow or CFD. If a reliable bottom fraction is available, choose fixed bottom share instead."], "ba": ["Calibration", "One-sided upward growth angle of the floor jet.", "Track the upper jet boundary above the floor beyond the core. Estimate αb ≈ atan[(t₂ − t₁)/(x₂ − x₁)]. There is no factor of two. Check diffuser and cassette contact independently."], "by": ["Calibration", "Half-angle for lateral expansion on each side of the floor jet.", "For unconfined widths beyond the core use αy ≈ atan[(B₂ − B₁)/(2 Δx)]. Once a side reaches a wall the symmetric estimate loses validity."], "bp": ["Flow balance", "Percentage of entering flow assigned to the bottom opening in manual modes.", "Use 100 Qb / Q at nonzero flow. Obtain Qb by integrating normal velocity over the opening or by a measured balance. Use zero for a closed gap. A fixed positive share at a very small gap can require unrealistic head."], "lp": ["Flow balance", "Percentage of tank flow passing through the left opening in all-shares mode.", "Looking downstream, integrate normal flow across the left opening and divide by total inlet flow, then multiply by 100. Set zero for a closed gap. Check the remaining crest share."], "rp": ["Flow balance", "Percentage passing through the right opening in all-shares mode.", "Use 100 QR / Q from the same operating case as the other paths. Set zero when closed. Bottom, left and right shares must sum to at most 100%. Crest receives the balance."], "dz0": ["Diffuser drawing", "Height of the underside of the first air header above the tank floor.", "Use the vendor installation drawing. The schematic header is 0.14 m tall and centred under C1. Verify its actual plan extent and depth before relying on contact screening."], "inc": ["Study setting", "Gap increment in millimetres for the comparison table.", "Select an increment matching feasible fabrication or installation options. The table uses zero through five increments plus the current gap. Refine the interval near first contact. This control does not alter the selected plate."]},manualResult={"Peak flow": ["Qpeak", "Conversion of the entered flow to m³/h. Reconcile this value with the tank duty in the process balance."], "Inlet area": ["Win Hin", "Clear section normal to the inlet flow. Check finished opening dimensions before using the area to infer speed."], "Mean inlet speed": ["Qpeak Win Hin", "Flow divided by the clear section. This represents a uniform inlet. A local core can travel faster."], "Dynamic pressure": ["rho Qpeak Win Hin", "Kinetic energy per unit volume based on mean inlet speed. Use as an inlet reference. It cannot establish the pressure at C1."], "Inlet momentum rate": ["rho Qpeak Win Hin", "Horizontal momentum entering per second. Compare with a control-volume balance including outlet momentum and pressure forces before assigning a plate load."], "Outlet speed": ["Qpeak Wout Hout", "Mean discharge speed assuming all inlet flow leaves through this port. Recheck with actual outlet flow if permeate or other withdrawals occur."], "Spread per free edge": ["up xb", "Assumed growth over the inlet-to-plate distance. Horizontal growth occurs on two sides, vertical growth only upwards."], "Jet envelope": ["Win Hin up xb W Hw", "Estimated inlet width and height at the upstream plate face. Check whether tank boundaries limit the assumed expansion."], "Equivalent approach speed": ["Win Hin up xb Qpeak", "Uniform speed giving the same axial momentum over the expanded envelope. The downstream split is calculated separately."], "Crest elevation": ["hb gap Hw", "Top edge height above the floor. Compare with the inlet top and the water surface to verify interception and submergence."], "Direct underflow alignment": ["gap Wb bOffset Hin Win", "Area of inlet projection aligned with the bottom gap. A positive area warrants checking a direct floor jet. Area fraction alone cannot establish flow share."], "Clear line of sight": ["gap Wb hb bOffset Hin Win", "Inlet area outside the plate projection. This includes top, sides and underside. Do not add underflow alignment again."], "Expanded envelope covered": ["up xb Wb hb gap bOffset", "Percentage of the expanded jet projection intercepted by the plate. Even complete coverage permits redirected flow around the edges."], "Left / right gap": ["W Wb bOffset", "Distance from each plate edge to the wall looking downstream. A zero gap closes that path."], "Crest area": ["Wb Hw hb gap", "Gross section between crest and surface over the plate width. The active jet can be narrower or thinner."], "Side area": ["W Wb Hw", "Combined clear section beside the plate. Uses the full depth to avoid double-counting areas above and below the plate."], "Floor opening": ["Wb gap", "Geometric bottom opening before contraction. Closing it removes the fourth flow path."], "Net mean speed": ["Qpeak W Hw Wb hb", "Net tank flow divided by total clear area. At fixed submerged plate size this remains unchanged when lifting the plate, even though local speeds can change."], "Crest active area": ["width depth Wb Hw hb gap", "Equivalent width times thickness carrying crest flow. Reduced area can increase the speed for a fixed crest share."], "Left active area": ["side Wb W bOffset Hw", "Left gap times assumed active depth. Verify which wall is on the left looking downstream."], "Right active area": ["side Wb W bOffset Hw", "Right gap times assumed active depth. Compare with the left path for an offset baffle."], "Bottom active area": ["gap bw cc Wb", "Effective width times contracted thickness. Compare with gross floor opening. This area controls the opening speed for a fixed flow."], "Weighted area": ["mode bias br", "Sum of each active area times its relative normal speed. It normalises the weighted flow split. It has no independent physical opening."], "Flow assignment": ["mode bp lp rp bias br", "Percentages in crest, left, right and bottom order. Check the sum and confirm closed gaps have zero allocation."], "Other weighted area": ["mode bias bp", "Denominator for distributing the flow left after the fixed bottom percentage has been deducted."], "Invalid allocation": ["mode bp lp rp gap", "Review shares on closed gaps and the total entered percentage. Correct the allocation before reading loads."], "Closed": ["gap Wb bOffset", "This path has zero available area. Confirm the closure on the drawing. No jet is calculated."], "Path flow": ["Qpeak mode bp lp rp", "Part of the inlet duty allocated to this opening. Use measured fluxes where possible and check that all paths reconcile to inlet flow."], "Opening normal speed": ["mode Qpeak", "Path flow divided by effective opening area. Check the chosen effective area and available head if the speed is high."], "Travel and rise": ["x tilt", "Distance along the path and vertical centreline displacement to C1. Only the crest has upward inclination. This travel distance differs from cassette spacing."], "Geometric mean speed": ["gap Wb bp", "Bottom flow divided by the entire gap area. Compare with opening normal speed to understand the effect of contraction."], "Opening pressure": ["rho gap cc bw bp", "Incident dynamic pressure based on the bottom opening speed before downstream expansion. Compare with the plane pressure further downstream."], "Side growth / upward growth": ["ba by core x", "Spread of each lateral edge and the top edge of the wall jet. The floor holds its lower boundary at zero."], "Floor jet bounds": ["ba by gap cc bw x", "Transverse and vertical intervals at the cassette face. Contact requires both horizontal and vertical overlap."], "Jet top at diffuser far edge": ["dz0 Dc ba core gap cc", "Upper limit at the far edge of the assumed diffuser. Check common width too. This only flags exposure and gives no hydraulic load on the header."], "Spread each edge": ["spread core x tilt", "Growth beyond the unspread length on each free edge. A zero value means no modelled growth over this distance."], "Footprint bounds": ["spread core x tilt", "Limits of the arriving jet in tank coordinates. Check for clipping at walls, surface and floor. A surface interaction can invalidate the approximation."], "Inactive path": ["mode bp lp rp Qpeak", "This opening has no assigned flow. Confirm the split, particularly if there is an unobstructed inlet path."], "Jet footprint": ["spread ba by core x", "Width times height of the jet at the cassette plane before checking contact. This area can exceed the cassette area."], "Normal speed at C1 plane": ["x core spread ba by", "Equivalent speed normal to C1 from conserving the individual jet’s axial momentum. Compare with measurements at that plane. It is a patch average."], "Incident dynamic pressure": ["rho", "Half the density times squared normal speed at the C1 plane. It may be positive where a jet misses the frame. The displayed liquid head uses the entered density."], "Area on cassette": ["Wc Hc c x", "Common width times common height of the stream and C1. Zero eliminates direct drag from that patch but leaves possible circulation effects."], "Equivalent drag": ["Cd rho Wc Hc", "Estimated horizontal force on the gross overlapping patch. Confirm the coefficient and reference area correspond to the same test."], "Moment": ["support c Hc", "Patch force times signed height of the overlap centre relative to the support. A negative value means the force acts below that reference."], "Flow balance": ["Qpeak mode", "Sum of allocated net opening flows. Agreement with tank duty checks arithmetic only. It does not validate the distribution."], "Cassette bounds": ["W Wc c Hc", "C1’s horizontal and vertical intervals. Verify centre alignment and the bottom clearance against the vendor drawing."], "Largest incident patch pressure": ["rho c Wc Hc", "Highest modelled dynamic pressure among jets touching C1. It excludes missed jets and does not combine intersecting jets or resolve local peak fluctuations."], "Independent drag sum": ["Cd rho", "Sum of patch force estimates. Check overlapping jets for mixing and shielding before using the total in structural work."], "Signed moment": ["support Cd", "Algebraic sum of all included patch moments. Cancellation can conceal individual connection loads. Review each arm and force."], "Trial comparison": ["vLimit", "Largest contacting normal speed versus the selected trial threshold. A lower value is not approval. Confirm limits and averaging period with the supplier."]};
+const defs5=[...PARAM_DEFS,{key:'mode',sym:'Mode',label:'Split method',group:'grpGap',unit:''}];
+const labels5=Object.fromEntries(defs5.map(d=>[d.label,d.key]));
+const names5=Object.keys(manualResult);
+const bind5=name=>labels5[name]||'out'+names5.indexOf(name);
+const link5=(key,name)=>'<button type="button" class="paramHelp" data-ref="'+key+'" title="Open parameter guidance">'+name+'</button>';
+function guide5(){
+ const f=v=>String(+v.toPrecision(5)),modes=['Weighted areas','Fixed bottom share','Manual shares'];
+ const groupNames={grpTank:'01 · Tank geometry',grpPorts:'02 · Openings',grpBaffle:'03 · Baffle and floor gap',grpCassettes:'04 · Cassettes',grpHydro:'05 · Hydraulic inputs',grpGap:'06 · Underflow and split'};
+ const s=state,top=s.gap+s.hb,dz=top-s.Hin/2,beta=Math.atan2(dz,s.xb)*180/Math.PI,z0=top+(s.Hw-top)*s.depth/200;
+ const angle='<div class="trajectory"><b>Deflected jet trajectory · current geometry</b><pre>βgeo = atan[(Hg + hb − Hin/2) / xb]\n     = atan[('+f(top)+' − '+f(s.Hin/2)+') / '+s.xb+'] = '+f(beta)+'°\nSelected β = '+s.tilt+'°\nz₀ = '+f(z0)+' m\nCentre at C1 = z₀ + x tan β = '+f(z0+s.x*Math.tan(s.tilt*Math.PI/180))+' m</pre><p>βgeo joins the inlet centre to the crest. A negative value means the crest is below that centre. Neither sign determines how flow turns at the edge. The sheet uses the selected β and starts at the centre of the active crest thickness.</p><p>For a forward stream, estimate β = atan2(Vz, Vx) from representative vertical and horizontal velocities just downstream of the crest. Alternatively use atan(Δz / Δx) between two observed jet centres before surface contact. Check the same operating and aeration conditions.</p><p>Without measurements, try 0° through 60° at 5° intervals as exploratory cases. Keep other inputs fixed. Record contact, pressure, drag and moment separately. Exclude cases where the trajectory exits the water and review any surface interaction. This example sweep is a study choice, not a published design range.</p></div>';
+ let list='<option value="">Jump to a parameter or result…</option>',body='';
+ for(const [group,title] of Object.entries(groupNames)){
+   body+='<h3>'+title+'</h3>';list+='<optgroup label="'+title+'">';
+   for(const d of defs5.filter(d=>d.group===group)){
+     const key=d.key,[source,meaning,choice]=manualInput[key],nm=d.label+' · '+d.sym;
+     const val=v=>key==='mode'?modes[v]:f(v)+' '+d.unit;
+     const off=inputsMap[key]?.num.disabled?' · Ignored in this mode':'';
+     list+='<option value="'+key+'">'+nm+'</option>';
+     body+='<section class="entry" tabindex="-1" id="entry-'+key+'"><small>'+source+'</small><h4>'+nm+'</h4><div class="current">Current <b>'+val(s[key])+'</b> &nbsp; · &nbsp; Example default '+val(DEFAULTS[key])+off+'</div><p>'+meaning+'</p><p><strong>How to choose it</strong> &nbsp;'+choice+'</p>'+(key==='tilt'?angle:'')+'</section>';
+   }
+   list+='</optgroup>';
+ }
+ body+='<h3>Calculated quantities and checks</h3>';list+='<optgroup label="Results">';
+ names5.forEach((name,i)=>{
+   const [keys,info]=manualResult[name],key='out'+i;
+   list+='<option value="'+key+'">'+name+'</option>';
+   body+='<section class="entry" tabindex="-1" id="entry-'+key+'"><small>Calculated result</small><h4>'+name+'</h4><p>'+info+'</p><div>Related inputs &nbsp; '+keys.split(' ').map(k=>link5(k,defs5.find(d=>d.key===k).label)).join(' · ')+'</div></section>';
+ });
+ document.getElementById('entries').innerHTML=body;
+ document.getElementById('jump5').innerHTML=list+'</optgroup>';
+}
+let origin5=null,focus5=null,restore5=[];
+function jump5(key,source){
+ const el=document.getElementById('entry-'+key);
+ if(!el)return;
+ if(focus5)focus5.classList.remove('selected5');
+ focus5=el;el.classList.add('selected5');
+ document.getElementById('jump5').value=key;
+ const row=source?.closest('#calcBody tr');
+ if(row&&key.startsWith('out')){
+  let h=row.previousElementSibling;while(h&&!h.classList.contains('step-header'))h=h.previousElementSibling;
+  const info=document.createElement('div');info.className='sample5';
+  info.textContent=(h?h.textContent+' · ':'')+row.cells[1].textContent+' = '+row.cells[2].textContent+' → '+row.cells[3].textContent+' → '+row.cells[4].textContent+'  '+row.cells[5].textContent;
+  el.querySelector('h4').after(info);
+ }
+ el.focus({preventScroll:true});el.scrollIntoView({block:'start'});
+}
+document.getElementById('jump5').onchange=e=>{if(e.target.value)jump5(e.target.value)};
+window.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-ref]');if(!btn)return;
+ if(!btn.closest('#guide'))showGuide(btn);
+ jump5(btn.dataset.ref,btn);
+});
+
+
+    /* -------------------------------------------------------------------
+       2. BUILD SIDEBAR INPUTS
+       ------------------------------------------------------------------- */
+    function buildInputs() {
+      PARAM_DEFS.forEach(def => {
+        const container = document.getElementById(def.group);
+        const row = document.createElement("div");
+        row.className = "param-row";
+        row.innerHTML = `
+          <div class="param-header">
+            <span class="param-label">${link5(def.key,def.label)}</span>
+            <span class="param-sym">${link5(def.key,def.sym)}</span>
+          </div>
+          <div class="param-controls">
+            <input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${state[def.key]}" id="rng_${def.key}" />
+            <input type="number" min="${def.min}" max="${def.max}" step="${def.step}" value="${state[def.key]}" id="num_${def.key}" />
+            <span class="param-unit">${def.unit}</span>
+          </div>
+        `;
+        // Insert before screening note if present in grpHydro
+        const note = container.querySelector(".screening-note");
+        if (note) container.insertBefore(row, note);
+        else container.appendChild(row);
+
+        const rng = row.querySelector(`#rng_${def.key}`);
+        const num = row.querySelector(`#num_${def.key}`);
+        inputsMap[def.key] = { rng, num, def };
+
+        const onUpdate = (raw) => {
+          let val = parseFloat(raw);
+          if (!Number.isFinite(val)) {syncAllInputs();return}
+          const before={...state,[def.key]:val};
+          val=Math.min(def.max,Math.max(def.min,val));
+          state[def.key] = val;
+          clampState();
+          const edits=PARAM_DEFS.filter(d=>Math.abs(before[d.key]-state[d.key])>1e-8);
+          document.getElementById('adjust').textContent=edits.length?'Adjusted to fit bounds: '+edits.map(d=>d.label+' '+Number(state[d.key].toFixed(4))).join(', '):'';
+          syncAllInputs();
+          recalcAndRender();
+        };
+
+        rng.addEventListener("input", e => onUpdate(e.target.value));
+        num.addEventListener("blur",()=>{if(num.value==="")syncAllInputs()}); num.addEventListener("change", e => onUpdate(e.target.value));
+      });
+    }
+
+    function clampState() {
+      // Keep openings and baffle within tank dimensions
+      state.Win = Math.min(state.Win, state.W);
+      state.Wout = Math.min(state.Wout, state.W);
+      state.Hin = Math.min(state.Hin, state.Hw - 0.1);
+      state.Hout = Math.min(state.Hout, state.Hw - 0.1);
+      state.zin = Math.min(Math.max(0, state.zin), state.Hw - state.Hin);
+      state.zout = Math.min(Math.max(0, state.zout), state.Hw - state.Hout);
+
+      state.Wb = Math.min(state.Wb, state.W);
+      state.inc=Math.max(10,Math.round(state.inc));state.gap=Math.max(0,Math.min(state.gap,+(state.Hw-state.hb-0.1).toFixed(8)));
+      state.hb = Math.min(state.hb, state.Hw - 0.1);
+      const maxOffset = Math.max(0, (state.W - state.Wb) / 2);
+      state.bOffset = Math.min(Math.max(-maxOffset, state.bOffset), maxOffset);
+
+      state.Wc = Math.min(state.Wc, state.W - 0.2);
+      state.Hc = Math.min(state.Hc, state.Hw - 0.3);
+      state.c = Math.min(state.c, Math.max(0.3, state.Hw - state.Hc));
+      state.N = Math.round(Math.min(Math.max(1, state.N), 6));
+    }
+
+    function syncAllInputs() {
+      Object.keys(inputsMap).forEach(k => {
+        inputsMap[k].rng.value = state[k];
+        inputsMap[k].num.value = state[k];
+      });
+    }
+
+    /* -------------------------------------------------------------------
+       3. HYDRAULIC CALCULATIONS
+       ------------------------------------------------------------------- */
+    let latestCalc = {};
+
+function computeHydraulics(s=state){
+ const G=s.gap,k=s.hb+G,{W,Hw:H,Win:B,Hin:h,Qpeak:Q,rho:R,Wb:b,x,Cd:C}=s,
+ {min,max,sin,cos,tan,PI}=Math,D=PI/180,F=n=>String(+n.toPrecision(5)),mul=(...a)=>a.map(F).join(' × '),
+ l=+max(0,(W-b)/2+s.bOffset).toFixed(10),r=+max(0,W-b-l).toFixed(10),mid=W/2,ai=B*h,u=Q/ai,
+ top=b*(H-k),side=(l+r)*H,bottom=b*G,area=top+bottom+side,dp=v=>R*v*v/2,
+ delta=s.xb*tan(D*s.up),bj=min(W,B+2*delta),hj=min(H,h+delta),
+ overlap=(a,b,c,d)=>max(0,min(b,d)-max(a,c)),cover=w=>overlap(mid-w/2,mid+w/2,l,l+b),
+ blocked=h0=>overlap(0,h0,G,k),direct=max(0,ai-cover(B)*blocked(h)),wc=s.Wc,z=s.c,zt=z+s.Hc,cy=mid-wc/2,
+ end=s.xb+s.tb+x+s.N*s.Dc+(s.N-1)*s.s;
+ let html='',warn=[],step=(i,t)=>html+='<tr class="step-header"><td colspan="6">'+i+' &nbsp; / &nbsp; '+t+'</td></tr>',
+ row=(name,id,formula,eq,val,unit,note='')=>html+='<tr><td>'+link5(bind5(name),name)+'</td><td>'+link5(bind5(name),id)+'</td><td>'+formula+'</td><td>'+eq+'</td><td>'+(typeof val==='number'?F(val):val)+' '+unit+'</td><td>'+note+'</td></tr>';
+ step('01','Tank duty and inlet conditions');
+ row('Peak flow','Q','Q × 3600',F(Q)+' × 3600',Q*3600,'m³/h','Enter m³/s per tank including recycle once.');
+ row('Inlet area','Ai','Win × Hin',mul(B,h),ai,'m²','Centred inlet, invert at floor.');
+ row('Mean inlet speed','Ui','Q / Ai',F(Q)+' / '+F(ai),u,'m/s');
+ row('Dynamic pressure','qi','½ ρ Ui²','½ × '+mul(R,u)+'²',dp(u),'Pa','Uniform inlet reference only.');
+ row('Inlet momentum rate','J','ρ Q Ui','ρ Q Ui = '+mul(R,Q,u),R*Q*u,'N','Reference for a 90° turn. Actual baffle reaction also depends on pressure and outflow momentum.');
+ row('Outlet speed','Uo','Q / (Wout × Hout)',F(Q)+' / ('+mul(s.Wout,s.Hout)+')',Q/(s.Wout*s.Hout),'m/s','Only if all flow exits this port.');
+ step('02','Check interception upstream of the baffle');
+ row('Spread per free edge','δ','xb tan θ',F(s.xb)+' tan('+s.up+'°)',delta,'m','Assumed half-angle. Floor blocks downward spreading.');
+ row('Jet envelope','Bj × Hj','min(W, Win + 2δ) × min(Hw, Hin + δ)','min('+W+', '+B+' + 2 × '+F(delta)+') × min('+H+', '+h+' + '+F(delta)+')',mul(bj,hj),'m × m','Centred at y = W/2. Geometry check only.');
+ row('Equivalent approach speed','Uj','Ui √(Ai / (Bj Hj))',F(u)+' √('+F(ai)+' / ('+mul(bj,hj)+'))',u*Math.sqrt(ai/(bj*hj)),'m/s','Ideal momentum spreading. A fast core may persist. This check does not determine the downstream split.');
+ row('Crest elevation','Zb','Hg + hb',F(G)+' + '+F(s.hb),k,'m','Gap plus physical height. Plate spans z = '+F(G)+' to '+F(k)+' m.');
+ row('Direct underflow alignment','Aaligned','Bcov(Win) × min(Hin, Hg)',mul(cover(B),min(h,G)),cover(B)*min(h,G),'m²','Projected inlet area aligned with the bottom opening. Flow share is independent.');
+ row('Clear line of sight','Ad','Ai − covered width × blocked height',F(ai)+' − '+mul(cover(B),blocked(h)),direct,'m²','Inlet area outside baffle projection. This is not a flow fraction.');
+ row('Expanded envelope covered','η','100 × covered width × blocked height / (Bj Hj)',mul(100,cover(bj),blocked(hj))+' / ('+mul(bj,hj)+')',100*cover(bj)*blocked(hj)/(bj*hj),'%','Includes lateral offset.');
+ if(direct>1e-8)warn.push('Direct inlet path available. The split model does not resolve this core. Check the inlet pressure reference and verify impingement separately.');
+ if(G>0||cover(bj)<bj-1e-8||hj>k+1e-8)warn.push('The baffle misses part of the assumed inlet envelope.');
+ if(end>s.L+1e-8)warn.push('Layout invalid. Last cassette ends at '+F(end)+' m beyond tank length '+s.L+' m. Revise geometry before using results.');
+ step('03','Net open area and assumed flow split');
+ row('Left / right gap','gL / gR','(W − Wb) / 2 ± offset','('+W+' − '+b+')/2 ± ('+s.bOffset+')',F(l)+' / '+F(r),'m','Left corresponds to y = 0.');
+ row('Crest area','At','Wb (Hw − Zb)',mul(b,H-k),top,'m²','Baffle width × submerged depth over crest.');
+ row('Side area','As','(gL + gR) Hw','('+F(l)+' + '+F(r)+') × '+H,side,'m²','Full water depth at each side.');
+ row('Floor opening','Ab','Wb Hg',mul(b,G),bottom,'m²','Geometric area before contraction.');
+ row('Net mean speed','Uavg','Q / (At + Ab + As)',F(Q)+' / ('+F(top)+' + '+F(bottom)+' + '+F(side)+')',Q/area,'m/s','Across all openings. Local peaks can be higher.');
+ let w=b*s.width/100,t=(H-k)*s.depth/100,e=H*s.side/100,
+ paths=[['Crest',l+(b-w)/2,w,k,t,s.tilt,s.bias],['Left',0,l,0,e,0,1],['Right',W-r,r,0,e,0,1],['Bottom',l+b*(1-s.bw/100)/2,b*s.bw/100,0,G*s.cc,0,s.br]].map(([name,y,width,base,height,angle,m])=>({name,y,width,base,height,angle,m,a:width*height})),
+ den=paths.reduce((tot,p)=>tot+p.a*p.m,0);
+ paths.forEach(p=>row(p.name+' active area','Ae',({Crest:'Wb w × (Hw − Zb) d',Left:'gL × Hw e',Right:'gR × Hw e',Bottom:'Wb wb × Hg Cc'})[p.name],mul(p.width,p.height),p.a,'m²',p===paths[0]?'Centred over plate. Width × w%, free depth × d%.':p===paths[3]?'Centred below plate. Active width × contracted depth.':'Full gap width × e% of water depth, starting at floor.'));
+ row('Weighted area','D','r Ac + AL + AR + rb Ag',mul(s.bias,w*t)+' + '+F(l*e)+' + '+F(r*e)+' + '+mul(s.br,paths[3].a),den,'m²','Weights [crest, left, right, bottom] = ['+s.bias+', 1, 1, '+s.br+']. Manual shares override weights.');
+ const mode=s.mode,rem=100-s.bp-s.lp-s.rp,other=s.bias*w*t+l*e+r*e;
+ const fractions=paths.map((p,i)=>mode===2?[rem,s.lp,s.rp,s.bp][i]/100:mode===1?(i===3?s.bp/100:(1-s.bp/100)*p.m*p.a/other):p.m*p.a/den);
+ const bad=fractions.some((v,i)=>v< -1e-10||(!paths[i].a&&v>1e-10));
+ row('Flow assignment','Mode',['100 mp Ae / D','(100 − fb) mp Ae / Do, bottom = fb','Crest = 100 − fL − fR − fb'][mode],mode===2?'100 − '+s.lp+' − '+s.rp+' − '+s.bp:paths.map((p,i)=>mode===1&&i===3?F(s.bp):mul(mode===1?100-s.bp:100,p.m,p.a)+' / '+F(mode===1?other:den)).join('<br>'),fractions.map(v=>F(v*100)).join(' / '),'%','Order: crest / left / right / bottom.');
+ if(bad)warn.push('Invalid split. Remove shares from closed gaps and keep the total at or below 100%. All loads withheld.');
+ if(mode===1)row('Other weighted area','Do','r Ac + AL + AR',mul(s.bias,w*t)+' + '+F(l*e)+' + '+F(r*e),other,'m²','Other paths divide '+F(100-s.bp)+'% of Q.');
+ if(s.dz0+.14>s.c+1e-8)warn.push('The schematic diffuser extends into the cassette. Check its elevation.');
+ let sum=0,moment=0,peak=0;
+ paths.forEach((p,i)=>{
+ const {name,a,m,y,width,base,height,angle}=p;
+ step('0'+(4+i),name+' path · opening to first cassette');
+ p.v=0;p.q=0;p.hit=0;
+ if(bad){row('Invalid allocation','—','Σ shares = 100%, closed shares = 0','Revise shares','Withheld','');return;}
+ if(!a){row('Closed','—','Ae = 0 ⇒ Qp = 0','Gap = 0',0,'m³/s','No bypass assigned.');return}
+ const q=p.q=Q*max(0,fractions[i]),v0=q/a,rad=angle*D,travel=x/cos(rad),run=max(0,travel-s.core),d=run*tan(D*(i===3?s.by:s.spread)),du=i===3?run*tan(D*s.ba):d,rise=x*tan(rad),
+ y0=max(0,y-d),y1=min(W,y+width+d),z0=max(0,base+rise-d),z1=min(H,base+height+rise+du),ax=(y1-y0)*max(0,z1-z0);
+ Object.assign(p,{y0,y1,z0,z1});
+ row('Path flow','Qp',mode===2||mode===1&&i===3?'Q fp / 100':mode===1?'Q (1 − fb/100) mp Ae / Do':'Q mp Ae / D',mode===2||mode===1&&i===3?mul(Q,100*fractions[i])+' / 100':mode===1?mul(Q,1-s.bp/100,m,a)+' / '+F(other):mul(Q,m,a)+' / '+F(den),q,'m³/s','Assumed split of net throughflow.');
+ row('Opening normal speed','V0','Qp / Ae',F(q)+' / '+F(a),v0,'m/s','Plane normal to tank axis. Along-jet speed = V0 / cos β.');
+ row('Travel and rise','s / Δz','x / cos β, x tan β',x+' / cos '+angle+'° ; '+x+' tan '+angle+'°',F(travel)+' / '+F(rise),'m','Horizontal stand-off measured from downstream baffle face.');
+ if(i===3){
+ row('Geometric mean speed','Ug','Qbottom / Ab',F(q)+' / '+F(bottom),q/bottom,'m/s','Compare with contracted speed V0 above.');
+ row('Opening pressure','q0','½ ρ V0²','½ × '+mul(R,v0)+'²',dp(v0),'Pa','Before wall jet spreading.');
+ row('Side growth / upward growth','Δy / Δz','Run tan αy, Run tan αb',F(run)+' tan '+s.by+'°, '+F(run)+' tan '+s.ba+'°',F(d)+' / '+F(du),'m','No growth below the floor.');
+ row('Floor jet bounds','y / z','[y₀ − Δy, y₀ + B + Δy], [0, Cc Hg + Δz]','['+F(y)+' − '+F(d)+', '+F(y+width)+' + '+F(d)+'], [0, '+F(height)+' + '+F(du)+']',F(y0)+'–'+F(y1)+' / 0–'+F(z1),'m','Clipped to tank.');
+ const dr=max(0,x+s.Dc/2+.08-s.core),dh=min(H,height+dr*tan(D*s.ba)),dw=dr*tan(D*s.by);
+ p.diff=q>0&&dh>=s.dz0&&overlap(y-dw,y+width+dw,mid-.45*wc,mid+.45*wc)>0;
+ row('Jet top at diffuser far edge','hd','min(Hw, Cc Hg + Run at diffuser × tan αb)','min('+H+', '+F(height)+' + '+F(dr)+' tan '+s.ba+'°)',dh,'m',p.diff?'Potential diffuser contact':'No predicted active contact.');
+ if(p.diff)warn.push('Bottom jet may reach the first diffuser. Review air scour even when the cassette is clear.');
+ }else{
+ row('Spread each edge','Δ','max(0, s − ℓ) tan α','max(0, '+F(travel)+' − '+s.core+') tan '+s.spread+'°',d,'m','Assumed spreading on the transverse plane after core length.');
+ row('Footprint bounds','y / z','[y₀ − Δ, y₀ + B + Δ], [z₀ + rise − Δ, z₀ + t + rise + Δ]','['+F(y)+' − '+F(d)+', '+F(y+width)+' + '+F(d)+'], ['+F(base)+' + '+F(rise)+' − '+F(d)+', '+F(base+height)+' + '+F(rise)+' + '+F(d)+']',F(y0)+'–'+F(y1)+' / '+F(z0)+'–'+F(z1),'m','Clipped at walls, floor and surface. Elevations from floor.');
+ }
+ if(!q){row('Inactive path','Fp','Qp = 0 ⇒ Fp = 0','Zero assigned flow',0,'N','No load counted.');return;}
+ if(base+height+rise+du>H+1e-8)warn.push(name+' reaches the free surface. Turning and redistribution are unresolved.');
+ if(z1<=z0){warn.push('Crest trajectory exits water. Crest loading unavailable.');p.invalid=true;return}
+ const v=p.v=v0*Math.sqrt(a/ax),P=dp(v),dy=overlap(y0,y1,cy,cy+wc),dz=overlap(z0,z1,z,zt),hit=p.hit=dy*dz,
+ force=C*P*hit,arm=hit?(max(z,z0)+min(zt,z1))/2-s.support:0;
+ p.M=force*arm;p.force=force;sum+=force;moment+=force*arm;if(hit)peak=max(peak,v);
+ row('Jet footprint','Ax','Clipped width × height',mul(y1-y0,z1-z0),ax,'m²','Equivalent uniform patch.');
+ row('Normal speed at C1 plane','Vn','V0 √(Ae / Ax)',F(v0)+' √('+F(a)+' / '+F(ax)+')',v,'m/s','Assumes conserved axial momentum, constant direction and entrainment. No pressure recovery model.');
+ row('Incident dynamic pressure','q','½ ρ Vn²','½ × '+mul(R,v)+'²',P,'Pa','At the jet footprint. Equivalent liquid head '+F(P*1000/(R*9.81))+' mm.');
+ row('Area on cassette','Ai,p','Overlap width × overlap height',mul(dy,dz),hit,'m²','Intersect y and z intervals with cassette bounds. '+(hit?'':'No direct overlap in this scenario.'));
+ row('Equivalent drag','Fp','Cd q Ai,p',mul(C,P,hit),force,'N','Cd must correspond to gross projected patch area.');
+ row('Moment','Mp','Fp × (zp − zR)',mul(force,arm),force*arm,'N·m','Patch centre relative to zR = '+s.support+' m. Positive above reference.');
+ if(v0/cos(rad)>u*1.001)warn.push(name+' opening speed exceeds mean inlet speed. Check available head and assumed active areas.');
+ });
+ const invalid=bad||end>s.L+1e-8||paths.some(p=>p.invalid);
+ for(let i=0;i<4;i++)for(let j=0;j<i;j++){
+ const a=paths[i],b=paths[j];
+ if(a.hit*b.hit&&min(a.y1,b.y1,cy+wc)>max(a.y0,b.y0,cy)+1e-8&&min(a.z1,b.z1,zt)>max(a.z0,b.z0,z)+1e-8)warn.push(a.name+' and '+b.name+' overlap on C1. Summing independent momentum contributions ignores mixing. Local combined pressure is unknown.');
+ }
+ step('08','Cassette 1 · screening results');
+ if(!bad)row('Flow balance','Σ Qp','Σ Qp',paths.map(p=>F(p.q)).join(' + '),paths.reduce((a,p)=>a+p.q,0),'m³/s','Compare with Q. All calculations use unrounded values.');
+ row('Cassette bounds','y / z','W/2 ± Wc/2, [c, c + Hc]',F(W)+'/2 ± '+F(wc)+'/2, ['+F(z)+', '+F(z)+' + '+F(s.Hc)+']',F(cy)+'–'+F(cy+wc)+' / '+F(z)+'–'+F(zt),'m');
+ if(!invalid){
+ row('Largest incident patch pressure','q*','½ ρ V*²','½ × '+mul(R,peak)+'²',dp(peak),'Pa','Only overlapping patches. Excludes aeration, recirculating currents and transient peaks.');
+ row('Independent drag sum','Σ Fp','Σ Fp',paths.map(p=>F(p.force||0)).join(' + '),sum,'N','Equivalent drag only. Confirm resistance and load distribution with supplier.');
+ row('Signed moment','Σ Mp','Σ Mp',paths.map(p=>'('+F(p.M||0)+')').join(' + '),moment,'N·m','About horizontal transverse axis at reference elevation.');
+ row('Trial comparison','V*','V* vs vlim',F(peak)+' vs '+s.vLimit,peak>s.vLimit?'Above':'At or below','trial value','Example threshold only. No OEM acceptance implied.');
+ }
+ step('09','Input record · SI units');
+ row('Split method','Mode','—','Selected option',['Weighted areas','Bottom % fixed','All shares fixed'][mode],'','Disabled inputs are retained but ignored.');
+ for(const d of PARAM_DEFS)row(d.label,d.sym,'Input','—',s[d.key],d.unit);
+ return {paths,bad,vCrestAtX:paths[0].v,vSideAtX:max(paths[1].v,paths[2].v),sum,html,warn,peak,invalid,dp,l,r,u,cy,zt};
+}
+function updateCalculationUI(a){
+ const s=state,$=id=>document.getElementById(id),f=v=>String(+v.toPrecision(4)),set=(id,t)=>$(id).textContent=t,
+ {paths:p,dp,invalid,peak}=a,colors=['#007d99','#c66a13','#8955b6','#b72c59'];
+ set('hdrSummary',s.W+' m wide · '+f(s.Qpeak*3600)+' m³/h');
+ for(let id of ['hdrStatus','sheetStatus']){
+ set(id,invalid?'INVALID':peak>s.vLimit?'ABOVE TRIAL':'SCREENING');
+ $(id).className='status-badge '+(invalid||peak>s.vLimit?'status-check':'status-caution')}
+ set('outWgap',f(a.l)+' / '+f(a.r)+' m');
+ set('legLimit',s.vLimit);set('legMid',f(s.vLimit/2));set('legMax',s.vLimit+'+ m/s');
+ for(let [id,v] of [['crest',a.vCrestAtX],['side',a.vSideAtX]]){
+ set('kpiV'+id,invalid?'—':f(v)+' m/s');set('kpiQ'+id,invalid?'Check inputs':'Plane q = '+f(dp(v))+' Pa')}
+ set('kpiFlat',invalid?'—':f(a.sum)+' N');set('kpiFlatSub','Independent paths · C1');
+ set('kpiSplit',invalid?'—':s.gap?f(dp(p[3].v))+' Pa':'Closed');
+ set('kpiInletV',invalid?'Check inputs':f(p[3].v)+' m/s · '+f(p[3].q*3600)+' m³/h');
+ $('mode').value=s.mode;
+ $('explainMode').textContent=['All shares use active area × speed ratio.','Set bottom share. The other paths split the remainder by weight.','Enter bottom, left and right shares. Crest takes the remainder.'][s.mode];
+ for(const key of ['br','bp','lp','rp','bias']){
+ const off=key==='br'?s.mode!==0:key==='bp'?s.mode===0:key==='bias'?s.mode===2:s.mode!==2;
+ inputsMap[key].num.disabled=inputsMap[key].rng.disabled=off;
+ }
+ $('calcBody').innerHTML=a.html;
+ const scale=Math.min(440/s.W,206/s.Hw),X=260-s.W*scale/2,
+ box=(x,z,w,h,c,attr='')=>'<rect x="'+(X+x*scale)+'" y="'+(224-(z+h)*scale)+'" width="'+w*scale+'" height="'+h*scale+'" fill="'+c+'" '+attr+' />';
+ $('review').innerHTML='<b>'+(invalid?'Results withheld · review geometry':'Largest incident pressure on a C1 patch · '+f(dp(peak))+' Pa')+'</b> &nbsp; / &nbsp; Example inputs · change parameters, then press Enter. '+a.warn.map(w=>'<aside>'+w+'</aside>').join('')+
+ '<svg viewBox="0 0 520 254" width="520" role="img" aria-label="End elevation at cassette 1">'+box(0,0,s.W,s.Hw,'#fff','stroke="#7697a7"')+p.map((j,i)=>j.q&&!j.invalid?box(j.y0,j.z0,j.y1-j.y0,j.z1-j.z0,colors[i],'fill-opacity=".37" stroke="'+colors[i]+'"'):'').join('')+box(a.cy,s.c,s.Wc,s.Hc,'none','stroke="#102e49" stroke-width="3"')+'<text x="260" y="244" text-anchor="middle" font-size="12">Cassette 1 plane · looking downstream · floor at z = 0</text></svg><center><b>Dark outline · C1</b> &nbsp; '+p.map((j,i)=>'<b style="color:'+colors[i]+'">'+j.name+' · '+(j.invalid||a.bad?'unresolved':f(j.hit)+' m² contact')+'</b>').join(' &nbsp; ')+'</center><p>Use this sheet to compare layouts. The inlet envelope checks coverage only. Active widths, depths, flow preference, trajectory and spreading are independent scenario inputs. The model cannot infer them from tank dimensions alone. Compare zero spread and other credible splits.</p>Dynamic pressure is an incident velocity scale. Actual front-to-back pressure, fibre loads and support reactions require supplier resistance data and verification by measurements or validated CFD including air scour. Zero patch contact does not exclude other loads. <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">Drag equation</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/32666953/">MBR aeration study</a> (background only).';
+ const table=(title,heads,rows)=>'<h3>'+title+'</h3><div style="overflow:auto"><table class="calc-table"><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(rr=>'<tr>'+rr.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ const gaps=[...new Set([0,1,2,3,4,5].map(i=>s.inc*i).concat([+(s.gap*1000).toFixed(6)]))].sort((a,b)=>a-b);
+ $('review').innerHTML+=(invalid?'':table('Flow paths at Cassette 1','Path|Flow %|m³/h|Vn m/s|Plane Pa|Contact m²|Drag N',p.map(j=>[j.name,s.Qpeak?f(j.q*100/s.Qpeak):'—',f(j.q*3600),f(j.v),f(dp(j.v)),f(j.hit),f(j.force||0)])))+
+ table('Gap comparison · fixed physical plate height','Gap mm|Crest m|Bottom %|Bottom Vn m/s|Bottom plane Pa|Bottom contact m²|Diffuser|C1 peak Pa|Σ drag N',gaps.map(g=>{
+ const label=g+(Math.abs(g-s.gap*1000)<1e-6?' ●':'');
+ if(g/1000+s.hb>s.Hw-.1+1e-8)return [label,'Insufficient submergence','—','—','—','—','—','—','—'];
+ const b=computeHydraulics({...s,gap:g/1000}),j=b.paths[3];
+ if(b.invalid)return [label,b.bad?'Invalid split':'Invalid case','—','—','—','—','—','—','—'];
+ return [label,f(s.hb+g/1000),s.Qpeak?f(100*j.q/s.Qpeak):'—',f(j.v),f(dp(j.v)),f(j.hit),j.diff?'Review':'—',f(dp(b.peak)),f(b.sum)]
+ }))+'<p>● Current gap. Change the increment in section 6. Each row keeps the selected split method. A positive fixed bottom share makes zero gap invalid. Use weighted areas for a continuous comparison. Enter each gap in section 3 to review warnings before comparing loads. Plane pressure may be nonzero below C1.</p>';
+
+}
+    const svgEl = document.getElementById("sceneSvg");
+    const canvasWrap = document.getElementById("canvasWrap");
+
+    function velToColor(v, vLimit) {
+      const t = Math.max(0, Math.min(1, v / Math.max(0.05, vLimit)));
+      // blue (#3b82f6) -> cyan (#06b6d4) -> amber (#f59e0b) -> red (#ef4444)
+      if (t < 0.4) {
+        const k = t / 0.4;
+        return lerpRGB([59, 130, 246], [6, 182, 212], k);
+      } else if (t < 0.75) {
+        const k = (t - 0.4) / 0.35;
+        return lerpRGB([6, 182, 212], [245, 158, 11], k);
+      } else {
+        const k = (t - 0.75) / 0.25;
+        return lerpRGB([245, 158, 11], [239, 68, 68], k);
+      }
+    }
+
+    function lerpRGB(a, b, t) {
+      const r = Math.round(a[0] + (b[0] - a[0]) * t);
+      const g = Math.round(a[1] + (b[1] - a[1]) * t);
+      const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    function createProjector() {
+      const rect = canvasWrap.getBoundingClientRect();
+      const vw = Math.max(300, rect.width);
+      const vh = Math.max(250, rect.height);
+      svgEl.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
+
+      const cx = state.L / 2;
+      const cy = state.W / 2;
+      const cz = state.Hw / 2;
+
+      const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+      const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+
+      const diag = Math.sqrt(state.L * state.L + state.W * state.W + state.Hw * state.Hw);
+      const scale = (Math.min(vw, vh) * 0.78 / diag) * cam.zoom;
+      const dist = diag * 2.2;
+
+      return function project(x, y, z) {
+        // Center coordinates
+        const dx = x - cx;
+        const dy = y - cy;
+        const dz = z - cz;
+
+        // Rotate around vertical Z axis (yaw)
+        const rx = dx * cosY - dy * sinY;
+        const ry = dx * sinY + dy * cosY;
+
+        // Rotate around screen X axis (pitch)
+        const rz = dz * cosP - ry * sinP;
+        const depth = dz * sinP + ry * cosP;
+
+        const persp = dist / Math.max(1.0, dist - depth);
+        return {
+          sx: vw / 2 + cam.panX + rx * scale * persp,
+          sy: vh / 2 + cam.panY - rz * scale * persp,
+          depth
+        };
+      };
+    }
+
+    function addBoxFaces(faces, x0, x1, y0, y1, z0, z1, colors, stroke, strokeW = 0.8, opacity = 1.0) {
+      const verts = [
+        [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+        [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+      ];
+      const defs = [
+        { idx: [0, 1, 2, 3], fill: colors.bottom || colors.base },
+        { idx: [4, 5, 6, 7], fill: colors.top || colors.base },
+        { idx: [0, 1, 5, 4], fill: colors.front || colors.base },
+        { idx: [3, 2, 6, 7], fill: colors.back || colors.base },
+        { idx: [0, 3, 7, 4], fill: colors.left || colors.base },
+        { idx: [1, 2, 6, 5], fill: colors.right || colors.base }
+      ];
+      defs.forEach(d => {
+        faces.push({
+          pts: d.idx.map(i => verts[i]),
+          fill: d.fill,
+          stroke,
+          strokeW,
+          opacity
+        });
+      });
+    }
+
+    /* -------------------------------------------------------------------
+       5. STATIC SCENE + ANIMATED STREAMLINES
+       ------------------------------------------------------------------- */
+    let animPhase = 0;
+    let rafId = null;
+    let lastTime = performance.now();
+
+    function buildStreamPaths() {
+      const s = state;
+      const yMid = s.W / 2;
+      const bY0 = yMid + s.bOffset - s.Wb / 2;
+      const bY1 = yMid + s.bOffset + s.Wb / 2;
+      const inZMid = s.zin + s.Hin / 2;
+      const outZMid = s.zout + s.Hout / 2;
+      const crestZ = s.gap+s.hb + (s.Hw - s.hb-s.gap) * 0.36;
+      const xC1 = s.xb + s.tb + s.x;
+      const xEnd = s.L;
+
+      const streams = [];
+      const colCrest = velToColor(latestCalc.vCrestAtX, s.vLimit);
+      const colSide = velToColor(latestCalc.vSideAtX, s.vLimit);
+
+      // 3 Central over-crest deflected streamlines
+      [-0.28, 0, 0.28].forEach(frac => {
+        const yOff = yMid + s.bOffset + frac * s.Wb;
+        const pts = [];
+        for (let i = 0; i <= 26; i++) {
+          const t = i / 26;
+          const x = t * xEnd;
+          let z = inZMid;
+          let y = yOff;
+          if (x < s.xb) {
+            const u = x / Math.max(0.1, s.xb);
+            z = inZMid + (crestZ - inZMid) * Math.pow(u, 1.5);
+          } else if (x < xC1 + s.Dc) {
+            const u = (x - s.xb) / Math.max(0.2, xC1 + s.Dc - s.xb);
+            z = crestZ + Math.sin(u * Math.PI) * 0.22 * (s.Hw - crestZ);
+          } else {
+            const u = (x - (xC1 + s.Dc)) / Math.max(0.2, xEnd - (xC1 + s.Dc));
+            z = crestZ * (1 - u) + outZMid * u;
+            y = yOff * (1 - u * 0.7) + yMid * (u * 0.7);
+          }
+          pts.push([x, Math.max(0.15, Math.min(s.Hw - 0.1, z)), y]);
+        }
+        streams.push({ pts, color: colCrest, v: latestCalc.vCrestAtX, label: "crest" });
+      });
+
+      // Left & Right side-bypass streamlines curving around partial-width baffle
+      const leftGapMid = bY0 / 2;
+      const rightGapMid = (s.W+bY1)/2;
+      [leftGapMid, rightGapMid].forEach((yBypass, sideIdx) => {
+        if(!latestCalc.paths[sideIdx+1].q)return;
+        const pts = [];
+        const yStart = yMid + (sideIdx === 0 ? -s.Win * 0.28 : s.Win * 0.28);
+        for (let i = 0; i <= 26; i++) {
+          const t = i / 26;
+          const x = t * xEnd;
+          let y = yStart;
+          let z = inZMid + 0.25 * Math.sin(t * Math.PI);
+          if (x < s.xb + s.tb) {
+            const u = x / Math.max(0.1, s.xb + s.tb);
+            y = yStart + (yBypass - yStart) * Math.sin(u * Math.PI / 2);
+          } else if (x < xC1 + s.Dc * 1.5) {
+            const u = (x - (s.xb + s.tb)) / Math.max(0.2, xC1 + s.Dc * 1.5 - (s.xb + s.tb));
+            y = yBypass + (yMid + (sideIdx === 0 ? -s.Wc * 0.48 : s.Wc * 0.48) - yBypass) * u;
+          } else {
+            const u = (x - (xC1 + s.Dc * 1.5)) / Math.max(0.2, xEnd - (xC1 + s.Dc * 1.5));
+            const yFrom = yMid + (sideIdx === 0 ? -s.Wc * 0.48 : s.Wc * 0.48);
+            y = yFrom + (yMid - yFrom) * u;
+            z = (inZMid + 0.15) * (1 - u) + outZMid * u;
+          }
+          pts.push([x, Math.max(0.15, Math.min(s.Hw - 0.1, z)), Math.max(0.12, Math.min(s.W - 0.12, y))]);
+        }
+        streams.push({ pts, color: velToColor(latestCalc.paths[sideIdx+1].v,s.vLimit), v: latestCalc.paths[sideIdx+1].v, label: "side" });
+      });
+
+      const bottom=latestCalc.paths[3];
+      if(bottom.q>0)for(let frac of [-.24,0,.24]){
+        const y=yMid+s.bOffset+frac*bottom.width,z=bottom.height/2;
+        streams.push({pts:[[0,Math.min(z,inZMid),yMid+frac*s.Win],[s.xb,z,y],[s.xb+s.tb,z,y],[xC1,bottom.z1/2,y]],color:velToColor(bottom.v,s.vLimit),v:bottom.v,label:'bottom'});
+      }
+      return streams.filter(st=>st.label!=='crest'||latestCalc.paths[0].q>0);
+    }
+
+    function renderScene() {
+      const s = state;
+      const proj = createProjector();
+      const faces = [];
+
+      const tW = s.tw;
+      // 1. Concrete Tank Floor (solid)
+      addBoxFaces(faces, -tW, s.L + tW, -tW, s.W + tW, -tW, 0,
+        { top: "#64748b", bottom: "#334155", base: "#475569" }, "#1e293b", 0.9, 0.95);
+
+      // 2. Concrete Back Wall, Left Wall, Right Wall (translucent concrete)
+      addBoxFaces(faces, -tW, s.L + tW, s.W, s.W + tW, 0, s.Hw + 0.35,
+        { base: "#94a3b8", top: "#cbd5e1", left: "#64748b", right: "#64748b" }, "#334155", 0.8, 0.55);
+      addBoxFaces(faces, -tW, 0, 0, s.W, 0, s.Hw + 0.35,
+        { base: "#64748b", top: "#cbd5e1" }, "#334155", 0.8, 0.48);
+      addBoxFaces(faces, s.L, s.L + tW, 0, s.W, 0, s.Hw + 0.35,
+        { base: "#64748b", top: "#cbd5e1" }, "#334155", 0.8, 0.48);
+
+      // 3. Bottom Inlet Opening (blue highlight on left wall x=0)
+      const yMid = s.W / 2;
+      addBoxFaces(faces, -tW - 0.04, 0.08, yMid - s.Win / 2, yMid + s.Win / 2, s.zin, s.zin + s.Hin,
+        { base: "#0284c7", top: "#38bdf8", left: "#0369a1" }, "#e0f2fe", 1.1, 0.9);
+
+      // 4. Bottom Outlet Opening (teal highlight on right wall x=L)
+      addBoxFaces(faces, s.L - 0.08, s.L + tW + 0.04, yMid - s.Wout / 2, yMid + s.Wout / 2, s.zout, s.zout + s.Hout,
+        { base: "#0d9488", top: "#2dd4bf", right: "#0f766e" }, "#ccfbf1", 1.1, 0.9);
+
+      // 5. Floor-Anchored Partial-Width Baffle Plate (Green)
+      const bY0 = yMid + s.bOffset - s.Wb / 2;
+      const bY1 = yMid + s.bOffset + s.Wb / 2;
+      addBoxFaces(faces, s.xb, s.xb + s.tb, bY0, bY1, s.gap, s.hb+s.gap,
+        { base: "#16a34a", top: "#4ade80", front: "#15803d", left: "#166534", right: "#166534" },
+        "#dcfce7", 1.1, 0.94);
+
+      // 6. Membrane Cassettes (Dark Red)
+      const xC1 = s.xb + s.tb + s.x;
+      for (let i = 0; i < s.N; i++) {
+        const cx0 = xC1 + i * (s.Dc + s.s);
+        const cx1 = cx0 + s.Dc;
+        if (cx1 > s.L - 0.1) break;
+        addBoxFaces(faces, cx0, cx1, yMid - s.Wc / 2, yMid + s.Wc / 2, s.c, s.c + s.Hc,
+          { base: "#991b1b", top: "#dc2626", front: "#7f1d1d", left: "#b91c1c", right: "#b91c1c" },
+          "#fecaca", 0.9, 0.9);
+      }
+
+      // 7. Coarse-Bubble Aeration Diffusers (floor headers beneath cassettes)
+      if (layers.aeration) {
+        for (let i = 0; i < s.N; i++) {
+          const cx0 = xC1 + i * (s.Dc + s.s);
+          const cx1 = cx0 + s.Dc;
+          if (cx1 > s.L - 0.1) break;
+          const midX = (cx0 + cx1) / 2;
+          addBoxFaces(faces, midX - 0.08, midX + 0.08, yMid - s.Wc * 0.45, yMid + s.Wc * 0.45, s.dz0, s.dz0+.14,
+            { base: "#cbd5e1", top: "#f1f5f9" }, "#475569", 0.6, 0.95);
+        }
+      }
+
+      // 8. Water Surface (translucent blue sheet)
+      if (layers.water) {
+        faces.push({
+          pts: [[0, 0, s.Hw], [s.L, 0, s.Hw], [s.L, s.W, s.Hw], [0, s.W, s.Hw]],
+          fill: "#0ea5e9", stroke: "#7dd3fc", strokeW: 1.0, opacity: 0.16
+        });
+      }
+
+      // Depth-sort faces (Painter's algorithm: farthest first)
+      const projected = faces.map(f => {
+        const pp = f.pts.map(p => proj(p[0], p[1], p[2]));
+        const avgD = pp.reduce((a, b) => a + b.depth, 0) / pp.length;
+        return { ...f, pp, avgD };
+      }).sort((a, b) => a.avgD - b.avgD);
+
+      let svgHtml = "";
+
+      // Render polygons
+      projected.forEach(f => {
+        const dStr = f.pp.map(p => `${p.sx.toFixed(1)},${p.sy.toFixed(1)}`).join(" ");
+        svgHtml += `<polygon points="${dStr}" fill="${f.fill}" fill-opacity="${f.opacity}" stroke="${f.stroke}" stroke-width="${f.strokeW}" stroke-linejoin="round" />`;
+      });
+
+      // Front wall wireframe outline so interior stays crystal clear
+      const fw = [
+        [0, 0, 0], [s.L, 0, 0], [s.L, 0, s.Hw + 0.35], [0, 0, s.Hw + 0.35]
+      ].map(p => proj(p[0], p[1], p[2]));
+      svgHtml += `<polygon points="${fw.map(p => `${p.sx.toFixed(1)},${p.sy.toFixed(1)}`).join(" ")}" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,4" opacity="0.7" />`;
+
+      // Animated rising aeration bubbles
+      if (layers.aeration) {
+        for (let i = 0; i < s.N; i++) {
+          const cx0 = xC1 + i * (s.Dc + s.s);
+          const cx1 = cx0 + s.Dc;
+          if (cx1 > s.L - 0.1) break;
+          const midX = (cx0 + cx1) / 2;
+          for (let b = 0; b < 8; b++) {
+            const fracY = -0.38 + (b % 4) * 0.25;
+            const zBub = s.dz0+.17 + ((animPhase * 0.9 + b * 0.29 + i * 0.17) % 1) * Math.max(0.01, s.c - s.dz0 - 0.17);
+            const p = proj(midX + Math.sin(animPhase * 4 + b) * 0.08, yMid + fracY * s.Wc, zBub);
+            svgHtml += `<circle cx="${p.sx.toFixed(1)}" cy="${p.sy.toFixed(1)}" r="2.2" fill="#e0f2fe" fill-opacity="0.78" />`;
+          }
+        }
+      }
+
+      // Animated 3D Streamlines & Particles
+      if (layers.streams) {
+        const streams = buildStreamPaths();
+        streams.forEach((st, sIdx) => {
+          const pp = st.pts.map(pt => proj(pt[0], pt[2], pt[1])); // note pt = [x, z, y]
+          const pathD = pp.map((p, idx) => `${idx === 0 ? "M" : "L"}${p.sx.toFixed(1)},${p.sy.toFixed(1)}`).join(" ");
+          svgHtml += `<path d="${pathD}" fill="none" stroke="${st.color}" stroke-width="2.1" stroke-opacity="0.72" stroke-dasharray="8,6" stroke-dashoffset="${(-animPhase * 48 * Math.max(0.4, st.v * 2.5)).toFixed(1)}" stroke-linecap="round" />`;
+
+          // Moving water parcel beads along each streamline
+          for (let k = 0; k < 3; k++) {
+            const u = (animPhase * Math.max(0.25, st.v * 0.9) + k / 3 + sIdx * 0.07) % 1;
+            const idxFloat = u * (pp.length - 1);
+            const i0 = Math.floor(idxFloat);
+            const i1 = Math.min(pp.length - 1, i0 + 1);
+            const f = idxFloat - i0;
+            const bx = pp[i0].sx + (pp[i1].sx - pp[i0].sx) * f;
+            const by = pp[i0].sy + (pp[i1].sy - pp[i0].sy) * f;
+            svgHtml += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.4" fill="#ffffff" stroke="${st.color}" stroke-width="1.8" />`;
+          }
+        });
+      }
+
+      // Dimension Labels & Stand-off Arrow (x)
+      if (layers.dims) {
+        const pIn = proj(-tW - 0.35, yMid, s.zin + s.Hin / 2);
+        const pOut = proj(s.L + tW + 0.35, yMid, s.zout + s.Hout / 2);
+        const pBaf = proj(s.xb + s.tb / 2, yMid + s.bOffset, s.gap+s.hb + 0.25);
+        svgHtml += `<text x="${pIn.sx.toFixed(1)}" y="${pIn.sy.toFixed(1)}" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="end">IN (${s.Win.toFixed(1)}×${s.Hin.toFixed(1)}m)</text>`;
+        svgHtml += `<text x="${pOut.sx.toFixed(1)}" y="${pOut.sy.toFixed(1)}" fill="#5eead4" font-size="11" font-weight="700" text-anchor="start">OUT (${s.Wout.toFixed(1)}×${s.Hout.toFixed(1)}m)</text>`;
+        svgHtml += `<text x="${pBaf.sx.toFixed(1)}" y="${pBaf.sy.toFixed(1)}" fill="#86efac" font-size="11" font-weight="700" text-anchor="middle">Baffle (${s.Wb.toFixed(1)}×${s.hb.toFixed(1)}m) · gap ${Math.round(s.gap*1000)} mm</text>`;
+
+        // Stand-off dimension line x (from baffle downstream face to Cassette 1)
+        const dZ = s.c + s.Hc * 0.5;
+        const pA = proj(s.xb + s.tb, yMid, dZ);
+        const pB = proj(xC1, yMid, dZ);
+        const pMidX = (pA.sx + pB.sx) / 2;
+        const pMidY = (pA.sy + pB.sy) / 2 - 6;
+        svgHtml += `<line x1="${pA.sx.toFixed(1)}" y1="${pA.sy.toFixed(1)}" x2="${pB.sx.toFixed(1)}" y2="${pB.sy.toFixed(1)}" stroke="#fbbf24" stroke-width="2" />`;
+        svgHtml += `<circle cx="${pA.sx.toFixed(1)}" cy="${pA.sy.toFixed(1)}" r="2.5" fill="#fbbf24" />`;
+        svgHtml += `<circle cx="${pB.sx.toFixed(1)}" cy="${pB.sy.toFixed(1)}" r="2.5" fill="#fbbf24" />`;
+        svgHtml += `<text x="${pMidX.toFixed(1)}" y="${pMidY.toFixed(1)}" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">x = ${s.x.toFixed(2)} m</text>`;
+      }
+
+      svgEl.innerHTML = svgHtml;
+    }
+
+    function recalcAndRender() {
+      const c = latestCalc = computeHydraulics();
+      updateCalculationUI(c);
+      renderScene();
+    }
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (playing) {
+        animPhase += dt * 0.45 * speedScale;
+        renderScene();
+      }
+      rafId = requestAnimationFrame(animate);
+    }
+
+    /* -------------------------------------------------------------------
+       6. CAMERA INTERACTION (ROTATE, PAN, ZOOM) & TOOLBAR WIRING
+       ------------------------------------------------------------------- */
+    let dragging = false;
+    let dragMode = "rotate";
+    let lastX = 0, lastY = 0;
+
+    canvasWrap.addEventListener("pointerdown", e => {
+      dragging = true;
+      dragMode = (e.button === 2 || e.shiftKey) ? "pan" : "rotate";
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvasWrap.setPointerCapture(e.pointerId);
+    });
+
+    canvasWrap.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (dragMode === "rotate") {
+        cam.yaw -= dx * 0.008;
+        cam.pitch = Math.max(-1.2, Math.min(1.4, cam.pitch + dy * 0.008));
+      } else {
+        cam.panX += dx;
+        cam.panY += dy;
+      }
+      renderScene();
+    });
+
+    canvasWrap.addEventListener("pointerup", () => { dragging = false; });
+    canvasWrap.addEventListener("contextmenu", e => e.preventDefault());
+    canvasWrap.addEventListener("wheel", e => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      cam.zoom = Math.max(0.45, Math.min(3.0, cam.zoom * factor));
+      renderScene();
+    }, { passive: false });
+
+    // View presets
+    const PRESETS = {
+      iso:   { yaw: -0.62, pitch: 0.38, zoom: 1.0, panX: 0, panY: 0 },
+      front: { yaw: 0.0,   pitch: 0.0,  zoom: 1.05, panX: 0, panY: 0 },
+      side:  { yaw: Math.PI / 2, pitch: 0.0, zoom: 1.15, panX: 0, panY: 0 },
+      top:   { yaw: 0.0,   pitch: 1.38, zoom: 1.05, panX: 0, panY: 0 }
+    };
+
+    document.querySelectorAll("[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-view]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        Object.assign(cam, PRESETS[btn.dataset.view]);
+        renderScene();
+      });
+    });
+
+    document.getElementById("btnResetCam").addEventListener("click", () => {
+      Object.assign(cam, PRESETS.iso);
+      renderScene();
+    });
+
+    document.getElementById("btnZoomIn").addEventListener("click", () => {
+      cam.zoom = Math.min(3.0, cam.zoom * 1.18);
+      renderScene();
+    });
+
+    document.getElementById("btnZoomOut").addEventListener("click", () => {
+      cam.zoom = Math.max(0.45, cam.zoom / 1.18);
+      renderScene();
+    });
+
+    // Sidebar toggle
+    document.getElementById("btnToggleSidebar").addEventListener("click", e => {
+      const sb = document.getElementById("sidebar");
+      sb.classList.toggle("collapsed");
+      e.currentTarget.classList.toggle("active", !sb.classList.contains("collapsed"));
+      setTimeout(renderScene, 220);
+    });
+
+    // Layer toggles
+    function wireLayer(id, key) {
+      document.getElementById(id).addEventListener("click", e => {
+        layers[key] = !layers[key];
+        e.currentTarget.classList.toggle("active", layers[key]);
+        renderScene();
+      });
+    }
+    wireLayer("togWater", "water");
+    wireLayer("togStreams", "streams");
+    wireLayer("togAeration", "aeration");
+    wireLayer("togDims", "dims");
+
+    // Play / Pause & Speed
+    document.getElementById("btnPlayPause").addEventListener("click", e => {
+      playing = !playing;
+      e.currentTarget.textContent = playing ? "⏸ Pause" : "▶ Play";
+      e.currentTarget.classList.toggle("active", playing);
+    });
+
+    document.getElementById("selSpeed").addEventListener("change", e => {
+      speedScale = parseFloat(e.target.value) || 1.0;
+    });
+
+    // Reset Defaults
+    document.getElementById("btnResetDefaults").addEventListener("click", () => {
+      document.getElementById('adjust').textContent='';Object.assign(state, DEFAULTS);
+      syncAllInputs();
+      recalcAndRender();
+    });
+
+    // Print / Export
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    window.addEventListener("resize", renderScene);
+
+
+    let prevScroll=0;
+    function showGuide(origin){
+      origin5=origin?.dataset?.ref?origin:document.getElementById('helpOpen');
+      restore5=[];
+      for(let el=origin5.parentElement;el&&el!==document.body;el=el.parentElement)restore5.push([el,el.scrollTop,el.scrollLeft]);
+      guide5();
+      prevScroll=window.scrollY;
+      document.getElementById('register').innerHTML='<tr><td>'+link5('mode','Split method')+'</td><td>Mode</td><td>'+['Weighted areas','Bottom % fixed','All shares fixed'][state.mode]+'</td><td>Weighted areas</td><td>–</td></tr>'+PARAM_DEFS.map(d=>'<tr>'+[link5(d.key,d.label),link5(d.key,d.sym),+state[d.key].toPrecision(8),DEFAULTS[d.key],d.unit].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+      document.body.classList.add('reading');
+      document.getElementById('guide').hidden=false;
+      window.scrollTo(0,0);
+      document.getElementById('backCalc').focus({preventScroll:true});
+    }
+    function leaveGuide(){
+      document.getElementById('guide').hidden=true;
+      document.body.classList.remove('reading');
+      renderScene();
+      window.scrollTo(0,prevScroll);
+      for(const [el,t,l] of restore5){el.scrollTop=t;el.scrollLeft=l;}
+      (origin5||document.getElementById('helpOpen')).focus({preventScroll:true});
+    }
+    document.getElementById('helpOpen').onclick=showGuide;
+    document.getElementById('backCalc').onclick=leaveGuide;
+    document.getElementById('backEnd').onclick=leaveGuide;
+    document.getElementById('printGuide').onclick=()=>window.print();
+    window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('guide').hidden)leaveGuide()});
+    document.querySelectorAll('#guide nav a').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.hash.slice(1)).scrollIntoView()});
+    document.getElementById('mode').onchange=e=>{state.mode=Number(e.target.value);recalcAndRender()};
+    // Initialize
+    buildInputs();
+    recalcAndRender();
+    requestAnimationFrame(animate);
+  })();
+  </script>
+</body>
+</html>

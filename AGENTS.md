@@ -1,164 +1,80 @@
-# Repository Guidelines
+# Workbuddy repository guidelines
 
 | Revision | Date | Author | Summary |
 |---|---|---|---|
-| 1.32 | 2026-12-03 | opencode (AI) | General rules only. Project-specific details removed; full prior history archived to `archive/AGENTS_revision_history.md`. |
+| 1.90 | 2026-12-30 | Codex | Require detailed proposed solutions for remaining actions. |
 
-## 1. Projects
+**Revision table rule.** Keep one row in this table for the latest revision. Before replacing that row, save the outgoing file, including its revision details, as `archive/AGENTS-rev-<revision>.md`. Preserve each snapshot. The [previous revision, revision 1.89](archive/AGENTS-rev-1.89.md), contains its original summary.
 
-A repository may hold one or more projects. §1.1 lists the projects in this repository. §1.2 lists
-the shared folders at the repository root. §1.3 records that projects in other repositories are not
-named in these guidelines.
+Start with §1 and the [EMS Master Workplan](workplan/EMS-Master-Workplan-v0.24.md). Use this map when reading older references to [revision 1.34](archive/AGENTS-rev-1.34.md). Revision 1.35 also used the earlier section numbers.
 
-### 1.1 Projects in this repository
+| Topic | Current section | Archived section (1.34) |
+|---|---|---|
+| Workflow rules | §1 | §5 |
+| Project ownership | §2 | §1 |
+| Files and context | §3 | §7 |
+| Project knowledge | §4 | §2 |
+| Shared configuration and design | §5 | §3 |
+| Project commands | §6 | §4 |
+| Folder and test conventions | §7, §7.1 | §6, §6.1 |
+| Remaining topics | §§8–30 | §§8–30, respectively |
 
-| Folder | Purpose | Stack |
-|--------|---------|-------|
-| `<project-folder>` | `<purpose>` | `<stack>` |
+## 1. Critical Workflow Rules
 
-### 1.2 Shared folders in this repository
-
-| Folder | Purpose |
-|---|---|
-| `common/` | Build-time shared design source and the shared UI specification. See §3. |
-
-Root-level documentation files are `AGENTS.md` and `README.md`. `common/` is not a project. It
-holds no delivered runtime asset. Each project build inlines the modules it needs, so a delivered
-HTML can be copied and run alone.
-
-### 1.3 Projects in another repository
-
-Do not name projects from other repositories in these guidelines.
-
-**Project naming convention:** Each project must have a single canonical name and abbreviation declared in its `knowledge.json` under `project_metadata.name`. All code, documentation, READMEs, CLI help text, `pyproject.toml` `name` field, and UI elements must use this canonical name. A project-wide grep for alternative names is required before each phase completion.
-
-## 2. Project Knowledge Base
-
-1. Project Knowledge Base will explain how a project is planned and implemented. It will be used by team for maintainance, troubleshooting, furture development with AI assistance. The main purpose is not for human consumption but for AI assistance and automation. It essentially serves as the machine-readable `software blueprint and project charter`.
-2. Each project will contain following entities:
-- folders and files
-- modules, engines, clasess, tests, functions with codes
-- schema files and environment for project setups
-- input data
-- output data
-- user interface
-- documentation for workplan, test reprots, logs
-3. entities will have:
-- metadata: such as name, version, date, description, purpose
-- logics and relationships: such as dependencies, relationships, intergration points, workflows, functions, data flows, etc.
-- actions: such as tests, workflows, functions, etc.
-- permissions: such as boundaries, domains area, etc
-4. Each project must maintain a `knowledge.json` file at the project root containing:
-
-- **Project metadata**: name, version, description, purpose
-- **Architecture overview**: key modules, data flows, integration points
-- **Domain concepts**: core entities, relationships, terminology
-- **Key schemas**: references to primary schema files (from `config/`)
-- **Workflows**: primary operational workflows and entry points
-- **Functions**: primary functions, entry points, data processing pipelines
-- **Data flows**: data flow diagrams, data flow details, data quality checks
-- **Dependencies**: external services, libraries, infrastructure
-- **Known issues**: technical debt, limitations, open questions
-
-**Location**: `<project>/knowledge.json`
-**Schema**: Defined in `config/schemas/knowledge_base_schema.json` (shared)
-
-**Lifecycle:**
-
-- **Creation**: create `knowledge.json` at project inception. When a project is scaffolded,
-  creating it is the **first task**, populated with initial metadata, architecture overview, and
-  known issues.
-- **Update**: update it as part of **every phase completion**, alongside the workplan (§15) and the
-  project logs (§27).
-- **Compliance**: a project without `knowledge.json` is **not in compliance**. Create one before
-  any further development.
-
-5. Automated troubleshooting agent must manage the project effectively:
-- automated root-cause analysis (RCA)
-- Automomous Testing Execution (ATE)
-- Change Impact Traveability (CIT)
-
-## 3. Shared Configuration and Common Design Code
-
-A shared `config/` folder at the repository root holds cross-project schemas (for example
-`config/schemas/knowledge_base_schema.json`).
-
-A shared `common/` folder holds **design source code** that more than one project uses. It is
-**build-time only**: each project build inlines the modules it needs into its single delivered
-HTML, and the delivered HTML MUST NOT reference `common/`. A delivered HTML can
-therefore be copied and run alone.
-
-```
-common/
-  README.md                 # full module catalogue with status, contract, build use, change procedure
-  manifest.json             # common-set version and one entry per implemented module
-  common-ui-spec.md         # shared UI implementation rules
-  <module>/                 # one folder per implemented module
-  build/inline-common.mjs   # the one inline helper every project build uses
-  test/                     # Node tests for the common modules (§6.1 exemption)
-  workplan/                 # workplans of shared designs (§15)
-    common-ui-spec-workplan.md   # workplan of the shared UI design
-  log/                      # issue_log.md and update_log.md (§26, §27)
-```
-
-- **Shared-design workplans:** a workplan for a design that several projects share lives in
-  `common/workplan/`. It holds the shared decisions, the common module work and the adoption
-  sequence. Each project keeps its own main workplan (in its project folder), which holds that
-  project's implementation tasks and points to the shared plan.
-
-- **Common UI specification:** `common/common-ui-spec.md` holds the shared UI implementation rules
-  and the shared requirement IDs. Its workplan is `common/workplan/common-ui-spec-workplan.md`.
-  Project-specific UI details stay in the owning project's `docs/` folder. The shared UI
-  specification refers to §18; it does not restate §18 as a separate authority.
-
-- **Module contract:** one `Common<Name>` namespace export per module; definitions and classes stay
-  project-neutral; no imports from projects (only from modules listed in its `dependsOn`); no
-  project data (all project values are passed in); tokens only, no literal colour; module-prefixed
-  class names; revision headers (§13); a Node test in `common/test/`.
-- **CSS layer order:** project theme tokens → common module CSS (manifest order) → project overrides.
-  A project file MUST NOT redeclare a token that a common module defines.
-- **Versioning:** semantic version in `manifest.json` (MAJOR breaking, MINOR new module or option,
-  PATCH fix). Every build writes it to `<meta name="common-version">` and to the project
-  `knowledge.json`.
-- **Change rule:** a change to a common module MUST be followed, in the same edit cycle, by a rebuild,
-  test and harness run of every project that uses it (§24, §29), or by a pin recorded in that
-  project's workplan.
-- **Current modules:** the implemented module set is declared in `common/manifest.json`. All
-  candidate items, with available / planned / deferred status, are listed in `common/README.md`.
-  A module moves into the implemented set only by an approved workplan, one module at a time.
-
-## 4. Key Commands
-
-Project-specific commands belong in the owning project's README or docs. These guidelines hold
-general rules only and do not list commands for any one project.
-
-## 5. Critical Workflow Rules
-
-§5 is the **index of mandatory rules**. Each rule is one sentence. The detail — the definitions,
+§1 is the **index of mandatory rules**. Each rule is one sentence. The detail — the definitions,
 the exceptions, the procedure and the acceptance criteria — lives in the section named beside
 each rule. Read that section before you act on the rule.
 
 1. **Plan before code**: Create a workplan and get approval before you implement anything. See §15.
 2. **No edits without approval**: Present every change and wait for explicit approval before you edit. See Rule 18.
-3. **Archive before delete**: Move files to `archive/` instead of deleting them. See §6.
+3. **Archive before delete**: Move files to `archive/` instead of deleting them. See §7.
 4. **Log everything**: Write issues, updates and tests to the project's three logs. See §27.
 5. **Workplan required**: Give every task a workplan in `<project>/workplan/` and update it as work proceeds. See §15.
 6. **Test reports after phases**: Produce a test report in `<project>/workplan/reports/` after each phase. See §16.
-7. **Revision control**: Give every file revision metadata. See §13.
+7. **Revision control**: Give controlled files revision metadata. Use record IDs for the three EMS logs. See §13.
 8. **Review related workplans**: Read the related workplans before you start an implementation. See §15.
 9. **Messaging and errors**: Make every module, engine and function report status, errors and warnings. See §11.
-10. **Knowledge base required**: Keep a `knowledge.json` at every project root, from inception onward. See §2.
+10. **Knowledge base required**: Keep a `knowledge.json` at every project root, from inception onward. See §4.
 11. **Relocation validation**: Update every import path that a relocation breaks, in the same edit cycle. See §28.
 12. **Fix breadth**: Fix every occurrence of a pattern defect in one edit, not only the one you found. See §29.
 13. **Cross-source alignment audit**: Audit every source that shares a concept before you close the feature. See §24.
 14. **Pre-bootstrap safety**: Guard every non-stdlib import individually before any bootstrap phase. See §23.
-15. **Path resolution SSOT**: Resolve every path through the schema-driven `global_paths`. See §30.
+15. **Path resolution SSOT**: Use the owning project's documented source for paths. See §30.
 16. **Hardcoded fallback removal**: Never duplicate a schema or config value in code. See §30.
 17. **Issue log integrity**: Preserve each active issue log's format and follow the canonical record. See §26.
-18. **Ask-first approval gate**: Ask for explicit approval before any mutating action not already discussed.
-19. **Reply style — ASD-STE100 Issue 9**: Write every English reply in Simplified Technical English.
+18. **Ask-first approval gate**: Ask for explicit approval before any mutating action not already discussed. See `.codebuddy/rules/approval-gate.md`.
+19. **Reply style — ASD-STE100 Issue 9**: Write every English reply in Simplified Technical English. See `.codebuddy/rules/asd-ste100-reply-style.md`.
+20. **UI design and delivery**: Follow the approved UI specification. Resolve missing design details before implementation and verify data handling, layout and interaction before delivery. See §18.
+21. **ZIP output**: Change a ZIP in `output/` only when the user explicitly requests that package action. See §25.3.
+22. **Schema-driven EMS content**: Render every applicable EMS view from the selected, validated JSON issue under the versioned JSON Schema contract in §18.3.
 
-## 6. Folder Convention (all projects)
+23. **Recommendations as action steps**: For each remaining action, recommend a specific solution in numbered execution steps. State the proposed decision and what to create, change or check. Include the actual fields, values, rules, examples or test steps where applicable, with direct links to the governing record. Identify the responsible role and dependencies where they determine the action. State the expected evidence and closure criterion separately from the proposed solution. Apply this rule in replies and project records.
+
+24. **Record confirmations and close accepted actions**: Record the owner’s acceptance, date, scope and evidence in the owning workplan and applicable tracker or logs, and update affected review forms and links. Acceptance authorises the agreed action. Carry it out and close the record when its closure criteria are met. If acceptance is the only outstanding criterion, record closure when the owner accepts. If the owner agrees to defer or waive work, record that disposition and any follow-up. Preserve original submissions and the applicable decision authority.
+
+## 2. Project ownership
+
+Use the [repository directory](README.md) for project entry points. Use the owning project's knowledge file for its canonical name and abbreviation. Check naming across code, documentation, and UI at phase completion.
+
+## 3. Files and context
+
+Read the applicable approved specification, project knowledge file, active workplan, relevant logs, and tests. Search active sources first. Consult archived material for history and hidden rule files when referenced.
+
+## 4. Project knowledge
+
+Create `<project>/knowledge.json` at inception, before further development. Record metadata, architecture, data flows, schemas, domain concepts, dependencies, functions, workflows, and known issues. Update it with the workplan and logs at each phase completion. Validate against the [shared schema](config/schemas/knowledge_base_schema.json).
+
+## 5. Shared configuration and design
+
+Keep shared schemas in `config/`. Follow the [common module contract](common/README.md) and [module manifest](common/manifest.json). Inline shared modules at build time and record the version in the delivered HTML and project knowledge file. Plan shared design in `common/workplan/` and track adoption in each consumer's workplan.
+
+After a shared module changes, rebuild, test, and run the harness for every consuming dashboard in the same edit cycle, or record its version pin in its workplan.
+
+## 6. Project commands
+
+Use the owning project's documented build, launch, and test commands. Shared verification procedures live in the [pipeline](harness-pipeline/README.md), [layout](harness-layout/README.md), and [writing](harness-writing/README.md) harness guides.
+
+## 7. Folder Convention (all projects)
 
 Each project must use this subfolder layout:
 
@@ -171,11 +87,11 @@ knowledge.json          # Required at project root
 Do not add unexpected top-level directories.
 
 **Archive before delete**: move a file to `archive/` instead of deleting it. Do not remove a file
-until it has been archived, and preserve its revision history when you move it (§13, §5 Rule 3).
+until it has been archived, and preserve its revision history when you move it (§13, §1 Rule 3).
 
 **Directory validation:** At project creation and at each phase completion, verify all required directories exist at the project root: `archive/`, `config/`, `data/`, `output/`, `test/`, `ui/`, `engine/`, `log/`, `docs/`, `workplan/`. Missing directories must be created (empty scaffolding) before the phase can be marked complete. Directory names are case-sensitive (lowercase) and must match exactly — `Log/` is not a substitute for `log/`.
 
-### 6.1 Test Folder — Single Source of Truth
+### 7.1 Test Folder — Single Source of Truth
 
 **`<project>/test/` is the one and only location for all test functions** belonging to that project. This rule applies regardless of project structure:
 
@@ -184,75 +100,28 @@ until it has been archived, and preserve its revision history when you move it (
 - Embedded test directories (e.g., `<project>/workflow/*/test/`, `<project>/engine/*/tests/`) must be migrated to `<project>/test/`. During migration, create a subfolder within `<project>/test/` (e.g., `test/processor_engine/`) to preserve logical grouping while obeying the single-root rule.
 - Test runtime artifacts (generated files, output directories, temp databases) must be placed in `<project>/test_output/` or use `tempfile.TemporaryDirectory` for automatic cleanup. They must never leak to the repository root.
 - At each phase completion, verify zero test files exist outside `<project>/test/`.
-- **Shared harness folders are exempt.** Shared harnesses are not product projects; their auto-discovered `checks/*.mjs` (not `<project>/test/`) are the sanctioned location for cross-project harness checks, because a single check may assert across multiple projects and cannot live in one project's `test/`. Their runtime artifacts go to `<harness>/test_output/` and must be git-ignored.
+- **Shared harness folders are exempt.** `harness-layout/` and `harness-pipeline/` are shared harnesses, not product projects; their auto-discovered `checks/*.mjs` (not `<project>/test/`) are the sanctioned location for cross-project harness checks, because a single check may assert across multiple projects and cannot live in one project's `test/`. Their runtime artifacts go to `<harness>/test_output/` and must be git-ignored.
 - **`common/` is exempt too.** `common/test/` is the sanctioned location for tests of the common modules, because a common module serves several projects and cannot live in one project's `test/`. Runtime artifacts go to `common/test_output/` and must be git-ignored.
 
-## 7. Files and Context
+## 8. Tabular data
 
-When scanning code for context, ignore:
-- Files under any `backup/` folder
-- Dot-folders and dot-files (`.git`, `.vscode`, etc.)
-- Markdown files (`.md`) not in `workplan` folder
-- Test folders
+Validate source structure, duplicate columns, and join keys. Preserve supplied values when filling missing data. Follow the project's contract for row order, fill boundaries, and derived fields.
 
-Also include:
-- `<project>/knowledge.json` — project knowledge base (high priority)
+## 9. Schemas
 
-## 8. Data Column Priority
+Validate data against its owning schema. Declare required fields, reuse existing definitions and references, and verify schema changes through a consuming project.
 
-When processing tabular data:
+### 9.1 EMS schema design and verification
 
-**Rules:**
-- No sorting before forward fill.
-- Forward fill must never overwrite existing values.
-- Always check for duplicate columns in the data frame.
+Use Draft 2020-12 for EMS. Keep reusable core and workflow ontology definitions in named base schemas under config/schemas. Define separate authoring and published-data setup schemas. Treat JSON configuration and published issues as instances. Add an asset schema family when an approved deliverable requires equipment-instance fields.
 
-**Priority order:**
-1. **Priority 1 — Meta columns** (such as project code, department, or another group key): forward-fill first. Null-handling must be "bounded" (stop if row index jumps or new file starts).
-2. **Priority 2 — Relational keys** (such as document ID, revision, or another key): validate, never blind-fill. If a required key is null, trigger a lookup or flag a validation error.
-3. **Priority 3 — Derived columns** (such as completion date, days remaining, or another derived value): recalculate every run. Never have manual data.
+Give every schema a permanent versioned absolute URI, dialect, title, description and EMS version. Use $defs and $ref for shared shapes, and allOf when composing constraints. Define required fields and close controlled records. Use unevaluatedProperties for a composed record where appropriate. Represent relationships by stable IDs. Use arrays of named objects for structured values. Business titles, issue dates and revision history belong in the instance.
 
-**Processing sequence:**
-1. Impute Priority 1: such as fill missing project or session info to anchor rows.
-2. Validate Priority 2: such as ensure every record has its required key and revision.
-3. Calculate Priority 3: such as run logic from the applicable derived-column schema.
+Discover schema files by naming pattern, reject duplicate IDs and unresolved references, and validate the schemas before producing local offline validators for both viewers. Check the supported registry at startup. Validate the authoring instance before publication and the complete candidate before export or display. Apply semantic checks for references, hierarchy and mandatory decisions after structural validation. Keep legacy contracts explicit. For each new set, test base and setup resolution, valid and invalid instances, the publisher-to-reader chain, and changes visible in every affected view under §18.3. Content-only changes use ordinary offline publication.
 
-## 9. Schema Pattern
+## 10. Module design
 
-Schemas follow a 3-layer inheritance model:
-- `*_base_schema.json` — shared `definitions`
-- `*_setup_schema.json` — `properties` and `$ref` to base
-- `*_config.json` — actual values
-
-Three parallel schema sets are allowed: **core**, **asset** and **ontology**. Name each set with a project-neutral prefix.
-
-**Schema rules:**
-- Flat structure; use array of objects, avoid array of lists.
-- Use `definitions` for repetitive objects.
-- `additionalProperties: false` on important property controls.
-- Define `required` for properties if applicable.
-- Each schema file must have `$schema`, `$id`, `title`, `description`, `version`, `allof`, `$ref` calls if applicable.
-- Schema loader must support all `$ref` types: string, object, nested object, recursive.
-- Use Unified Schema Registry (URIs) — every schema gets a unique permanent `$id`.
-- Pattern-based discovery for organizing schema files.
-
-**Fragment pattern (asset):** Asset types compose schema fragments defined in the asset base schema. Conditional fragments bind to a type-code field.
-
-**New schema set checklist:** When introducing a new schema set, verify all of:
-1. Base file exists (`*_base_schema.json`) with shared `definitions` and `$schema`/`$id`/`title`/`version`
-2. Setup file exists (`*_setup_schema.json`) with `allOf` → `$ref` to base, property declarations, and `additionalProperties: false` on important controls
-3. Config file exists (`*_config.json`) with actual values and no schema metadata fields (`$schema`, `$id`, `version`, `title`, `description` in data instances)
-4. Config validates against setup schema before first commit
-5. Schema loader discovers the new set and validates it at startup
-6. At least one test validates the new schema chain end-to-end
-
-## 10. Module Design
-
-- Module design for all functions and classes.
-- `__init__.py` shall only contain import statements and version information.
-- SSOT (Single Source of Truth) for all global parameters, variables, keys, codes, values, names, paths, files that outlive a single function.
-- Schema-driven design for global parameters that outlive a single function.
-- **SSOT verification**: Before adding any named definition (type, constant, version string, identifier, key), search the entire project to confirm it does not already exist under a different name. If a semantic equivalent exists, use `$ref` or import instead of redefining. For version numbers, each project must declare a single `__version__` in its root `__init__.py`; all other components must import from there.
+Keep one authoritative source for each shared definition, key, version, and configuration value. Search for an existing equivalent before adding a new one. Follow the project's module conventions.
 
 ## 11. Function Coding
 
@@ -263,35 +132,19 @@ Three parallel schema sets are allowed: **core**, **asset** and **ontology**. Na
   logging, so that the health of code execution is observable. Use the message catalog and error
   codes of §19, and the tiered severity levels of §12.
 
-## 12. Debugging
+## 12. Diagnostics
 
-**Tiered logging** (categorized by severity):
-- Level 0: silent / only errors
-- Level 1: status/info — milestone progress, high-level workflow status, system snapshot
-- Level 2: warning/debug — warnings, variable values, path resolutions
-- Level 3: trace — OS-specific path slashes, JSON raw extraction, deep technical info
-
-**Debug Object:** Collect all debug info into a single dict, save to `debug_log.json`, pass to `format_report`, print at end of workflow.
-
-**Trace table:** Track parameter flow, resolved values, source, and status. Add timestamp/duration for each step.
-
-**Print formatting:** Indent messages per hierarchy level of calling functions. Use a global depth counter that increments on entry, decrements on exit.
-
-**Messages:** Always include function name or module name and calling context in warning/debug/trace messages.
-
-**Global parameter tracing:** Log state before and after every major transformation.
-
-**Fail-fast:** Implement fail-fast metadata in functions to stop execution on critical errors.
+Use the project's diagnostic levels for errors, progress, warnings, and traces. Identify the failing operation and its context. Stop dependent work when a required step fails.
 
 ## 13. Revision Control
 
-Apply revision control to every file created or modified:
+Apply file revision control to files created or modified. The EMS issue, update and test logs use the record controls in §§26–27:
 
-- **All files:** Include revision number, date, summary of change, and author.
-- **Markdown/docs:** Top-of-file revision table with `Revision`, `Date`, `Author`, `Summary`.
+- **Controlled files:** Include revision number, date, summary of change, and author.
+- **Markdown/docs:** Apply [EMS-DES-DC-001](docs/EMS-Document-Control-and-Reference-Specification-v0.4.md) to controlled plans, specifications and reports. Place the number under the title, the linked contents in §0.2 and the revision table in §0.1. Keep the special AGENTS.md and log controls. Use the fields `Revision`, `Date`, `Author`, `Summary`.
 - **Code files:** Header comment block or module docstring with revision metadata.
 - **Config/schema files:** Standard metadata fields (`version`, `title`, `description`, `revisionHistory`) plus comments if necessary.
-- **Log updates:** Update `update_log.md` in the project `log/` folder on every file revision.
+- **Log updates:** Update `update_log.md` in the project `log/` folder on every controlled file revision. Routine edits to the three EMS logs are recorded by their own entries.
 - **Archiving:** Preserve revision entries when archiving or renaming; archived files retain history.
 - **Numbering:** Use consistent semantics (e.g. `0.1`, `1.0`, `1.1`, `2.0`); increment for each substantive update.
 - **Cross-reference validation:** When any file's version or revision metadata changes, all files that reference or document that file must be updated in the same edit cycle. Use `grep` across the project to identify all reference sites before committing the change. If a referenced file has 3+ stale references, create an issue and defer the version bump until all references are corrected.
@@ -318,7 +171,11 @@ Documentation must include all that apply:
 
 ## 15. Workplan
 
-Every task gets a workplan in `<project>/workplan/`:
+Place the document number immediately under the title in active plans and new reports. Use numbered sections, dedicated revision history and linked contents under section 0, stable anchors, captions and permanent record IDs. Cite worksheet and record ID for Excel. Follow RW02.1–RW02.8.
+
+Every Markdown file under `workplan/`, including reports, must end in `-vX.X.md`. Match the latest internal revision, archive the outgoing copy and refresh active links on revision. Keep the status date distinct from the file revision. Follow the [EMS tracking guide](workplan/EMS-Master-Tracking-Register-v0.23.xlsx) and its Guide worksheet for task and decision records.
+
+Give every task a place in the master workplan or its linked workstream workplan in `<project>/workplan/`:
 
 **Required sections:**
 - Title and description
@@ -338,7 +195,7 @@ Every task gets a workplan in `<project>/workplan/`:
 
 **Rules:**
 - Always update the workplan when there are changes.
-- **Plan before code**: create the workplan and wait for approval before you implement. Approval is governed by §5 Rule 18.
+- **Plan before code**: create the workplan and wait for approval before you implement. Approval is governed by §1 Rule 18.
 - Always review related workplans before starting implementation.
 - Always log issues to `issue_log.md` under the workplan's parent folder.
 - Always generate a report per phase in `<project>/workplan/reports/`.
@@ -346,6 +203,18 @@ Every task gets a workplan in `<project>/workplan/`:
 - Timestamp all phases and steps.
 - **Feature completion definition**: A feature is only "complete" (✅) when its core business logic is implemented and tested. Structural scaffolding (stubs, placeholder returns, `# TODO` blocks, "foundation in place" with no runtime effect) must be marked as 🔶 PARTIAL or 🔷 PLANNED, never ✅. A feature that always returns a null/fixed value is not complete. A parser that returns "Implementation Pending" is not complete. Document which sub-capabilities are stubs in the task description and link to the deferred issue.
 - **Phase scope freeze**: Once a phase workplan is marked COMPLETE, no new tasks may be added to it. Newly discovered work must be captured in a follow-up phase workplan (e.g., Phase 1.2, Phase 1.3) or in the next major phase. The only exception is urgent bug fixes, which must be logged as issues and tracked separately from the phase task list. A phase should only be marked COMPLETE when its scope is fully delivered and no additional tasks are anticipated.
+
+### Consolidated HTML workplan
+
+After any change to an included Markdown file, image, diagram or publication rule, run `python -B engine/publish_workplan.py` and `python -B engine/publish_workplan.py --check` in the same update cycle. Follow [RW01.7](workplan/EMS-Review-Management-Workplan-v0.23.md#publication). Maintain the master registration, stable chapter and section IDs, archive, permanent workbook links, source revisions and publication evidence. Generate all supported content directly from the active sources. Resolve errors before distribution. Keep the generated HTML free of manual edits.
+
+### 15.1 Phase control
+
+1. Include a workflow chart and one complete phase register for the workplan scope. Use the same phase or task IDs in both. Show dependencies, parallel work, decision points and the return path for rework where applicable. Link the register from the contents.
+2. Give each phase a row with an accountable lead, dependency, target date or working window, **status**, expected output and measurable exit criteria. Link the specific scope, design definitions, functions, data and acceptance cases that the phase uses. For UI work, link the component scope, applicable layout and token definitions and affected interactions or data handlers. Identify governance-only phases by their actual deliverables.
+3. Date the register. At each review or status change, the lead records what happened, actual dates, outstanding conditions, next action and links to evidence or decisions. Use the tracker for live assignments and dates. Proposed dates must be identifiable as proposals. Keep detailed evidence in its owning record.
+4. Use **Planned** before work starts, **In progress** once the work starts, **Blocked** when a named dependency prevents progress, and **Awaiting decision** when the designated authority must act. Use **Complete** only when the phase outputs have met the exit criteria and the required checks and decisions are recorded. Identify a finished technical deliverable separately from an outstanding distribution or release decision.
+5. Before phase closure, verify chart and register coverage, link targets, scope traceability, status and exit evidence. Record the check under §§16 and 27. Preserve completed history and add subsequent work as a follow-up phase under §15.
 
 ## 16. Test Reports
 
@@ -381,400 +250,57 @@ When documenting modules, provide:
 - Function tracing and status reporting
 - Function UI and interaction
 
-## 18. UI Web Design
-
-All HTML files must follow these rules:
-
-**Controlled UI specifications.** Three sources hold UI requirements:
-
-| Document | ID | Authority |
-|---|---|---|
-| `AGENTS.md` §18 | — | Governing repository rule |
-| `common/common-ui-spec.md` | — | Shared UI implementation rules, with shared requirement IDs |
-| `<project>/docs/<project>_UI_Spec.md` | — | Owning project's UI details, with project-specific IDs |
-
-The shared and project UI specifications refer to §18. They do not restate §18 as a separate
-authority. A project may record an approved build-only override of a runtime data rule in its own
-specification. The standalone `file://` rule in §18.2 stays governing.
-
-### 18.1 Dependencies and Stack
-
-- Interactive standalone webpage — no build step, no bundler.
-- Shared design code lives in `common/` (§3) and is inlined by each project build. The delivered HTML MUST NOT link or import `common/` files. Project CSS adds only overrides and extensions; it MUST NOT redeclare a token or duplicate a rule that a common module defines.
-- Schema-driven: all labels, help text, stage definitions, output file names, and default values are stored in `ui_help.json` and loaded at runtime via `fetch()`.
-- Zero npm runtime dependencies in the HTML layer. **No external CDN fonts** — use the shared `--font-ui` stack from `common/tokens/tokens.css`: `'Segoe UI', system-ui, -apple-system, 'Inter', 'Source Sans Pro', Roboto, Helvetica, Arial, sans-serif`. The build inlines the token so pages render correctly on corporate networks that block `fonts.googleapis.com`. A delivered HTML has no runtime reference to `common/`.
-- Always set `Cache-Control: no-cache` meta tags so reloads always reflect the latest server output.
-- All asset paths (CSS, JS, JSON) must be root-relative (e.g. `/common/<module>.css`, `/ui/<project>.css`) or relative to the HTML file's own directory — never hardcoded absolute paths. This ensures files load correctly regardless of the working directory from which `serve.py` is started.
-
-### 18.2 Layout (VS Code shell model)
-
-The page body uses a two-row header (navy title bar + white menu bar) above a navy left
-navigation sidebar and a flexible content area, with a full-width navy status bar at the bottom.
-The shell fills the viewport exactly with no page scroll:
-
-```
-┌──────────────────────── title bar (full width, navy) ────────────────────────┐
-│ logo (white chip) + title stack (project title h1 + meta line)                │
-├──────────────────────── menu bar (full width, white) ────────────────────────┤
-│ actions (Load / Export / Print) │ filter group + Search + Warnings + Settings/Help │
-├──────────────┬────────────────────────────────────────────────────────────────┤
-│ left sidebar │ content area (toolbar + scrollable body)                        │
-│ (navy,       │                                                                │
-│ resizable)   │                                                                │
-├──────────────┴────────────────────────────────────────────────────────────────┤
-│ status bar (full width, navy)                                                  │
-└────────────────────────────────────────────────────────────────────────────────┘
-```
-
-- **Title bar** — spans full width, navy. Holds the logo (in a white chip) and a title stack: the project title (`h1`) and a meta line (e.g. project start · as-of date). No breadcrumb.
-- **Menu bar** — spans full width, white, directly below the title bar. The left cluster holds actions (Load Data / Export / Print). The right cluster holds the global filter group (filter chips), a Search button, a Warnings toggle (with count badge), and Settings / Help buttons. Settings and Help open modal dialogs.
-- **Left sidebar** — navy, collapsible (width → 0 with a CSS transition) and resizable by dragging a 5 px right-edge handle. Holds primary navigation (page links) and the file-loading panel (choose workbooks, drop zone, file list, Load button). Toggle via a menu-bar button or the left-edge handle.
-- **No 48 px icon bar.** Primary navigation lives in the left sidebar, not an icon strip.
-- **No right sidebar.** Settings, Help, and Detail move to menu-bar buttons and modal dialogs.
-- **Content area** — flex: 1; owns a toolbar strip (page title, spacer, action buttons) and a scrollable body. The shared global filter area, when present, lives in the menu-bar filter group (not a separate content strip); the warning area stays inside the content body per the shared UI specification.
-- **Status bar** — fixed strip at the bottom, navy, ~30 px; left side shows current state / selected file; right side shows the version string.
-- **Welcome (pre-load)** — use one configuration-driven welcome for every dashboard — a two-column card (guide panel and task panel) with one card height in every welcome state. A full-screen centred overlay hides this chrome (header, menu bar, sidebars, status bar) until the first successful load. It fills the viewport with no page scroll and scrolls inside itself (`overflow:auto`) on a short viewport. The two columns split 1 : 1.618 (golden ratio). The load controls MUST live inside the file drop area; load progress MUST render on the welcome; and the welcome MUST NOT hardcode a project title (the project/dashboard title renders from the loaded model after load).
-- **Standalone delivery** — the dashboard is delivered as one self-contained HTML that MUST run from `file://` with no web server. It MUST NOT use `fetch` for local files or a cross-file ES-module `import` (the `file:` origin blocks both); the stylesheet, config, engine and images MUST be inlined, and the delivered HTML MUST contain no `href` / `src` pointing at a local file. Engine sources stay as importable modules for the Node tests.
-- `html, body` must be `height: 100%; overflow: hidden` so the shell fills the viewport exactly without page scroll.
-- Custom scrollbar: 6 px width, transparent track, border-colored thumb.
-
-### 18.3 CSS Design System
-
-All shared design tokens are defined once in `common/tokens/tokens.css` under `:root` / `[data-theme="dark"]` (and all six theme variants). Each build inlines that module; the delivered HTML does not reference `common/`. Required token groups:
-
-| Group | Variables |
-|---|---|
-| Surfaces | `--bg`, `--surface`, `--surface2`, `--surface3` |
-| Borders | `--border` |
-| Text | `--text`, `--text2`, `--text3` |
-| Accent | `--accent`, `--accent-alt` |
-| Semantic | `--success`, `--warning`, `--danger`, `--info` |
-| Tag | `--tag-bg`, `--tag-border` |
-| Table | `--row-stripe`, `--row-hover`, `--th-bg`, `--th-hover` |
-| Dimensions | `--sidebar-w`, `--titlebar-h`, `--menubar-h`, `--statusbar-h` |
-| Radii | `--radius`, `--radius-sm`, `--radius-lg` |
-| Fonts | `--font-ui` (`'Segoe UI', system-ui, -apple-system, 'Inter', 'Source Sans Pro', Roboto, Helvetica, Arial, sans-serif`); `--font-mono` is a project token and is not required by the shared module |
-
-**SSOT rule**: `common/tokens/tokens.css` is the single source of truth for shared design tokens. Project-specific CSS files must never redefine these tokens. A project build inlines the common module and adds only project-specific overrides or component rules. All component colors must reference `var(--token)` — never hardcoded hex in component rules. A project-wide grep for hardcoded hex values used as colors (not neutral border grays) is required before each phase completion.
-
-### 18.4 Theme System
-
-- **Six themes:** `light` (default), `dark`, `sky`, `ocean`, `presentation`, `contrast`. `sky` is a light
-  daytime theme; `dark`, `ocean` and `presentation` are dark; `contrast` is maximum-legibility
-  black-on-white. Each theme MUST use its own distinct accent and chart-colour family — a dark theme MUST
-  NOT be a hue-shifted copy of another dark theme.
-- Applied by setting `data-theme` attribute on `<html>` (or `<body>`).
-- Theme selection persisted to `localStorage` key `<project>-theme` and restored on load.
-- **Chrome tokens, not one navy fill.** The title bar, status bar, table header and nav
-  rail each read their own `--chrome-*` / `--thead-*` / `--nav-*` tokens per the shared token inventory. In the
-  `light` theme these MUST be light-neutral, not the navy ink colour — "light" MUST look light. A project
-  MUST NOT point more than one chrome surface at a single hard-coded dark fill.
-- **Chrome text and matched fills.** Chrome text MUST use `--chrome-fg`; `--on-fill`
-  is limited to approved fills such as `--btn-bg` and `--badge-bg`. Warning and error banners and
-  toasts MUST use matched `-fg`/`-bg` pairs. SVG and chart text MUST use theme text tokens. A
-  computed-contrast check on real selectors in all six themes verifies these rules.
-- Theme picker: a button in the menu bar opens a dropdown menu; each option shows a color dot + label.
-  Active option is marked with `.active` class.
-- **Welcome-page theme switcher.** Before the first load there is no Settings dialog, so
-  the welcome top bar MUST offer the same picker (colour dot + label dropdown), beside the Help button. It
-  reads and writes the same `<project>-theme` key, so a choice made before load persists into the shell.
-- Theme transition: `transition: background 0.25s, color 0.25s` on `body` for smooth switching.
-
-### 18.5 Sidebar Accordion
-
-Left (and right) sidebar content is organized into collapsible accordion sections:
+## 18. EMS UI
 
-- `.sb-section` — container with bottom border.
-- `.sb-section-header` — clickable row with icon, label, and a right-aligned chevron arrow (`▼`).
-- `.sb-section-body` — collapsible content; hidden by adding `.closed` to the parent `.sb-section` (chevron rotates −90°).
-- Toggle on click of any `.sb-section-header`.
+Follow the [EMS UI Design Specification](EMS-UI-Design-Spec.md) for the two standalone EMS pages. Its §§3 and 6 define the shared layout, navigation and themes. Its §§4, 5 and 7 define activity panels, controlled links, search, tables and printing. Its §§8–9 define the layout harness, acceptance tests and publication checks. The [UI workplan addendum](workplan/EMS-UI-Development-Workplan-v0.63.md#adoption) records the adoption decisions and the workbook-specific clauses from the imported reference.
 
-### 18.6 Drag-to-Resize Sidebars
+### 18.1 Discuss and approve the design before implementation
 
-Both sidebars must support mouse drag resizing with the shared resize helper:
+- Apply the current approved UI specification to every new or changed UI, including dialogs, file selectors and other temporary views. Identify the applicable clauses and acceptance criteria in the workplan.
+- When UI details are missing, ambiguous or conflicting, discuss the affected views, layout, controls, user actions, normal and error states, and acceptance checks with the user. Use a sketch or example when needed to agree on the details. Obtain approval for the proposed specification update, update the specification, and obtain approval for the implementation scope before editing or building the affected UI. An approval may cover both the specification update and the implementation scope when it explicitly covers both.
+- Record the approved design, specification revision and acceptance checks in the workplan. Apply the same process when a design changes during implementation.
 
-- Left sidebar: 5 px handle at right edge (`.com-resizer.left-resizer`, `right: -2px`).
-- Right sidebar: 5 px handle at left edge (`.com-resizer.right-resizer`, `left: -2px`).
-- On hover and while dragging, handle background transitions to `--accent` color with a visible 2 px × 32 px center bar.
-- Minimum sidebar width: 120 px; maximum: 480 px (enforced in the `mousemove` handler).
-- Width persisted to `localStorage` per sidebar key via the `storageKey` option.
+### 18.2 Verify the deliverable before handoff
 
-### 18.7 File Loading Panel
+Run the applicable checks on the exact HTML, application or package proposed for delivery. Include all three areas in the verification report:
 
-Every tool that loads files must implement:
+- **Data handling** — Check supported inputs, validation, correct output, invalid input and recovery. Record why a subcase does not apply when a view has no relevant data handling.
+- **Layout** — Use the layout harness to check each affected view and its internal controls, including startup, dialogs, warnings and error states. Use the viewport sizes, zoom levels, spacing and overflow criteria in the UI specification. Check for overlap, clipping and unreachable controls. Record required visual checks when the harness cannot measure a case.
+- **Interaction** — Exercise affected controls with keyboard and pointer as applicable. Check focus order and return, file selection and cancellation, navigation, feedback, successful actions and recovery from failures.
 
-- **Fetch pipeline file** button — loads a well-known default path (e.g. `../output/processed_*.csv`) via `fetch()`.
-- **Load local file** button — opens `<input type="file">` picker.
-- **Drag-and-drop** — accept `dragover` / `drop` events on the full page body to load files.
-- **Loaded files list** — displays all files loaded in the current session; highlights the active file.
-- Status bar always reflects the currently active file name.
-- Panel is collapsible via its icon bar button.
+Record the specification and artifact revisions, scenarios, results and evidence in the workplan, test log and verification report. Record passes, failures and uncovered cases separately. Correct failures and repeat the affected checks. Required checks must pass before handing off a deliverable as complete. Obtain explicit approval for any proposed change to the acceptance scope.
 
-### 18.8 Layout Switching
+### 18.3 Schema-driven EMS content
 
-- A dashboard that offers a panel-column layout control MUST place it in the Settings panel as a labelled `<select>` with the values `one`, `two` and `three` and the visible labels `One`, `Two` and `Three`. This supersedes the earlier title-bar or menu-bar layout toggle button. A dashboard MUST NOT hold a layout button in its title bar, menu bar or content area.
-- Layout state MUST be persisted to `localStorage` and applied to `document.body.dataset.layout` on load and on every repaint.
+Maintain a versioned, machine-readable JSON Schema for the issued EMS data. Use the same contract for offline publication and loading in both viewers. Define stable IDs, field types, required values and supported versions. Supplement structural validation with checks for cross-record links, decision prerequisites and valid routes. Document compatibility when the contract changes.
 
-### 18.9 Help System
+Source all project-specific content from the validated JSON. This includes workflows, task lists, sequence, handovers, examples, document links, responsibilities, review steps, approval authorities, outcomes, release conditions and status. Render diagrams, tables, details, shortcuts, search, filters and print from the same records and explicit relationships. Keep layout, generic controls and interaction behaviour in the approved UI specification. A supported content change must appear wherever applicable after the user loads the revised issue into each offline page, without an HTML edit or rebuild.
 
-- All help text, about text, revision info, stage definitions, output file names, option labels, and default paths are stored in `ui_help.json` at the `ui/` folder root.
-- Pages load `ui_help.json` on startup via `fetch('ui_help.json')` (or a relative path).
-- The right sidebar renders a **Help** view when the ❓ icon bar button is clicked; content is built from `ui_help.json` keys.
-- The right sidebar renders a **Detail** view (with a ← Back button) when a KPI card, stage card, or output file is clicked — content is generated from live data + config.
-- If `ui_help.json` fails to load, all panels must degrade gracefully (show "unavailable" message, never crash).
+Before accepting a view, load two valid issues into identical HTML artifacts. Change records, roles, order and relationships. Verify additions, revisions and removals in each affected view, including dependent links. Exercise empty optional data and reject invalid or unsupported data with an actionable message while preserving the last valid issue. Record the data versions, affected views and evidence. Discuss and approve changes that need new schema or display behaviour under §18.1.
 
-### 18.10 KPI and Stage Cards
+## 19. Data health and errors
 
-Dashboards that display pipeline or data metrics must use card components:
+Use the project's error and message definitions. Identify distinct failures and their source, report recovery actions where available, and test the failure path. Keep definitions, messages, documentation, and consumers aligned under §24.
 
-- **KPI cards** — grid of metric tiles (`display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr))`). Each card is 72 px high and shows exactly two lines: a 22 px value and a 10 px uppercase label. A 3 px top strip carries the status colour. There is no sub-label, no gauge and no box shadow. The shared UI specification is the normative rule.
-- **Stage cards** — one card per pipeline stage; each shows a numbered emoji icon, stage name, meta line (truncated with ellipsis), status text (PENDING / RUNNING / PASS / FAIL), and a 4 px progress bar.
-- **Stage cards** must be clickable (`cursor: pointer`): hover state adds `border-color: var(--accent)` + `box-shadow: 0 0 0 1px var(--accent)`. KPI cards are not clickable: they carry no action, so they get no `cursor: pointer` and no hover ring.
-- Stage status colors: PASS → `--success`, FAIL → `--danger`, RUNNING → `--accent`, PENDING → `--text3`.
-- Health gauge bar uses a CSS gradient: `linear-gradient(90deg, var(--danger), var(--warning), var(--success))`.
+## 20. Project records
 
-### 18.11 Data Table Viewer
+Document each project-specific generated artifact, its producer, and its use in the project knowledge file.
 
-When displaying tabular JSON or CSV data:
+## 21. Testing
 
-- Render as `<table>` with sortable column headers (click to toggle asc/desc, show `▲` / `▼` indicator).
-- Cap display to 50 rows by default; show row count footer.
-- For JSON files with multiple arrays: use a tab bar (`.dt-tab-bar` / `.dt-tab`) to switch between arrays plus a **Raw JSON** tab.
-- For text files: display first 10 KB inline in a monospace block.
-- CSV/Excel files: open in a new browser tab (no inline preview).
-
-### 18.12 Local HTTP Server (`serve.py`)
-
-Each project that has a UI must include a `serve.py` at the project root. Requirements:
-
-**Stack and dependencies:**
-- **Zero external dependencies** — use only Python stdlib (`http.server`, `socketserver`, `subprocess`, `threading`, `json`, `uuid`, `argparse`, `pathlib`).
-- Designed to run on restricted corporate computers: no conda environment, no pip install, no admin rights required for the launcher itself. Engine backends may require their own environments but the HTTP layer must be stdlib-only.
-
-**Server class:**
-- **`ReusableTCPServer`** — subclass `socketserver.TCPServer` with `allow_reuse_address = True` and `daemon_threads = True`. Prevents port-in-use errors on restart; ensures background threads do not block process exit.
-- Override `handle_error` to suppress `ConnectionResetError` silently (DEBUG log only, no traceback). Browsers frequently reset idle connections and this floods the console.
-- `if __name__ == "__main__"` guard around all startup code.
-
-**Port handling:**
-- Accept `--port` via `argparse`; default port 5000.
-- Before binding, probe the port with `socket.connect_ex(("127.0.0.1", port))`. If occupied, automatically try the next port up to 10 increments and print the resolved port clearly: `Serving on http://localhost:{port}`.
-- On `OSError: [Errno 10048]` (Windows) or `[Errno 98]` (Linux), print a human-readable message and suggest `--port <other>`.
-
-**Root index page — dynamic tool launcher:**
-- `GET /` returns a **dynamically generated** HTML page (`_build_index()`), not a static file. Regenerated on every request so new HTML files appear without restarting the server.
-- Scans configured `SCAN_DIRS` (e.g. `["ui"]`) recursively for `*.html`, skipping `EXCLUDE_DIRS` (`node_modules`, `archive`, `backup`, `__pycache__`, `static`, `templates`).
-- Groups files by folder with an icon and label per folder (`FOLDER_LABELS` dict).
-- Provides a live search input (client-side JS, no server round-trip).
-- Uses GitHub-dark inline styles — **no external CSS or font CDN dependency** — so the index renders on offline/restricted networks.
-- Status bar shows total tool count and server port.
-
-**Static file serving:**
-- All non-API, non-root `GET` requests fall through to `SimpleHTTPRequestHandler` initialised with `directory = ROOT` where `ROOT = Path(__file__).parent.resolve()` (resolved absolutely at import time, never at request time).
-- HTML files reference assets at root-relative paths (e.g. `/ui/<project>.css`) — **never** at paths that assume a specific working directory.
-- Apply a `Path.is_relative_to(ROOT)` security check on every resolved file path before serving. Return 403 if the path escapes `ROOT`.
-
-**CORS:**
-- `do_OPTIONS` returns HTTP 204 with `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS`, `Access-Control-Allow-Headers: Content-Type`.
-- All API JSON responses include `Access-Control-Allow-Origin: *`.
-
-**Cache busting:**
-- Override `end_headers()` to inject `Cache-Control: no-cache, no-store, must-revalidate` + `Pragma: no-cache` + `Expires: 0` on every response.
-
-**Request routing** (priority order, first match wins — use `urllib.parse.unquote(self.path).split("?")[0]` for all path matching):
-
-| Method | Path pattern | Handler |
-|---|---|---|
-| GET | `/` | `_build_index()` — dynamic tool-picker page |
-| GET/POST/PUT/DELETE | `/api/v{N}/*` | Proxy → phase backend on `localhost:500{N}` |
-| GET/POST | `/api/*` | 404 JSON — un-versioned, rejected |
-| GET/POST | `/ollama/*` | Proxy → `localhost:11434` (Ollama LLM) |
-| OPTIONS | `*` | CORS preflight |
-| GET | anything else | `SimpleHTTPRequestHandler` static file |
-
-**API proxy** (`_proxy`):
-- Strip versioned prefix and forward to the target backend port. Pass through request body, `Content-Type`, and response status code.
-- Catch `urllib.error.HTTPError` (forward status + body), `urllib.error.URLError` (502 + JSON), bare `Exception` (500 + JSON). Never propagate as unformatted traceback to the browser.
-- Timeout: 120s for long-running pipelines.
-- If the target backend is not reachable (connection refused), return `{"error": "Phase {N} backend not running on port 500{N}. Start it with: python <project>/ui/backend/phase{N}_server.py"}` with HTTP 503 — not a generic 502.
-
-**Ollama proxy** (`_proxy_ollama`):
-- Strip `/ollama` prefix and forward to `localhost:11434`. Handles GET and POST. Timeout: 30s.
-- If Ollama is not running, return `{"error": "Ollama not running on port 11434"}` with HTTP 503.
-
-**Logging:**
-- Suppress 200 and 304 log lines. Only print non-success codes to keep the console clean during polling.
-
-### 18.13 Backend Phase Server Convention
-
-Each phase of a multi-phase pipeline system must have its own dedicated backend server for running and testing that phase independently. Requirements:
-
-**Design:**
-- One backend server per phase: `phase{N}_server.py` in `<project>/ui/backend/`.
-- Default port `BASE_PORT + N` where `BASE_PORT` is the launcher port (e.g. launcher on 5000 → phase servers on 5001, 5002, etc.).
-- Each server uses only stdlib `http.server` for phases that do not require async production serving. The final user-facing phase may use FastAPI + uvicorn.
-
-**Standalone operation (restricted computer requirement):**
-- Every phase server **must** run standalone with `python phase{N}_server.py --port 500{N}` — no launcher required. This is the primary development and testing mode.
-- The conda/virtual environment for that phase must be activated separately. The server should detect missing dependencies at startup and print a clear error: `Missing: <dependency>. Run: pip install <dependency>==<version>` rather than a bare `ModuleNotFoundError` traceback.
-- Accept `--port` via `argparse`. If the default port is occupied, apply the same auto-probe logic as the launcher.
-
-**Health endpoint:**
-- Implement `GET /api/v{N}/status` as the first handled route, returning `{"status": "healthy", "version": "...", "phase": N, "timestamp": "..."}`. This endpoint must succeed even if optional heavy dependencies are unavailable — report their availability in the response body rather than failing.
-
-**Phase scope:**
-- Each server exposes endpoints for its own phase only. Cross-phase data access (e.g. a later phase reading an earlier phase's registry) is done via direct Python import — not via HTTP calls between phase servers.
-
-**Concurrency guard:**
-- Return HTTP 409 if a long-running job is already `running` when a new start request arrives.
-- Use `threading.RLock` for all shared state. One pipeline execution per phase server at a time.
-
-**Registry cross-process safety:**
-- Phases that open the shared registry must use `_with_retry(fn, retries=3, delay=0.5)` on all read and write operations to handle lock contention when multiple phase servers run simultaneously.
-- Document clearly in each phase server which database operations are read-only vs read-write.
-
-**CORS:**
-- Every response includes `Access-Control-Allow-Origin: *`.
-
-### 18.14 Icons (Unicode)
-
-Standard icon assignments across all project UIs:
-
-| Purpose | Icon |
-|---|---|
-| File load / folder | 📂 |
-| Help | ❓ |
-| Settings / options | ⚙️ |
-| Tree / hierarchy | 🌳 |
-| Info | ℹ️ |
-| Pipeline / dashboard | 📊 |
-| Layout toggle | 🔲 |
-| Run / execute | ▶ |
-| Refresh | 🔄 |
-| Success / pass | ✓ |
-| Failure / error | ✗ |
-
-## 19. Data Health, Score, and Errors
-
-### 19.1 Error Code Lifecycle
-
-Every error code must complete a full lifecycle across 5+ sources:
-
-1. **Define** — error code constant declared in the code module that raises it.
-2. **Register** — code added to `<project>/config/schemas/<project>_error_config.json` with `id`, `category`, `message_template`, `severity`, and `resolution` fields.
-3. **Validate** — code pattern must match the regex in `<project>_error_config_base.json`. Unknown pattern formats cause silent lookup failures in `ErrorManager`.
-4. **Document** — code format and ranges must appear in the project's pipeline message/error design document.
-5. **Resolve** — all code consumers (ErrorManager, BootstrapManager, pipeline orchestrator, test suite) must be able to resolve the code at runtime.
-
-**Error code format conventions:**
-
-All error codes must follow the canonical `X-X-X-XXXX` pattern with 4-digit IDs. Legacy formats (`P1-BOOT-{reason}`, `P1-SETUP-{type}{id}`, `B-{module}-{id}`, `S-{cat}-S-{id}`) are retired:
-
-- `S-{cat}-S-{id4}` — system/infrastructure errors (e.g., `S-B-S-0603`)
-- `B-{cat}-S-{id4}` — universal bootstrap errors (e.g., `B-C-S-0001`, `B-H-S-0001`)
-- `P{phase}-{module}-{id4}` — data pipeline / phase errors (e.g., `P1-SETUP-FOLDERS` if used must carry 4-digit suffix)
-
-**Cross-source validation checklist:** When adding or changing any error code, verify:
-- [ ] Code exists in `error_config.json` (registered with all metadata fields)
-- [ ] Pattern matches regex in `error_code_base.json`
-- [ ] Code format documented in the project's design document
-- [ ] All 5 sources agree on the same `id`, `category`, and `severity`
-- [ ] Test exercises the error path and verifies the resolved code
-
-### 19.2 Message Catalog Management
-
-- Every status, milestone, warning, and info message must be registered in `<project>_message_config.json` with a unique `id`.
-- The message manager must use the project-specific catalog file (e.g., `<project>_message_config.json`), not a generic catalog.
-- Message catalog and error catalog must be kept in sync: every bootstrap phase, every pipeline phase, and every major operation must have corresponding entries in both catalogs.
-- When a message ID is added to the catalog, the corresponding message-format definition must be added to the message base schema.
-
-### 19.3 Independent Error Codes
-
-Each business logic unit (function, phase, module) must have at least one independent error code defined to trace related errors. No two distinct error conditions may share the same error code. Error codes must be granular enough that a log entry uniquely identifies the failure point without additional context.
-
-## 20. Neurogram, Compact Workplans, Records, and Logs for Knowledge of Each Project Folder
-
-Refer to the project's `workplan/ui_design/log_neurogram/` folder. Generate a neurogram network JSON file (`<project>_log_graph.json`) in that project's `output/` folder. Ensure details can be compacted into the JSON file.
-
-## 21. Testing Notes
-
-- Use the test framework declared by each project.
-- Run tests from the location declared in the project's documentation.
-- Tests use the config path declared by the project.
-- Test runtime artifacts go to `<project>/test_output/` (per §6.1). Declare any registry or database path in the project.
-- Test output directories (`test_output/`) must be added to `.gitignore` at both repository root and per-project levels.
-- Test files that use relative paths (e.g., `Path("test_output/...")`) must scope those paths within the project directory (e.g., `Path("<project>/test_output/...")`). Bare `Path("test_output/...")` resolves to the CWD (repo root) and violates §6.1.
-
-**Minimum test coverage:**
-- Every engine module (files in `engine/core/`, `engine/parsers/`, etc.) must have at least one test file exercising its primary entry points.
-- Every public function should have at least one happy-path test.
-- Every HTTP/WebSocket endpoint must have at least one integration test.
-- A module with zero tests may not be marked as "complete" in any workplan.
-- Test coverage gaps (modules without tests) must be logged as issues and tracked in the next phase workplan.
+Cover engine entry points, public functions, and applicable endpoints. Exercise changed behavior and relevant failures. Record coverage gaps. Follow §7.1 for test and output locations. Distinguish passing, failing, skipped, and manual checks.
 
 ## 22. Formatting
 
-- Prettier config at root: `printWidth: 100`, `singleQuote: true`, `endOfLine: "lf"`.
+Use project formatting conventions and the repository's [line-ending rules](.gitattributes).
 
-## 23. Bootstrap and Pre-Bootstrap Safety
+## 23. Startup and dependencies
 
-### 23.1 Universal BootstrapManager Pattern
+Check required configuration and dependencies before the work that uses them. Identify missing items and explain how to recover. In Python pre-bootstrap code, guard non-standard-library imports individually and initialize diagnostics before dependent phases.
 
-Every pipeline project must use a universal `BootstrapManager` from the shared library as the single entry point for initialization. The manager runs 8 standardized phases:
+## 24. Cross-source alignment audit
 
-| Phase | Name | Purpose |
-|-------|------|---------|
-| P1 | CLI Parse | Parse command-line arguments for verbosity, paths, and overrides |
-| P2 | Paths | Resolve project root, config dir, data dir, output dir via `resolve_paths()` |
-| P3 | Config Registry | Load `ConfigRegistry` from schema/config files |
-| P4 | Defaults | Apply schema-driven defaults for unset parameters |
-| P5 | Schema Registry | Load and validate all schema files |
-| P6 | Environment | OS detection + `test_environment()` dependency verification |
-| P7 | Readiness Gate | Run `ValidationManager` (folder/file existence, required dependencies) |
-| P8 | Parameters | Finalize system parameters (log level, retry, timeout, cache TTL) |
-
-A project-specific subclass injects project-specific hooks: `ConfigRegistry` adapter, validation manager, CLI parser, path resolver, and ErrorManager/MessageManager factories.
-
-### 23.2 Pre-Bootstrap Infrastructure (`_preload_infrastructure()`)
-
-Before any bootstrap phase runs, the pipeline entry point must execute a **pure-stdlib** preload function that guards all shared-library imports:
-
-- Every non-stdlib import must be individually `try/except ImportError`-guarded.
-- Every failure must immediately `print(msg, file=sys.stderr)` — errors are never silently collected.
-- All variables must be pre-bound to safe defaults (`None`) before any step runs — a failure in step N must never cause `NameError` in step N+1.
-- The preload function returns imported **classes** (not instantiated objects) — logger and heartbeat are instantiated in `main()` after the preload gate passes.
-- **Pre-bootstrap services run first**: the logger, telemetry/heartbeat, and project-root discovery must all be running **before any bootstrap phase begins** — before P1 of §23.1 — not during one.
-- **Clean failure**: if the shared library is not importable, the entry point must exit with a human-readable message. Never surface a bare `ModuleNotFoundError` traceback to the user.
-- Repository root must be injected into `sys.path` via a pure-stdlib walk (find ancestor containing both `<project>/` and `common/` anchors) before any import is attempted.
-
-### 23.3 Environment/Dependency Check
-
-- Bootstrap Phase 6 must run `test_environment()` from the shared dependency checker to verify all required/optional dependencies.
-- `test_environment()` must maintain a `_PIP_TO_IMPORT` mapping for pip-name-to-import-name mismatches: `python-docx` → `docx`, `qdrant-client` → `qdrant_client`, `pymupdf` → `fitz`, `scikit-learn` → `sklearn`, etc.
-- All dependencies listed in the project's environment file must also be listed in the config `dependencies.required` or `dependencies.optional` section — the two sources must stay in sync.
-- If `test_environment()` returns `ready=False`, bootstrap must raise a structured `BootstrapError` with the missing dependency names and installation instructions (e.g., "Run: conda activate <env> && pip install <package>").
-
-### 23.4 Ghost/Stale Directory Prevention
-
-- Empty legacy directories that repeat the project anchor name (e.g., `<project>/<project>/`) can cause `discover_project_root()` to return the wrong project root, silently doubling path prefixes.
-- Before path resolution, scan for and archive/delete any stale subdirectories that match the project anchor name.
-- `discover_project_root()` must fall through to `default_base_path(anchor)` when an anchor directory exists but is empty or contains only irrelevant files.
-
-## 24. Cross-Source Alignment Audit
-
-When a concept (error code format, message ID, field name, configuration value, version number) spans **3+** independent sources, a formal cross-reference audit must be performed before the feature can be marked complete:
-
-**Typical multi-source concepts and their sources:**
-1. **Error codes**: `error_code_base.json` (pattern), `error_config.json` (registration), `error_setup_schema.json` (properties), design document, library code (BootstrapError), project code (raise site)
-2. **Message IDs**: `message_base.json` (format), `message_config.json` (registration), `message_setup_schema.json` (properties), design document, message manager code
-3. **Global paths**: `base_schema.json` (definitions), `config.json` (values), path resolver code, pipeline entry point, bootstrap manager, server code
-4. **System parameters**: `base_schema.json` (definitions), `config.json` (values), `system_parameters` helper, pipeline entry point, each consumer module
-
-**Audit procedure:**
-1. List all sources where the concept appears.
-2. For each source, verify: format names match, regex patterns accept all registered values, field names and types are consistent, and version numbers are aligned.
-3. Run `grep` for the concept's identifiers across the entire project and the shared library — ensure no stale references to old names/formats exist.
-4. Any mismatch in any source is a blocking defect — the feature is not complete until **all** sources agree.
+When a concept spans three or more independent sources, identify and check every source before closing the feature. Compare names, formats, values, versions, and consumers as applicable. Search for stale references and resolve discrepancies. Record the result with the verification evidence.
 
 ## 25. File Output Lifecycle Management
 
@@ -790,8 +316,14 @@ When a concept (error code format, message ID, field name, configuration value, 
   - Single overwrite file (preferred for write-only data)
   - Capped retention (keep last K files, delete oldest)
   - Explicit cleanup phase in the pipeline lifecycle
-- At each phase completion, check `output/` for accumulated stale files and clean them up.
+- At each phase completion, check `output/` for accumulated stale files and clean them up where authorised. Apply §25.3 to ZIP files.
 - Checkpoint files that are never used by resume/restart logic are dead code and should be removed — not just commented out.
+
+### 25.3 ZIP output requires a user instruction
+
+- Create, regenerate, replace, rename, archive or remove a ZIP in `output/` only when the user explicitly requests the applicable package action. Approval to change source files, data, UI, tests, documentation or a workplan phase does not authorise a ZIP update.
+- Keep existing ZIP files in place and byte-for-byte unchanged during routine work. Apply this rule to scripts, automated jobs, phase closeout, package preparation and cleanup. If verification needs an archive, use an isolated test location allowed by §7.1.
+- Record verified revisions in the workplan and test evidence. If they differ from an existing package, state which revisions were verified and which package is already available. Build or update the package only on explicit instruction. Verify its contents and record the change in the update log.
 
 ## 26. Issue Lifecycle Management
 
@@ -891,7 +423,7 @@ Complex issues should embed a checklist of closure criteria in the Description c
 ```
 [x] Fix search path — Done T1.99.31
 [x] Add 2 regression tests — Done TL003
-[x] Verify all tests pass — Result: all pass
+[x] Verify 277/277 green — Result: all pass
 ```
 
 Each item is a specific, verifiable claim. Simple issues (single-task, trivial) may omit the checklist.
@@ -931,7 +463,7 @@ In the workplan task table (`appendix_p1.4` or equivalent), the Tests column fol
 
 ### 26.11 Canonical Log Sections
 
-A canonical log has five ordered sections:
+A canonical issue log has five ordered sections. For EMS, use a title and scope for the metadata header. See §27.
 
 1. Metadata header
 2. Legend
@@ -990,14 +522,15 @@ Every project keeps **three logs**. Write to them as work proceeds, not at the e
 | `update_log.md` | one entry per file revision | `Uxxx` |
 | `test_log.md` | one entry per test run | `TLxxx` |
 
+- For these three EMS logs, use fixed filenames and sequential record IDs. Keep dates, evidence links and issue history. Append updates and tests. Edit issue status and resolution in the existing row and keep prior decision or closure evidence. Do not increment a file revision, archive a copy after a routine entry or log changes to the logs themselves.
 - Keep all three in `<project>/log/`. §26.12 names `<project>/log/issue_log.md` as the canonical
-  issue log; §13 requires an `update_log.md` entry on every file revision.
+  issue log; §13 requires an `update_log.md` entry on every controlled file revision. Routine edits to the three EMS logs are recorded by their own entries.
 - An issue's Resolution references its `Uxxx` (§26.9 Rule 1). A workplan task's Tests column
   references a `TLxxx` (§26.10).
 - Do not create a log entry without the artifact it references: §26.9 Rule 3 requires every `Uxxx`
   marked done to reference at least one `Ixxx` and one `T{phase}.{seq}`.
 - A project that names or locates its logs differently must record that in `knowledge.json`.
-- Treat §27 as the convention for all projects.
+- `*_log.md` files exist in this repository. Treat §27 as the convention for new projects and for migration.
 
 ## 28. Relocation and Import-Path Integrity
 
@@ -1022,30 +555,6 @@ When you fix a pattern-based defect — not a single-instance bug:
 §13 applies the same breadth rule to revision metadata: when a file's version or revision changes,
 every file that references it updates in the same edit cycle.
 
-## 30. Path Resolution SSOT and No Hardcoded Fallbacks
+## 30. Paths and configuration
 
-**Path resolution.** Resolve every directory and file path through the schema-driven `global_paths`
-definitions, with this precedence:
-
-```
-CLI argument  >  Schema default  >  code-native fallback
-```
-
-- Never use hardcoded path literals — for example `parent.parent.parent`, `"data"`, `"output"`.
-- Use anchor-folder-based discovery (`default_base_path(anchor)`) to find the project root, then
-  derive every sub-path from `global_paths` schema values.
-- Every path must flow through `resolve_paths()`, so one schema change updates all consumers.
-
-**No hardcoded fallback lists.** Never maintain a hardcoded list — required folders, required
-files, dependency lists, default paths — that duplicates a value already defined in a schema or
-config file. If the config is absent, raise a descriptive error. Never fall back silently to a
-second source of truth. Hardcoded duplicates diverge over time and violate SSOT.
-
-**How the two rules relate.** The `code-native fallback` in the precedence chain is a last resort
-for *locating the project root* when no CLI argument and no schema value exist. It is not a licence
-to duplicate schema-defined values in code. No-hardcoded-fallbacks forbids the duplication;
-path-resolution permits only the final fallback step.
-
-**Implementation status.** `global_paths`, `resolve_paths()` and `default_base_path()` are the
-target design in this document. They do not describe an existing implementation. Treat §30 as the
-target design; it does not describe current behaviour.
+Use the owning project's documented source for paths and configuration. Reuse configured defaults and required values. Report missing required configuration. Avoid hardcoded copies of paths, dependencies, and lists.
