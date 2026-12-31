@@ -1,12 +1,17 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Airworks | Compressed air engineering</title>
+<!doctype html>
+<!--
+Revision: 7.2 | Date: 2026-12-31 | Author: CodeBuddy (AI)
+Summary: V7.2 adds a general multi-source loop solver, optional auxiliary fixed-pressure sources, coupled local receiver storage and substep refinement for V8B mixed networks under CAS-EPC-PLAN-001 T5.2; V7.1 page design retained.
+-->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Airworks | Compressed air engineering</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#163344;font:14px/1.5 system-ui,sans-serif;--ink:#112e40;--green:#00776e;--line:#dce5e8;--red:#b53e28}header,.bar,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:var(--ink);color:white;padding:14px 24px;position:sticky;top:0;z-index:5}.brand{font-size:21px;letter-spacing:-.7px;font-weight:750}.mark{background:#4ed6b5;color:#143948;padding:4px 10px;border-radius:8px;font-size:21px}.push{margin-left:auto}header button{background:#204457;color:white;border-color:#385868}header .save{background:#64dfbe;color:#123e42}header small{color:#b9d5db}.frame{display:grid;grid-template-columns:208px minmax(0,1fr)}nav{background:#fff;border-right:1px solid var(--line);min-height:calc(100vh - 68px);padding:20px 12px}nav button{display:block;width:100%;text-align:left;border:0;padding:11px 9px;margin:3px 0;white-space:nowrap}nav button span{display:inline-block;width:30px;color:#73909e;font:12px monospace}nav .active{background:#ddf4ed;color:#006557}main{padding:24px;max-width:1630px;width:100%;margin:auto;margin-top:0;min-width:0}section,article{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0;margin:0 0 14px}article{padding:14px}h1,h2,h3,p{margin:0 0 9px}h1{font-size:26px;letter-spacing:-.8px}h2{font-size:17px}h3{font-size:14px}p,.muted,small{color:#56707e}small{font-size:12px}.kicker{font-weight:700;letter-spacing:1.4px;text-transform:uppercase;font-size:11px;color:var(--green);margin:6px 0}.bar{justify-content:space-between;margin-bottom:12px}button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #c9d7dd;border-radius:6px;padding:7px 10px;max-width:100%}button{font-weight:600;cursor:pointer;font-size:13px}button:hover{border-color:var(--green);background:#d9f2ed;color:#17465a}.primary{background:var(--green);color:white;border-color:var(--green)}input,select,textarea{width:100%;font-variant-numeric:tabular-nums}input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}input[type=range]{accent-color:var(--green);padding:0}input:focus,select:focus{outline:2px solid #28b9a2}label{display:block;color:#4b6776;font-size:12px}label input,label select{margin-top:4px;font-size:14px;color:#163344}.cards,.two,.fields,.split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1.75fr) minmax(260px,1fr)}.fields{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:10px 0}.cards strong{font-size:25px;font-weight:650;display:block;letter-spacing:-.6px;margin:4px 0;font-variant-numeric:tabular-nums}.warn,.good,.notice{background:#fff2e3;padding:10px 13px;border-radius:7px;color:#8d4e13;margin:8px 0 14px}.good{background:#e1f4eb;color:#14694c}.notice{background:#e8f2f8;color:#32536b}.bad{color:var(--red)!important}.pos{color:var(--green)}.pill{display:inline-block;border-radius:12px;font-size:11px;font-weight:700;letter-spacing:.4px;padding:4px 10px;background:#ffeadf;color:#a54124}.scroll{overflow:auto;max-height:65vh;margin:9px 0}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:8px 9px;border-bottom:1px solid #e6edef}th{position:sticky;top:0;background:#f2f7f8;color:#496573;font-size:12px;z-index:1}td input,td select{width:104px;min-width:68px;padding:6px}td input[type=number]{width:84px}td input[type=checkbox]{min-width:16px}td .wide{width:190px}tr:hover{background:#f5fbfa}.tools{margin:10px 0}.tools input,.tools select,.bar select{width:auto}.text{white-space:normal;min-width:140px}svg{display:block;width:100%;font:13px system-ui}hr{border:0;border-bottom:1px solid var(--line);margin:16px 0}.link{border:0;background:none;color:var(--green);padding:0;font:inherit;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}summary{cursor:pointer;font-weight:600}dialog{max-width:min(680px,95vw);width:95vw;border:0;border-radius:12px;padding:24px;color:var(--ink)}dialog::backdrop{background:#112e4060}.foot{padding:8px;color:#627f8e;font-size:12px}.track{height:6px;background:#e6eef1;border-radius:9px;margin:6px 0 13px}.track i{display:block;background:#14897f;height:100%;border-radius:9px}a{color:#00776e}#paper{display:none}
 @media(max-width:1080px){.split{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.frame{grid-template-columns:175px minmax(0,1fr)}main{padding:15px}nav{padding:10px 4px}nav button{font-size:12px}}
 @media(max-width:760px){header{position:static;padding:10px}header small{display:none}.frame{display:block}nav{display:flex;min-height:auto;overflow:auto}nav button{width:auto}nav div{display:none}.two{display:block}main{padding:10px}section{padding:12px}.cards strong{font-size:20px}}
 @media print{@page{size:A4 landscape;margin:13mm}header,.frame,dialog,button{display:none!important}#paper{display:block}body{background:white;font-size:11px}.scroll{overflow:visible;max-height:none}th{position:static}td,th{font-size:10px;padding:4px;white-space:normal;overflow-wrap:anywhere}#paper .scroll{overflow:visible}#paper table{white-space:normal}section{break-inside:auto}tr,svg,article,h2{break-inside:avoid}svg{max-height:300px}.page{break-before:page}}
 .moving .live7{visibility:hidden}#netMap [data-slot]:hover rect,#netMap [data-slot]:hover circle{stroke:#eb9a31;stroke-width:3}#netMap.moving [data-slot]{cursor:grabbing}#netMap [data-bundle]{transition:transform .12s ease} </style>
-<header><span class=mark>≋</span><span class=brand>Airworks</span><small>V7.0 &nbsp; / &nbsp; Compressed air engineering</small><small id=dirty class=push></small><button onclick="el('open').click()">Open JSON</button><input type=file hidden id=open accept=".json"><button class=save onclick="save()">Save project</button><button onclick="printReport()">Print / PDF</button></header>
-<div class=frame><nav id=nav></nav><main id=main></main></div><dialog id=modal><button class=push onclick="el('modal').close()">Close</button><div id=help></div></dialog><div id=paper></div>
+<header><span class=mark>≋</span><span class=brand>Airworks</span><small>V7.2 &nbsp; / &nbsp; Compressed air engineering</small><small id=dirty class=push></small><button type=button onclick="el('open').click()">Open JSON</button><input type=file hidden id=open accept=".json"><button type=button class=save onclick="save()">Save project</button><button type=button onclick="printReport()">Print / PDF</button></header>
+<div class=frame><nav id=nav></nav><main id=main></main></div><dialog id=modal aria-labelledby="helpTitle"><button type=button class=push onclick="el('modal').close()">Close</button><div id=help></div></dialog><div id=paper></div>
 <script>
 'use strict';
 const raw=
@@ -18,12 +23,12 @@ let a=[['S','A',25,77.9],['A','B',52,52.5],['B','C',34,52.5],['A','D',48,52.5],[
 if(l===1||l===3)a.push(['C','D',58,52.5]);if(l===3)a.push(['B','D',40,52.5]);
 if(l===4)a=[['S','A',25,77.9],['A','B',42,52.5],['B','C',30,52.5],['C','E',38,52.5],['E','D',48,35.1],['D','F',38,35.1]];
 if(l===2)a='ABCDEF'.split('').map((n,i)=>['S',n,25+i*12,52.5]);
-return a.map(([a,b,len,d],i)=>({id:'P'+(i+1),a,b,len,d,k:3,rough:.045,open:true,material:'CS'}))}
+return a.map(([a,b,len,d],i)=>({id:'P'+(i+1),a,b,len,d,k:3,rough:.045,open:true,material:'CS',valves:0}))}
 const base={name:'WIL00 · MFS compressed air',doc:'131236-WIL00-CL-M-0001',rev:'P01',by:'',checker:'',remarks:'Working study • confirm operating sequence and P&ID routes',atm:1.013,pref:1.013,tref:20,temp:20,margin:20,allow:true,vel:15,floor:6.05,leak:0,vol:6,nv:2,start:6.05,on:6.05,off:8,gross:1.2,units:2,duty:1,delay:0,purge:0,derate:1,dryer:3,trains:1,correct:1,dp:0,discharge:8,pdp:-40,quality:'Confirm particle / water / oil classes',hours:8000,kw:8,unload:2,tariff:.25,recover:30,span:3651,local:false,loss:.05,cycles:2,localHigh:7.5,localMin:6.05,pen:.5,gate:6,gateA:true,gateB:true,gateC:false,gateD:false,caseName:'Concurrent peak'};
-function originalInputs(){return {v:5,b:clone(base),u:clone(seed),p:pipes(0),n:['Source','Main tee','Valves','MFS','Instruments','Penstock','Hopper'].map((name,i)=>({id:'SABCDEF'[i],name,x:[78,245,447,654,448,654,653][i],y:[153,153,56,56,233,167,295][i]})),events:[
+function originalInputs(){return {v:7,b:clone(base),u:clone(seed),p:pipes(0),n:['Source','Main tee','Valves','MFS','Instruments','Penstock','Hopper'].map((name,i)=>({id:'SABCDEF'[i],name,x:[78,245,447,654,448,654,653][i],y:[153,153,56,56,233,167,295][i]})),events:[
 ...['U16','U67','U130','U134'].map(user=>({user,mode:'Valve IV',start:1,duration:5,q:0,mult:1,every:0,reps:1})),
-...['Test IV','Relax IV','RC IV','Instrument IV'].map((mode,i)=>({user:['U157','U158','U159','U165'][i],mode,start:1,duration:[120,206,481,30][i],q:0,mult:1,every:0,reps:1}))],saved:[]}}
-function pipe7(id,a,b,len,d){return {id,a,b,len,d,k:2,rough:.045,open:true,material:'CS'}}
+...['Test IV','Relax IV','RC IV','Instrument IV'].map((mode,i)=>({user:['U157','U158','U159','U165'][i],mode,start:1,duration:[120,206,481,30][i],q:0,mult:1,every:0,reps:1}))],saved:[],sources:[]}}
+function pipe7(id,a,b,len,d){return {id,a,b,len,d,k:2,rough:.045,open:true,material:'CS',valves:0}}
 function makeMain(p,ring=false){
 let use=p.n.filter(a=>a.id!=='S'&&(p.u.some(u=>u.node===a.id)||a.id!=='A'||a.name!=='Main tee'));
 if(!use.length)use=[{id:'B',name:'User',x:100,y:100}];
@@ -98,7 +103,9 @@ else if(g.card)pointForm(null,g.who);else selectLine(P.p.findIndex(e=>e.b===g.wh
 function diagram(t,interactive=false){
 if(!P.main)return freeDiagram(t,interactive);
 let m=P.main,N=m.order.length,w=196+164*N,H=m.ring?402:310,h=snap(t),ts=P.n.filter(a=>a.tee),end=164*N+82,mode=interactive?metric:'mbar';
-let s=`<svg viewBox="0 0 ${w} ${H}" ${interactive?`id="netMap" style="min-width:${w}px;user-select:none;touch-action:pan-y" onpointerdown="teeDown(event)" onpointermove="teeMove(event)" onpointerup="teeUp(event)" onpointercancel="teeUp(event,true)"`:''} aria-label="Continuous compressed air main with separate take-offs"><rect width="100%" height="100%" rx="12" fill="#f4f8fa"/>`;
+let aux=(P.sources||[]).filter(s=>s.open),info=aux.length?'AUX '+aux.slice(0,2).map(s=>s.node+' '+f(s.pressure,2)).join(' / ')+(aux.length>2?' +'+(aux.length-2):''):'';
+if(P.b.local&&R.local?.length)info=(info?info+' · ':'')+'LOCAL '+R.local.length+' ON';
+let s=`<svg viewBox="0 0 ${w} ${H}" ${interactive?`id="netMap" style="min-width:${w}px;user-select:none;touch-action:pan-y" onpointerdown="teeDown(event)" onpointermove="teeMove(event)" onpointerup="teeUp(event)" onpointercancel="teeUp(event,true)" onkeydown="teeKey(event)"`:''} aria-label="Continuous compressed air main with separate take-offs"><rect width="100%" height="100%" rx="12" fill="#f4f8fa"/>`;
 function stroke(e,d,lx,ly,angle=0,branch=false){
 let i=P.p.indexOf(e),z=hydraulic(i,t,h),v=mode==='mbar'?z.dp*1000:mode==='NL/s'?Math.abs(z.q):z.v,c=!z.a?'#bc5032':interactive&&i===selected?'#215cd1':branch?'#088675':'#154c61';
 return `<g data-pipe="${i}" style="cursor:pointer"><title>${e.id} · ${e.a} → ${e.b} · ${e.len} m · ${e.d} mm ID</title><path d="${d}" stroke="transparent" stroke-width="19" fill="none"/>${branch?`<line class="stem" x1="${lx}" x2="${lx}" y1="224" y2="${ly}" stroke="${c}" stroke-width="4" ${e.open?'':'stroke-dasharray="7 5"'}/>`:`<path d="${d}" stroke="${c}" stroke-linejoin="round" stroke-linecap="round" stroke-width="8" fill="none" ${e.open?'':'stroke-dasharray="10 7"'}/>`}
@@ -107,12 +114,12 @@ ${z.state==='Flow'?`<path class="live7" transform="translate(${lx},${branch?182:
 for(let i=0;i<N;i++){let x=246+i*164;s+=stroke(P.p.find(e=>e.b===ts[i].id),`M${x-164} 224H${x}`,x-82,224)}
 if(m.ring)s+=stroke(P.p.at(-1),`M${end} 224h72v117H82V224`,(end+82)/2,341,180);
 else s+=`<path d="M${end} 224h56m0 -13v26" fill="none" stroke="#154c61" stroke-width="7"/>`;
-s+=`<rect x="19" y="189" width="107" height="70" rx="10" fill="#123747"/><g fill="white" text-anchor="middle"><text x="72" y="216" font-weight="700">Source</text><text x="72" y="239">${f(h.pr.S,3)} barg</text></g><text x="22" y="37" fill="#456877" font-weight="700">${m.ring?'RING MAIN':'HEADER'}</text><text x="22" y="57" fill="#507080">${N} take-offs</text><text x="22" y="78" fill="#507080">${mode} · ${t} s</text>`;
+s+=`<rect x="19" y="189" width="107" height="70" rx="10" fill="#123747"/><g fill="white" text-anchor="middle"><text x="72" y="216" font-weight="700">Source</text><text x="72" y="239">${f(h.pr.S,3)} barg</text></g><text x="22" y="37" fill="#456877" font-weight="700">${m.ring?'RING MAIN':'HEADER'}</text><text x="22" y="57" fill="#507080">${N} take-offs</text><text x="22" y="78" fill="#507080">${mode} · ${t} s</text>${info?`<text x="22" y="99" fill="#456877" font-weight="700">${esc(info)}</text>`:''}`;
 for(let [i,id] of m.order.entries()){
 let x=246+i*164,n=P.n.find(a=>a.id===id),e=P.p.find(a=>a.b===id),off=n.offset||0,c=Number.isFinite(h.pr[id])?'#006c62':'#b74727';
 s+=`<g data-bundle="${i}">${stroke(e,`M${x} 224V${87+off}`,x,87+off,-90,true)}
-<g data-slot="${i}" data-user="${id}" class="card7" transform="translate(0,${off})" style="cursor:grab;touch-action:none"><title>${esc(n.name)} · drag to reorder or click to edit</title><rect x="${x-71}" y="29" width="142" height="63" rx="9" fill="white" stroke="${c}" stroke-width="1.5"/><text x="${x}" y="54" font-weight="700" text-anchor="middle" fill="${c}">${esc((id+' · '+n.name).slice(0,19))}</text><text class="live7" x="${x}" y="76" text-anchor="middle" fill="#25465a">${R.net.seen.has(id)?f(h.pr[id],3)+' barg':'Isolated'}</text></g>
-<g data-slot="${i}" style="cursor:grab;touch-action:none"><title>Drag along main to change take-off order</title><circle class="handle7" cx="${x}" cy="224" r="17" fill="#00796f" stroke="white" stroke-width="2"/><text class="number" x="${x}" y="229" fill="white" text-anchor="middle" font-weight="700">${i+1}</text><path d="M${x-29} 224l6 -6v12Z M${x+29} 224l-6 -6v12Z" fill="white"/><text class="live7" x="${x}" y="274" fill="#35556b" font-size="12" text-anchor="middle">${ts[i].id} · ${f(h.pr[ts[i].id],3)} barg</text></g></g>`}
+<g data-slot="${i}" data-user="${id}" class="card7" transform="translate(0,${off})" tabindex="0" role="button" aria-label="Take-off ${i+1} ${esc(n.name)}; arrow keys reorder, Enter edits" style="cursor:grab;touch-action:none"><title>${esc(n.name)} · drag or arrow keys to reorder, Enter to edit</title><rect x="${x-71}" y="29" width="142" height="63" rx="9" fill="white" stroke="${c}" stroke-width="1.5"/><text x="${x}" y="54" font-weight="700" text-anchor="middle" fill="${c}">${esc((id+' · '+n.name).slice(0,19))}</text><text class="live7" x="${x}" y="76" text-anchor="middle" fill="#25465a">${R.net.seen.has(id)?f(h.pr[id],3)+' barg':'Isolated'}</text></g>
+<g data-slot="${i}" tabindex="0" role="button" aria-label="Tee ${i+1} of ${N}; arrow keys reorder, Enter inspects" style="cursor:grab;touch-action:none"><title>Drag or use arrow keys to change take-off order</title><circle class="handle7" cx="${x}" cy="224" r="17" fill="#00796f" stroke="white" stroke-width="2"/><text class="number" x="${x}" y="229" fill="white" text-anchor="middle" font-weight="700">${i+1}</text><path d="M${x-29} 224l6 -6v12Z M${x+29} 224l-6 -6v12Z" fill="white"/><text class="live7" x="${x}" y="274" fill="#35556b" font-size="12" text-anchor="middle">${ts[i].id} · ${f(h.pr[ts[i].id],3)} barg</text></g></g>`}
 return s+'</svg>'}
 function mainPanel(){
 let m=P.main;
@@ -130,7 +137,7 @@ function days(){return sum(P.u.filter(u=>P.b.allow||u.group!=='Allowance').map(d
 function replay(){
 let p=6.05,err=0,low=p,at=0,rows=ref.map((v,i)=>{let q=sum(hist.slice(0,5).map(h=>h[i])),s=hist[5][i];p+=(s-q)*1.013/12000;err=max(err,Math.abs(p-v));if(p<low){low=p;at=i}return {p,q,s}});return {rows,err,low,at}}
 const legacy=replay();
-function network(n,edges,b){
+function network(n,edges,b,opt={}){
 let tree=[],seen=new Set(['S']),back={},all=edges.filter(e=>e.open),kids=['S'];
 for(let node of kids)for(let e of all){let t=e.a===node?e.b:e.b===node?e.a:null;if(t&&!seen.has(t)){seen.add(t);kids.push(t);back[t]={e,from:node,z:e.a===node?1:-1};tree.push(e)}}
 function path(v){let a=[];while(back[v]){let {e,from,z}=back[v];a.push([e,z]);v=from}return a}
@@ -140,8 +147,14 @@ function props(e,q){
 if(!q)return {re:0,fd:0,G:0,d:e.d/1000};let d=e.d/1000,G=q*.001*rho/(Math.PI*d*d/4),re=Math.abs(G)*d/mu,w=max(0,min(1,(re-2300)/1700)),fd=(1-w)*64/re+w*.25/Math.log10(e.rough/1000/(3.7*d)+5.74/max(2300,re)**.9)**2;
 return {fd,re,G,d}}
 function loss(e,q){if(!q)return 0;let {fd,G,d}=props(e,q);return (fd*e.len/d+e.k)*G*Math.abs(G)*287.05*T/1e10}
-let memo=new Map();
-function solve(load){
+let memo=new Map(),sources=opt.sources||[],tankDefs=opt.tanks||[],general=!!opt.local||!!opt.general||sources.some(s=>s.open),ids=new Set(n.map(x=>x.id)),adj=new Map(n.map(x=>[x.id,[]]));
+for(let e of all){if(!adj.has(e.a))adj.set(e.a,[]);if(!adj.has(e.b))adj.set(e.b,[]);adj.get(e.a).push([e,e.b]);adj.get(e.b).push([e,e.a])}
+function reach(bounds){let out=new Set(),stack=[];for(let k of Object.keys(bounds||{}))if(ids.has(k)&&!out.has(k)){out.add(k);stack.push(k)}while(stack.length){let u=stack.pop();for(let [e,v] of adj.get(u)||[])if(!out.has(v)){out.add(v);stack.push(v)}}return out}
+function cycleCount(list){let par=new Map(),find=x=>{while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x)}return x};for(let e of list){if(!par.has(e.a))par.set(e.a,e.a);if(!par.has(e.b))par.set(e.b,e.b)}let c=0;for(let e of list){let a=find(e.a),d=find(e.b);if(a===d)c++;else par.set(a,d)}return c}
+if(general){
+let seeds={};['S',...sources.filter(s=>s.open).map(s=>s.node),...tankDefs.map(t=>t.node)].forEach(k=>{if(ids.has(k))seeds[k]=0});seen=reach(seeds);loops=Array.from({length:cycleCount(all)})
+}
+function solveClassic(load){
 let key=kids.map(k=>load[k]||0).join('|');if(memo.has(key))return memo.get(key);
 let q=Object.fromEntries(edges.map(e=>[e.id,0])),sub={...load},delta={S:0};
 for(let t of kids.slice(1).reverse()){let {e,from,z}=back[t];q[e.id]=z*(sub[t]||0);sub[from]=(sub[from]||0)+(sub[t]||0)}
@@ -154,7 +167,79 @@ for(let [e,z] of loop)q[e.id]+=z*(lo+hi)/2}
 converged=loops.every(loop=>Math.abs(sum(loop.map(([e,z])=>z*loss(e,q[e.id]))))<1e-6)}
 for(let t of kids.slice(1)){let {e,from,z}=back[t];delta[t]=delta[from]+z*loss(e,q[e.id])}
 let ans={q,delta,converged};if(memo.size<2000)memo.set(key,ans);return ans}
-return {seen,solve,props,loops:loops.length,vel:(e,q,p)=>Math.abs(q)*.001*rho*287.05*T/(1e5*(p+b.atm)*Math.PI*(e.d/1000)**2)}}
+function flowAt(e,dH){
+if(!dH)return 0;let sign=dH<0?-1:1,target=Math.abs(dH),l10=loss(e,10);if(!(l10>0))return 0;
+let q=Math.max(1e-9,10*Math.pow(target/l10,1/1.8)),lo=0,hi=0;
+for(let i=0;i<60;i++){
+let f=loss(e,q)-target;if(Math.abs(f)<=1e-11*Math.max(1,target))break;
+if(f>0)hi=hi?Math.min(hi,q):q;else lo=Math.max(lo,q);
+if(hi&&lo&&hi-lo<1e-12*Math.max(1,hi))break;
+let h=Math.max(1e-7,q*1e-4),df=(loss(e,q+h)-loss(e,q))/h,nq=df>0?q-f/df:null;
+if(nq===null||!(nq>0)||!Number.isFinite(nq)||(hi&&nq>hi)||(lo&&nq<lo))nq=hi?(lo?(lo+hi)/2:hi/2):q*2;
+q=nq}
+return sign*q}
+function dLoss(e,q){let h=Math.max(1e-8,Math.abs(q)*1e-4);return (loss(e,q+h)-loss(e,q-h))/(2*h)}
+function linSolve(A,rhs){
+let m=rhs.length,M=A.map((r,i)=>[...r,rhs[i]]);
+for(let c=0;c<m;c++){
+let p=c;for(let r=c+1;r<m;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
+if(Math.abs(M[p][c])<1e-20)return null;if(p!==c){let t=M[p];M[p]=M[c];M[c]=t}
+let d=M[c][c];for(let j=c;j<=m;j++)M[c][j]/=d;
+for(let r=0;r<m;r++)if(r!==c){let f=M[r][c];if(f)for(let j=c;j<=m;j++)M[r][j]-=f*M[c][j]}
+}
+return M.map(r=>r[m])}
+function solveGeneral(load,bounds){
+let bnd={},atm=b.atm;for(let k of Object.keys(bounds||{}))if(ids.has(k)&&Number.isFinite(bounds[k]))bnd[k]=(Math.max(0,bounds[k])+atm)**2;
+let HS=bnd.S!==undefined?bnd.S:(Object.values(bnd)[0]??atm*atm),q=Object.fromEntries(edges.map(e=>[e.id,0])),delta={},inject={},pr={},H={},seenActive=reach(bounds),maxMass=0,maxHead=0,allConv=true,visited=new Set();
+for(let start of seenActive){
+if(visited.has(start))continue;
+let comp=[],stack=[start];visited.add(start);
+while(stack.length){let u=stack.pop();comp.push(u);for(let [e,v] of adj.get(u)||[])if(seenActive.has(v)&&!visited.has(v)){visited.add(v);stack.push(v)}}
+let compSet=new Set(comp),cEdges=all.filter(e=>compSet.has(e.a)&&compSet.has(e.b)),cb=comp.filter(x=>bnd[x]!==undefined);
+if(!cb.length)continue;
+let root=cb.includes('S')?'S':cb[0],order=[root],parentNode={},parentEdge={},seenTree=new Set([root]);
+for(let i=0;i<order.length;i++){let u=order[i];for(let [e,v] of adj.get(u)||[])if(compSet.has(v)&&!seenTree.has(v)){seenTree.add(v);parentNode[v]=u;parentEdge[v]=e;order.push(v)}}
+let qInit=Object.fromEntries(cEdges.map(e=>[e.id,0])),sub={};for(let k of comp)sub[k]=0;
+for(let i=order.length-1;i>0;i--){let t=order[i],e=parentEdge[t],p=parentNode[t],total=(bnd[t]===undefined?(load[t]||0):0)+(sub[t]||0);sub[p]=(sub[p]||0)+total;qInit[e.id]=(e.a===p?1:-1)*total}
+let curH={...bnd};curH[root]=bnd[root];
+for(let i=1;i<order.length;i++){let t=order[i],p=parentNode[t],e=parentEdge[t];if(bnd[t]!==undefined){curH[t]=bnd[t];continue}curH[t]=curH[p]-(e.a===p?1:-1)*loss(e,qInit[e.id])}
+let unknown=comp.filter(x=>bnd[x]===undefined),idxMap=new Map(unknown.map((id,i)=>[id,i])),conv=true,qtry=Object.fromEntries(cEdges.map(e=>[e.id,0])),finalResidual=0;
+if(unknown.length){
+let m=unknown.length,Hcur={...bnd};for(let u of unknown)Hcur[u]=curH[u];
+let evalF=(Hv,buildJ)=>{let F=new Array(m).fill(0),J=buildJ?Array.from({length:m},()=>new Array(m).fill(0)):null;for(let i=0;i<m;i++)F[i]=load[unknown[i]]||0;
+for(let e of cEdges){let qe=flowAt(e,Hv[e.a]-Hv[e.b]);qtry[e.id]=qe;let ia=idxMap.get(e.a),ib=idxMap.get(e.b),d=dLoss(e,qe),c=1/Math.max(d,1e-10);if(c>1e7)c=1e7;
+if(ia!==undefined){F[ia]+=qe;if(buildJ){J[ia][ia]+=c;if(ib!==undefined)J[ia][ib]-=c}}
+if(ib!==undefined){F[ib]-=qe;if(buildJ){J[ib][ib]+=c;if(ia!==undefined)J[ib][ia]-=c}}}
+return {F,J}}
+let maxF=Infinity;
+for(let it=0;it<100;it++){
+let {F,J}=evalF(Hcur,true);maxF=Math.max(...F.map(Math.abs));if(maxF<1e-8)break;
+let raw=linSolve(J,F.map(v=>-v));if(!raw){conv=false;break}
+let alpha=1,accepted=false;
+for(let ls=0;ls<14;ls++){
+let trial={...Hcur},ok=true;for(let i=0;i<m;i++){let v=Hcur[unknown[i]]+alpha*raw[i];if(!Number.isFinite(v)){ok=false;break}trial[unknown[i]]=v}
+if(!ok){alpha/=2;continue}
+let {F:Ft}=evalF(trial,false),nt=Math.max(...Ft.map(Math.abs));
+if(nt<maxF){Hcur=trial;maxF=nt;accepted=true;break}alpha/=2}
+if(!accepted){conv=false;break}
+}
+let {F}=evalF(Hcur,true);maxF=Math.max(...F.map(Math.abs));finalResidual=maxF;if(maxF>1e-8)conv=false;
+if(!conv)allConv=false;
+for(let u of unknown)curH[u]=Hcur[u];
+}
+for(let k of comp){H[k]=bnd[k]!==undefined?bnd[k]:curH[k];let Hv=H[k];delta[k]=HS-Hv;pr[k]=Hv>=atm*atm?Math.sqrt(Hv)-atm:NaN}
+for(let e of cEdges)qtry[e.id]=flowAt(e,H[e.a]-H[e.b]);
+for(let e of cEdges){let qe=qtry[e.id];q[e.id]=qe;let hr=Math.abs(loss(e,qe)-(H[e.a]-H[e.b]));if(hr>maxHead)maxHead=hr}
+for(let k of cb)inject[k]=(load[k]||0);
+for(let e of cEdges){let qe=qtry[e.id];if(bnd[e.a]!==undefined)inject[e.a]=(inject[e.a]||0)+qe;if(bnd[e.b]!==undefined)inject[e.b]=(inject[e.b]||0)-qe}
+for(let k of cb)if(!Number.isFinite(inject[k]))inject[k]=0;
+if(unknown.length)maxMass=Math.max(maxMass,finalResidual);
+}
+let sumInj=0,sumLoad=0;for(let k in inject)sumInj+=inject[k]||0;for(let k of seenActive)sumLoad+=load[k]||0;maxMass=Math.max(maxMass,Math.abs(sumInj-sumLoad));
+let converged=allConv&&maxMass<1e-6&&maxHead<1e-6;
+return {q,delta,pr,inject,seen:seenActive,converged,massResidual:maxMass,headResidual:maxHead}}
+function solve(load,bounds){return general?solveGeneral(load,bounds||{}):solveClassic(load)}
+return {seen,solve,props,loops:loops.length,general,reach,vel:(e,q,p)=>Math.abs(q)*.001*rho*287.05*T/(1e5*(p+b.atm)*Math.PI*(e.d/1000)**2)}}
 function profile(e,u,N){
 let a=new Float64Array(N+1),i=modes.indexOf(e.mode)-2;
 if(i>=0){for(let t=e.start;t<=N;t++){let q=hist[i][t-e.start+1]||0;if(!q)continue;a[t]=e.mult*(i===0?u.q/e.duration:i===1?e.q||q:i===2||i===3?u.q/u.t:q)}}
@@ -162,22 +247,90 @@ else for(let r=0;r<e.reps;r++){let start=e.start+e.every*r;if(start>N)break;let 
 return a}
 function validate(p){
 if(p.main){let m=p.main,ts=p.n.filter(a=>a.tee),ids=m.order;if(!ids.length||ids.length!==ts.length||unique(ids).length!==ts.length||p.p.length!==2*ids.length+Number(m.ring)||p.u.some(a=>!ids.includes(a.node))||ids.some((id,i)=>!p.p.some(e=>e.a===ts[i].id&&e.b===id)||!p.p.some(e=>e.b===ts[i].id&&e.a===(i?ts[i-1].id:'S'))))throw Error('Invalid header or branch connection.');}
-if(p.v!==5||!p.b||!['n','p','u','events','saved'].every(k=>Array.isArray(p[k])))throw Error('Select an Airworks v5–v7 project.');
+if(![5,7].includes(p.v)||!p.b||!['n','p','u','events','saved'].every(k=>Array.isArray(p[k])))throw Error('Select an Airworks v5–v7 project.');
 let b=p.b;for(let k in base)if(typeof b[k]!==typeof base[k]||typeof b[k]==='number'&&!Number.isFinite(b[k]))throw Error('Invalid field '+k);
 for(let k in base)if(typeof b[k]==='number'&&b[k]<0&&!['pdp','temp','tref'].includes(k))throw Error('Negative '+k);
-for(let k of ['atm','pref','vol','nv','vel','marginX','units','dryer','correct','recover','trains','pen','gate','cycles','derate'].filter(x=>x!=='marginX'))if(!(b[k]>0))throw Error('Positive value required for '+k);
+for(let k of ['atm','pref','vol','nv','vel','units','dryer','correct','recover','trains','pen','gate','cycles','derate'])if(!(b[k]>0))throw Error('Positive value required for '+k);
 for(let k of ['span','nv','delay','units','duty','trains','cycles'])if(!Number.isInteger(b[k]))throw Error('Use a whole number for '+k);
 if(b.span<1||b.span>86400||b.temp<=-273.15||b.tref<=-273.15||b.start>b.off||b.on>=b.off||b.purge>=100||b.duty>b.units||b.localHigh<=b.localMin)throw Error('Check pressure bands, temperature, purge, duty count or duration (1–86,400 s).');
-if(p.n.some(x=>typeof x.name!=='string')||p.u.some(x=>['tag','group','note','source'].some(k=>typeof x[k]!=='string'))||p.p.some(x=>typeof x.material!=='string'))throw Error('Invalid descriptions.');if(p.n.length<2||p.n[0].id!=='S'||p.events.length*(b.span+1)>15000000)throw Error('Keep at least two nodes including source S, and check event count / duration.');
+if(p.n.some(x=>typeof x.name!=='string')||p.u.some(x=>['tag','group','note','source','drawing','vendorDoc','refState','uncertainty','owner','status'].some(k=>x[k]!==undefined&&typeof x[k]!=='string'))||p.p.some(x=>typeof x.material!=='string'))throw Error('Invalid descriptions.');if(p.n.length<2||p.n[0].id!=='S'||p.events.length*(b.span+1)>15000000)throw Error('Keep at least two nodes including source S, and check event count / duration.');
 for(let list of [p.n,p.p,p.u])if(unique(list.map(u=>u.id)).length!==list.length||list.some(u=>!/^[A-Z][A-Za-z0-9_-]*$/.test(u.id)))throw Error('Use unique IDs starting with a capital letter.');
 let node=id=>p.n.some(n=>n.id===id),positive=(o,keys,m=0)=>keys.split(' ').every(k=>Number.isFinite(o[k])&&o[k]>=m);
 for(let n of p.n)if(!positive(n,'x y')||n.x>760||n.y>345)throw Error('Node coordinates outside diagram.');
+if(p.sources!==undefined){
+if(!Array.isArray(p.sources))throw Error('Auxiliary sources must be an array.');
+let used=new Set();
+for(let s of p.sources){if(!s||typeof s!=='object'||!node(s.node)||s.node==='S'||used.has(s.node)||typeof s.name!=='string'||!s.name.trim()||!Number.isFinite(s.pressure)||s.pressure<0||typeof s.open!=='boolean')throw Error('Check independent source node, name, pressure and switch.');used.add(s.node)}
+if(b.local){let tankNodes=localTankDefs(p).map(t=>t.node).filter(Boolean);if(new Set(tankNodes).size!==tankNodes.length)throw Error('Coupled local receivers must connect at different nodes.');if(tankNodes.some(id=>used.has(id)))throw Error('Independent source node cannot share a coupled local receiver node.')}
+}
 for(let e of p.p)if(!node(e.a)||!node(e.b)||e.a===e.b||!positive(e,'len k rough')||!positive(e,'d',.01)||typeof e.open!=='boolean')throw Error('Check endpoints and dimensions of '+e.id);
 for(let u of p.u)if((u.id.slice(1)>168&&p.u.some(z=>z!==u&&z.tag===u.tag))||!node(u.node)||!positive(u,'qty q count pre')||!(u.t>0&&Number.isFinite(u.t))||!String(u.tag).trim())throw Error('Check consumer '+u.id);
 for(let e of p.events)if(!p.u.some(u=>u.id===e.user)||!modes.includes(e.mode)||!positive(e,'q mult every')||!['start','duration','reps','every'].every(k=>Number.isInteger(e[k])&&e[k]>=(k==='every'?0:1))||e.reps>86400||e.reps*min(b.span,e.duration)>2e7||e.reps>1&&e.every===0)throw Error('Check event tag, whole seconds, count or interval.');
 }
 
-function simulate(p){
+function localTankDefs(p){
+let b=p.b,out=[];if(!b.local)return out;
+for(let [key,name,group,vol] of [['pen','Penstock','Penstock',b.pen],['gate','Hopper','Gate',b.gate]]){
+let users=p.u.filter(u=>u.group===group);if(!users.length)continue;let node=users[0].node;if(!p.n.some(n=>n.id===node))continue;
+out.push({key,name,group,node,volume:vol,high:b.localHigh,floor:b.localMin})}
+return out}
+function simulate(p,substeps=1){
+validate(p);let general=p.b.local||(p.sources||[]).length>0;
+if(!general&&substeps===1)return simulateClassic(p);
+return simulateMixed(p,substeps)}
+function simulateMixed(p,substeps=1){
+let {b,n,p:edges,u,events}=p,tankDefs=localTankDefs(p),sources=p.sources||[],net=network(n,edges,b,{general:b.local||sources.length>0,sources,local:b.local,tanks:tankDefs}),T=(b.temp+273.15)/(b.tref+273.15),V=b.vol*b.nv,coef=b.pref*T/(1000*V),capacity=b.gross*b.duty*b.derate,netFlow=capacity*(1-b.purge/100)*1000/60;
+let loads=events.map(e=>{let user=u.find(x=>x.id===e.user);return {e,user,a:profile(e,user,b.span)}});
+let locals=tankDefs.map(t=>({...t,p:t.high,low:t.high,coef:b.pref*T/(1000*t.volume),recharge:0,discharge:0,below:0,short:0}));
+let pressure=b.start,loaded=false,wait=0,rows=[],low=b.start,at=0,below=0,peak=0,pt=0,miss=0,cycles=0,run=0,critical=Infinity,ct=0,tag='',bad=false,speed=0,depleted=false,def=0,big=0,maxMassRes=0,maxHeadRes=0,disc=n.filter(x=>!net.seen.has(x.id)),maxPipe=edges.map(()=>({q:0,v:0,dp:0,t:0,at:0,ok:false})),activeMiss=new Set(),restored=null;
+for(let t=0;t<=b.span;t++){
+let sAcc=0,qSecond=0,mSecond=Infinity,idSecond='',maxUnserved=0,validSecond=true,lastInject={},lastBounds={},lastMassRes=0,lastHeadRes=0;
+if(t){if(pressure>=b.off-1e-10)loaded=false;if(!loaded&&pressure<=b.on&&netFlow>0){if(wait>=b.delay){loaded=true;cycles++;wait=0}else wait++}if(loaded)run++}
+let steps=t?substeps:1,dt=t?1/substeps:0;
+for(let sub=0;sub<steps;sub++){
+let seeds={S:0};for(let s of sources)if(s.open)seeds[s.node]=0;for(let L of locals)if(L.p>L.floor+1e-9)seeds[L.node]=0;
+let seedReach=net.reach(seeds),bounds={S:Math.max(0,pressure)},floorNodes=new Set();
+for(let s of sources)if(s.open)bounds[s.node]=s.pressure;
+for(let L of locals){if(L.p>L.floor+1e-9)bounds[L.node]=Math.max(0,L.p);else if(seedReach.has(L.node)){bounds[L.node]=Math.max(0,L.floor);floorNodes.add(L.node)}}
+let h=null,load={},act=[],seenActive=new Set(),unserved=0;
+for(let attempt=0;attempt<4;attempt++){
+seenActive=net.reach(bounds);load={};act=[];unserved=0;
+for(let z of loads){let a=z.a[t];if(a>0){let k=z.user.node;if(seenActive.has(k)){load[k]=(load[k]||0)+a;act.push(z.user)}else{unserved+=a;activeMiss.add(z.user.tag)}}}
+if(t&&b.leak>0)load.S=(load.S||0)+b.leak;
+h=net.solve(load,bounds);
+let badFloor='';for(let node of floorNodes)if((h.inject?.[node]||0)>1e-8){badFloor=node;break}
+if(!badFloor)break;
+delete bounds[badFloor];floorNodes.delete(badFloor);
+}
+let pr=h.pr||{},IS=h.inject?.S||0,validStep=h.converged!==false;
+for(let k of h.seen||[])if(!Number.isFinite(pr[k]))validStep=false;
+if(!validStep)validSecond=false;
+for(let a of act){let y=pr[a.node]-b.loss-a.pre;if(Number.isFinite(y)&&y<mSecond){mSecond=y;idSecond=a.tag}}
+if(unserved>maxUnserved)maxUnserved=unserved;
+let qNow=sum(Object.values(load));if(qNow>qSecond)qSecond=qNow;
+for(let i=0;i<edges.length;i++){let e=edges[i],o=maxPipe[i],flow=h.q[e.id]||0,v=net.vel(e,flow,min(pr[e.a],pr[e.b]));if(e.open&&Number.isFinite(v)){if(v>o.v){o.v=v;o.t=t}o.q=max(o.q,Math.abs(flow));let drop=Math.abs(pr[e.a]-pr[e.b]);if(Number.isFinite(drop)&&drop>o.dp){o.dp=drop;o.at=t}o.ok=true;speed=max(speed,v)}}
+if(Number.isFinite(h.massResidual))maxMassRes=Math.max(maxMassRes,h.massResidual);
+if(Number.isFinite(h.headResidual))maxHeadRes=Math.max(maxHeadRes,h.headResidual);
+lastInject=h.inject||{};lastBounds={...bounds};lastMassRes=h.massResidual||0;lastHeadRes=h.headResidual||0;
+if(t){
+let s=0;if(loaded)s=Math.max(0,Math.min(netFlow,IS+Math.max(0,b.off-pressure)/Math.max(1e-12,coef*dt)));
+pressure+=(s-IS)*coef*dt;def=Math.max(0,def+(IS-s)*dt);big=Math.max(big,def);sAcc+=s*dt;
+for(let L of locals){if(bounds[L.node]===undefined)continue;let qt=lastInject[L.node]||0;
+if(qt>0){let pn=L.p-qt*L.coef*dt;if(pn<L.floor-1e-9){L.short+=(L.floor-pn)/(L.coef*dt)*dt;L.below++;pn=L.floor}L.p=pn;L.discharge+=qt*dt;L.low=Math.min(L.low,L.p)}
+else if(qt<0){L.p=L.p-qt*L.coef*dt;L.recharge+=(-qt)*dt;L.low=Math.min(L.low,L.p)}}
+if(pressure<low){low=pressure;at=t;restored=null}
+}
+}
+if(mSecond<critical){critical=mSecond;ct=t;tag=idSecond}
+if(t){if(t>at&&restored===null&&pressure>=b.start-1e-9)restored=t;if(pressure<b.floor-1e-8)below++}
+if(mSecond< -1e-8||maxUnserved>0)miss++;
+if(qSecond>peak){peak=qSecond;pt=t}
+if(!validSecond)bad=true;
+rows.push({p:pressure,s:sAcc,q:qSecond,m:mSecond,id:idSecond,unserved:maxUnserved,valid:validSecond,src:{...lastInject},localP:locals.map(x=>x.p),bounds:{...lastBounds},massRes:lastMassRes,headRes:lastHeadRes});
+if(pressure<=0){depleted=true;break}}
+let localSummary=locals.map(t=>({key:t.key,name:t.name,group:t.group,node:t.node,volume:t.volume,initial:t.high,floor:t.floor,p:t.p,low:t.low,recharge:t.recharge,discharge:t.discharge,short:t.short,below:t.below}));
+return {rows,low,at,below,peak,pt,critical,ct,tag,bad,speed,net,loads,disc,activeMiss:[...activeMiss],maxPipe,depleted,miss,cycles,run,capacity,netFlow,V,T,big,restored,local:localSummary,sources:sources.map((s,i)=>({...s,index:i})),maxMassRes,maxHeadRes}}
+function simulateClassic(p){
 validate(p);let {b,n,p:edges,u,events}=p,net=network(n,edges,b),T=(b.temp+273.15)/(b.tref+273.15),V=b.vol*b.nv,coef=b.pref*T/(1000*V),capacity=b.gross*b.duty*b.derate,netFlow=capacity*(1-b.purge/100)*1000/60;
 let loads=events.map(e=>{let user=u.find(x=>x.id===e.user);return {e,user,a:profile(e,user,b.span)}});
 let pressure=b.start,loaded=false,wait=0,rows=[],low=b.start,at=0,below=0,peak=0,pt=0,miss=0,cycles=0,run=0,critical=Infinity,ct=0,tag='',bad=false,speed=0,depleted=false,def=0,big=0,disc=n.filter(x=>!net.seen.has(x.id)),maxPipe=edges.map(()=>({q:0,v:0,dp:0,t:0,at:0,ok:false})),activeMiss=new Set(),restored=null;
@@ -202,8 +355,9 @@ return {avg,design,net,draw,recharge,need,ratio,kwh,treated:b.dryer*b.trains*b.c
 function localRows(){
 let b=P.b,select=P.u.filter(u=>u.group==='Valve'||u.group==='Allowance'&&b.allow),amount=u=>u.q*u.qty;
 return [['Main · valve reserve',sum(select.map(amount)),b.off,b.floor,R.V],['Penstock',sum(P.u.filter(u=>u.group==='Penstock').map(amount)),b.localHigh,b.localMin,b.pen],['Hopper',sum(P.u.filter(u=>u.group==='Gate'&&(b['gate'+'ABCD'[+u.id.slice(1)-161]]??true)).map(amount)),b.localHigh,b.localMin,b.gate]].map(([name,q,h,l,v])=>{let draw=q*b.cycles*2/1000,need=h>l&&q>0?draw*b.pref*R.T/(h-l):NaN;return [name,f(q),f(draw,3),f(h)+' → '+f(l),f(need,3),f(v),check(v>=need,Number.isFinite(need))]})}
+function localDyn(){if(!P.b.local)return '';if(!R.local||!R.local.length)return '<div class=warn>No Penstock or Hopper consumer node is available for dynamic coupling.</div>';return table('Tank|Node|Group|Initial m³|Initial barg|Floor barg|Lowest barg|Final barg|Recharge Nm³|Supply Nm³|Below floor s|Check',R.local.map(t=>[esc(t.name),t.node,esc(t.group),f(t.volume,3),f(t.initial),f(t.floor),f(t.low,3),f(t.p,3),f(t.recharge,3),f(t.discharge,3),t.below,check(t.low>=t.floor-1e-6&&!R.bad&&t.short<1e-6)]))}
 const names=['Overview','Design basis','Consumers','Sequence','Supply & storage','Piping network','Case comparison','Calculation book','Reports & MTO','Workbook replay'];
-function btn(title,js,cl=''){return `<button class="${cl}" onclick="${esc(js)}">${esc(title)}</button>`}
+function btn(title,js,cl=''){return `<button type="button" class="${cl}" onclick="${esc(js)}">${esc(title)}</button>`}
 function go(i){placing=false;page=i;el('main').innerHTML='';render();window.scrollTo(0,0)}
 function card(a,b,c='',cl=''){return `<article><small>${a}</small><strong class="${cl}">${b}</strong><small>${c}</small></article>`}
 function table(head,rows){return `<div class=scroll><table><thead><tr>${head.split('|').map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}
@@ -214,7 +368,7 @@ function field(path,choices=null,cl=''){
 if(P.main&&/^p\.\d+\.[ab]$/.test(path))return '<b>'+esc(path.split('.').reduce((a,k)=>a[k],P))+'</b>';
 let val=path.split('.').reduce((a,k)=>a[k],P),attr=`data-path="${esc(path)}" class="${cl}" aria-label="${esc(path)}"`;
 return choices?`<select ${attr}>${opts(choices,val)}</select>`:typeof val==='boolean'?`<input ${attr} type=checkbox ${val?'checked':''}>`:`<input ${attr} type="${typeof val==='number'?'number':'text'}" step=any value="${esc(val)}">`}
-const labels={name:'Project',doc:'Document no.',rev:'Revision',by:'Prepared by',checker:'Checked by',remarks:'Basis / revision note',atm:'Site pressure · bara',pref:'Reference · bara',tref:'Reference · °C',temp:'Air / vessel · °C',margin:'Growth · %',allow:'Include 12 allowances',vel:'Velocity limit · m/s',floor:'Receiver floor · barg',leak:'Header leak · NL/s',vol:'Each vessel · m³',nv:'Vessels online',start:'Initial · barg',on:'Load at · barg',off:'Unload at · barg',gross:'Each unit · Nm³/min',units:'Units installed',duty:'Units running duty',delay:'Load delay · s',purge:'Running purge · %',derate:'Site flow factor',dryer:'Each dryer · Nm³/min',trains:'Dryers online',correct:'Dryer capacity factor',dp:'Treatment loss · bar',discharge:'Discharge · barg',pdp:'Pressure dew point · °C',quality:'Air quality requirement',hours:'Operating h/year',kw:'Loaded kW/unit',unload:'Unloaded kW/unit',tariff:'SGD/kWh',recover:'Recharge target · min',span:'Simulation · seconds',loss:'Terminal loss · bar',cycles:'Reserve cycles',localHigh:'Local initial · barg',localMin:'Local floor · barg',pen:'Penstock tank · m³',gate:'Hopper tank · m³',gateA:'023 · 0101',gateB:'025 · 0101',gateC:'023 · 0201',gateD:'025 · 0201',caseName:'Case name'};
+const labels={name:'Project',doc:'Document no.',rev:'Revision',by:'Prepared by',checker:'Checked by',remarks:'Basis / revision note',atm:'Site pressure · bara',pref:'Reference · bara',tref:'Reference · °C',temp:'Air / vessel · °C',margin:'Growth · %',allow:'Include 12 allowances',vel:'Velocity limit · m/s',floor:'Receiver floor · barg',leak:'Header leak · NL/s',vol:'Each vessel · m³',nv:'Vessels online',start:'Initial · barg',on:'Load at · barg',off:'Unload at · barg',gross:'Each unit · Nm³/min',units:'Units installed',duty:'Units running duty',delay:'Load delay · s',purge:'Running purge · %',derate:'Site flow factor',dryer:'Each dryer · Nm³/min',trains:'Dryers online',correct:'Dryer capacity factor',dp:'Treatment loss · bar',discharge:'Discharge · barg',pdp:'Pressure dew point · °C',quality:'Air quality requirement',hours:'Operating h/year',kw:'Loaded kW/unit',unload:'Unloaded kW/unit',tariff:'SGD/kWh',recover:'Recharge target · min',span:'Simulation · seconds',loss:'Terminal loss · bar',local:'Coupled local receivers',cycles:'Reserve cycles',localHigh:'Local initial · barg',localMin:'Local floor · barg',pen:'Penstock tank · m³',gate:'Hopper tank · m³',gateA:'023 · 0101',gateB:'025 · 0101',gateC:'023 · 0201',gateD:'025 · 0201',caseName:'Case name',drawing:'Drawing no. / rev',vendorDoc:'Vendor doc / page',uncertainty:'Uncertainty',owner:'Data owner',status:'Data status'};
 const hints={
 atm:'Add site barometric pressure to gauge pressure for absolute pressure in piping. Use site elevation and design weather.',
 pref:'All NL and Nm³ must refer to this dry absolute pressure and reference temperature. Convert FAD and supplier data before entry. Existing quantities are not renormalized automatically.',
@@ -242,9 +396,54 @@ span:'1–86,400 seconds. Workbook traces end at 3,651 s. Add custom events for 
 duty:'All enabled duty machines load together. Standbys are excluded. Use zero to study total supply loss.',
 gross:'Rated normalized gross delivery at the required pressure, before dryer purge. Enter each identical machine separately through the unit count.',
 vol:'Internal water capacity of each identical main receiver connected during the case. Exclude isolated vessels.',
-localMin:'Minimum acceptable pressure in a dedicated receiver. Check separate losses to local consumers.'};
-function help(k){el('help').innerHTML=`<h2>${esc(labels[k])}</h2><p>${esc(hints[k]||'Use the approved project basis, operating philosophy or vendor datasheet. Record the source under Design basis.')}</p><b>Current entry &nbsp; ${esc(P.b[k])}</b>`;el('modal').showModal()}
-function fields(s){return '<div class=fields>'+s.split(' ').map(k=>`<div><button class=link onclick="help('${k}')">${labels[k]}</button>${field('b.'+k)}</div>`).join('')+'</div>'}
+localMin:'Minimum acceptable pressure in a dedicated receiver. Check separate losses to local consumers.',local:'When on, the Penstock and Hopper tanks act as dynamic pressure boundaries at their consumer nodes. They supply connected local demand and accept recharge from the network; flow is counted once at the node boundary.',drawing:'P&ID or drawing number and revision that establishes this consumer.',vendorDoc:'Vendor document number and page for the stated quantity.',uncertainty:'Stated uncertainty or tolerance on this input.',owner:'Person or discipline that owns and confirms this input.',status:'Verified, provisional or unverified data status.'};
+let modalReturn=null,modalReturnSel=null;
+function modalFocusSelector(a){
+if(!a||a===document.body)return null;
+if(a.dataset?.slot!==undefined)return `#netMap [data-slot="${a.dataset.slot}"]${a.dataset.user?'[data-user]':':not([data-user])'}`;
+if(a.dataset?.node!==undefined)return `#netMap [data-node="${a.dataset.node}"]`;
+if(a.id)return `#${a.id}`;
+let label=a.getAttribute('aria-label');
+return label?`#main [aria-label="${label.replace(/"/g,'\\"')}"]`:null;
+}
+function openModal(){
+let a=document.activeElement,d=el('modal');modalReturn=a;modalReturnSel=modalFocusSelector(a);
+d.showModal();
+(d.querySelector('#pointForm input,#pointForm select')||d.querySelector('#help button,button')||d.querySelector('button'))?.focus();
+d.addEventListener('close',()=>{if(page===5)render();(modalReturnSel&&el('main').querySelector(modalReturnSel)||modalReturn)?.focus();},{once:true});
+}
+const traceUnits={atm:'bara',pref:'bara',tref:'°C',temp:'°C',margin:'%',vel:'m/s',floor:'barg',leak:'NL/s',vol:'m³',nv:'count',start:'barg',on:'barg',off:'barg',gross:'Nm³/min',units:'count',duty:'count',delay:'s',purge:'%',derate:'factor',dryer:'Nm³/min',trains:'count',correct:'factor',dp:'bar',discharge:'barg',pdp:'°C',hours:'h/year',kw:'kW',unload:'kW',tariff:'SGD/kWh',recover:'min',span:'s',loss:'bar',local:'switch',cycles:'count',localHigh:'barg',localMin:'barg',pen:'m³',gate:'m³'};
+const traceFormula={floor:'Pminimum = lowest active user required barg + terminal loss + piping loss',start:'P0 bound = Pminimum + Pref x T ratio x cumulative net draw / V',on:'Cut-in setpoint at main receiver sensor',off:'Cut-out setpoint at main receiver sensor',gross:'Package rated normalized delivery at required discharge pressure',vol:'V >= draw x Pref x T ratio / (P0 - floor)',nv:'Vtotal = each vessel volume x vessels online',margin:'Design = average daily demand / 1440 x (1 + margin/100) + leak x 0.06',purge:'Gross required = (design + drawer / recover) / (1 - purge/100) / derate',vel:'v = Qactual / pipe area; compare with screening limit'};
+function trace(what,key){
+let b=P.b,s=sizing(),def,src,form,sub,unit,res,crit,ok;
+if(what==='b'){
+def=labels[key]||key;src=hints[key]||'Project basis, vendor datasheet or approved design record.';
+form=traceFormula[key]||'Direct input; no derivation.';sub='Entered value '+String(b[key]);
+unit=traceUnits[key]||'—';
+res=key==='floor'||key==='start'||key==='on'?f(R.low,5)+' barg minimum':key==='gross'?f(R.capacity,4)+' Nm³/min capacity':key==='vol'?f(R.V,2)+' m³ online':String(b[key]);
+crit=hints[key]||'Confirm against the approved basis and design checks.';
+ok=!R.bad;
+}else{
+let results={
+low:['Lowest receiver pressure','P0 - Pref x T ratio x cumulative net draw / V',`${f(b.start)} - ${f(b.pref)} x ${f(R.T,4)} x ${f((b.start-R.low)*R.V/b.pref/R.T,4)} / ${R.V}`,'barg',f(R.low,5),'>= floor '+f(b.floor),!R.below&&!R.depleted],
+peak:['Peak connected draw','Maximum sum of active event traces per second','Peak of R.rows[].q','NL/s',f(R.peak,3),'Within firm supply or stored reserve',!R.depleted],
+critical:['Worst active user margin','min(Pnode - terminal loss - required pressure)','At '+R.ct+' s for '+(R.tag||'none'),'bar',f(R.critical,3),'>= 0 bar',!R.bad&&R.critical>=0],
+design:['Design average demand','Average daily x (1 + margin/100) + leak x 0.06',`${f(s.avg,5)} x ${f(1+b.margin/100)} + ${b.leak} x 0.06`,'Nm³/min',f(s.design,5),'<= net capacity '+f(s.net,3),s.net>=s.design],
+net:['Firm net capacity','Duty x gross x derate x (1 - purge/100)',[b.duty,b.gross,b.derate,1-b.purge/100].join(' x '),'Nm³/min',f(s.net,4),'>= design '+f(s.design,3),s.net>=s.design],
+treated:['Corrected dryer inlet','Online x rating x correction',[b.trains,b.dryer,b.correct].join(' x '),'Nm³/min',f(s.treated),'>= gross capacity '+f(R.capacity),s.treated>=R.capacity],
+need:['Gross duty rating screen','(Design + max draw / recover)/(1 - purge)/derate',`(${f(s.design,4)} + ${f(s.draw,4)} / ${b.recover}) / ${1-b.purge/100} / ${b.derate}`,'Nm³/min',f(s.need,4),'<= installed gross',true],
+volume:['Peak storage screen','Max draw x Pref x T ratio / (P0 - floor)',`${f(s.draw,4)} x ${b.pref} x ${f(R.T,4)} / (${b.start} - ${b.floor})`,'m³',f(s.volume,4),'<= online volume '+f(R.V),Number.isFinite(s.volume)&&s.volume<=R.V],
+speed:['Peak velocity','max |Qactual| / A over all simulated seconds','See lineData() and mto()','m/s',f(R.speed),'<= '+f(b.vel)+' m/s',!R.bad&&R.speed<=b.vel]
+};
+let r=results[key];if(!r)return;[def,form,sub,unit,res,crit,ok]=r;
+src='Solved case R from '+b.doc+' rev '+b.rev+' / '+b.caseName;
+}
+el('help').innerHTML=`<h2 id=helpTitle>${esc(def)}</h2><table><tbody><tr><th>Definition</th><td>${esc(def)}</td></tr><tr><th>Source</th><td>${esc(src)}</td></tr><tr><th>Formula</th><td>${esc(form)}</td></tr><tr><th>Substitution</th><td>${esc(sub)}</td></tr><tr><th>Units</th><td>${esc(unit)}</td></tr><tr><th>Result</th><td><b>${esc(res)}</b></td></tr><tr><th>Criterion</th><td>${esc(crit)}</td></tr><tr><th>Status</th><td>${check(!!ok)}</td></tr></tbody></table><p><button type=button class=link onclick="el('modal').close()">Return</button></p>`;
+openModal();
+}
+function help(k){trace('b',k)}
+function traceSelect(){let k=el('traceKey').value;if(k.startsWith('r.'))trace('r',k.slice(2));else trace('b',k)}
+function fields(s){return '<div class=fields>'+s.split(' ').map(k=>`<div><button type=button class=link onclick="help('${k}')">${labels[k]}</button>${field('b.'+k)}</div>`).join('')+'</div>'}
 function change(fn){
 let old=clone(P);try{fn();R=simulate(P);dirty=true;render()}catch(e){P=old;R=simulate(P);render();alert(e.message)}}
 document.addEventListener('change',ev=>{let x=ev.target;if(!x.dataset.path)return;let path=x.dataset.path.split('.'),k=path.pop();change(()=>{let o=path.reduce((a,k)=>a[k],P);if(x.type==='number'&&!x.value)throw Error('Enter a number or zero.');o[k]=x.type==='checkbox'?x.checked:x.type==='number'?+x.value:x.value})})
@@ -259,7 +458,7 @@ time=min(time,N);return `<div class=bar><small>Receiver · barg &nbsp; <span cla
 function reading(r){return `<b>${time} s</b> &nbsp; ${f(r.p,3)} barg &nbsp; • &nbsp; Draw ${f(r.q)} NL/s &nbsp; • &nbsp; Inlet ${f(r.s)} NL/s`}
 function inspect(t,N){time=t;el('marker').setAttribute('transform','translate('+(43+667*time/N)+',0)');el('reading').innerHTML=reading((page===9?legacy:R).rows[t])}
 function metrics(){let b=P.b;return '<div class=cards>'+card('Daily demand',f(days(),1)+' <small>Nm³/d</small>',f(sizing().design,3)+' Nm³/min incl. growth & leak')+card('Peak draw',f(R.peak)+' <small>NL/s</small>','Connected load at '+R.pt+' s')+card('Lowest receiver',f(R.low,3)+' <small>barg</small>',R.below+' s below floor',R.below?'bad':'pos')+card('Worst user margin',(R.bad?'Invalid':f(R.critical,3)+' <small>bar</small>'),esc(R.tag||'No active load')+' · '+R.ct+' s',R.critical<0?'bad':'pos')+'</div>'}
-function warnings(){let b=P.b;return (!P.events.length?'<div class=warn>No events scheduled. Assign consumers in Sequence before evaluating peak performance.</div>':'')+(R.depleted?'<div class=warn>Atmospheric depletion. Results stop at '+R.at+' s. Change supply or reduce loads.</div>':'')+(R.bad?'<div class=warn>Hydraulic solution invalid or pressure exhausted. Disregard user margins and line sizing.</div>':'')+(R.disc.length?'<div class=warn>Disconnected nodes '+R.disc.map(x=>esc(x.id)).join(', ')+' · '+R.activeMiss.length+' active tags without supply. Their air demand is excluded from connected flow.</div>':'')+(b.discharge-b.dp<b.off?'<div class=warn>Discharge minus treatment loss cannot reach cut-out. Storage results assume the requested control band.</div>':'')}
+function warnings(){let b=P.b;return (!P.events.length?'<div class=warn>No events scheduled. Assign consumers in Sequence before evaluating peak performance.</div>':'')+(R.depleted?'<div class=warn>Atmospheric depletion. Results stop at '+R.at+' s. Change supply or reduce loads.</div>':'')+(R.bad?'<div class=warn>Hydraulic solution invalid or pressure exhausted. Disregard user margins and line sizing.</div>':'')+(R.disc.length||R.activeMiss.length?'<div class=warn>'+(R.disc.length?'Disconnected nodes '+R.disc.map(x=>esc(x.id)).join(', ')+' · ':'')+R.activeMiss.length+' active tags without supply. Their air demand is excluded from connected flow.</div>':'')+(b.discharge-b.dp<b.off?'<div class=warn>Discharge minus treatment loss cannot reach cut-out. Storage results assume the requested control band.</div>':'')}
 function checks(){let b=P.b,s=sizing();return table('Criterion|Result|Check',[
 ['Receiver floor',f(R.low,3)+' / '+f(b.floor),check(!R.below&&b.start>=b.floor&&!R.depleted)],['Active users',R.miss+' s short',check(!R.miss,!R.bad&&Number.isFinite(R.critical))],['Supply paths',R.disc.length+' isolated',check(!R.disc.length)],['Peak speed',f(R.speed)+' m/s',check(R.speed<=b.vel,!R.bad)],['Daily capacity',f(s.net,3)+' Nm³/min',check(s.net>=s.design)],['Dryer inlet',f(s.treated)+' Nm³/min',check(s.treated>=R.capacity)],['Cut-out available',f(b.discharge-b.dp)+' barg',check(b.discharge-b.dp>=b.off)],['Air quality','Vendor data',check(false,false)]])}
 function overview(){return metrics()+warnings()+`<div class=split><div>${box('Main receiver pressure',chart(R.rows,P.b.floor)+`<div class=tools>${btn('Inspect minimum','zoom=86400;time=R.at;render()')}${btn('Trace network at cursor','go(5)','primary')}</div>`)}${box('Consumption by service',bars())}</div><div>${box('Design checks',checks()+`<small>Automatic loading replaces the fixed supply schedule. The example recovers one second earlier (997 vs 998 s below floor).</small>`)}${box('Review before use','<p>Pipe routes, diameters, pressure losses and energy inputs are examples. Confirm test filling, duplicated tags and ejector counts.</p>'+btn('View source replay','go(9)'))}</div></div>`}
@@ -268,16 +467,16 @@ function bars(){let d=days();return unique(P.u.map(u=>u.group)).map(g=>{let c=su
 function blank(){if(!confirm('Start a new project? Save your current JSON first. This clears case snapshots, events, consumers and pipe segments.'))return;change(()=>{P=initial();P.b.name='New compressed air study';P.b.caseName='Case 01';P.b.doc='Draft';P.b.remarks='Review inherited equipment and pressure defaults before use.';P.b.allow=false;P.u=[];P.events=[];P.n=P.n.filter(a=>!a.tee);P.n.forEach((x,i)=>{if(i)x.name='User '+x.id});group=search=''})}
 function basis(){return box('Project record',fields('name doc rev by checker')+fields('remarks'))+box('Air and pressure basis','<p>Click an underlined parameter for guidance. Imported normalized volumes retain their numerical values when you change the reference state.</p>'+fields('atm pref tref temp vel floor loss margin leak allow'))+box('Quality and energy',fields('quality pdp')+fields('hours kw unload tariff')+'<p>Power and tariff are examples. Air quality requires supplier verification. Dry gas, isothermal storage and identical duty machines are assumed.</p>')+box('Project controls','<p>Changes are kept in this tab until you save a project JSON. Preserve a separate file for each issued revision.</p>'+btn('New project · retain equipment defaults','blank()')+' '+btn('Restore workbook example',"if(confirm('Replace current inputs and saved cases?'))change(()=>{P=initial();search=group=''})"))}
 function next(list,prefix){let i=prefix==='U'?169:1;while(list.some(x=>x.id===prefix+i))i++;return prefix+i}
-function addUser(){change(()=>{let id=next(P.u,'U');P.u.unshift({id,tag:'New-'+id,group:'Service',node:P.n[1]?.id||'S',q:10,t:5,qty:1,count:1,pre:6,source:'Manual',note:''});group=search=''})}
-function del(list,i){if(confirm('Remove this entry?'))change(()=>{P[list].splice(i,1)})}
+function addUser(){change(()=>{let id=next(P.u,'U');P.u.unshift({id,tag:'New-'+id,group:'Service',node:P.n[1]?.id||'S',q:10,t:5,qty:1,count:1,pre:6,source:'Manual',note:'',drawing:'',vendorDoc:'',refState:'Normal',uncertainty:'',owner:'',status:'Unverified'});group=search=''})}
+function del(list,i){if(confirm('Remove this entry?'))change(()=>{if(list==='n'){let id=P.n[i].id;if((P.sources||[]).some(s=>s.node===id))throw Error('Remove the auxiliary source on this node first.')}P[list].splice(i,1)})}
 function nodeOpts(){return P.n.filter(n=>!P.main||P.main.order.includes(n.id)).map(x=>[x.id,x.id+' · '+x.name])}
 function consumers(){
 let rows=P.u.map((u,i)=>({u,i})).filter(({u})=>(!group||u.group===group)&&[u.id,u.tag,u.source,u.note,u.node].join(' ').toLowerCase().includes(search.toLowerCase()));
 return box('Daily consumption register',`<p>Use normalized litres per stroke or event. For continuous service enter 86,400 s per use, one use per day and its daily NL. Schedule the flow separately under Sequence.</p>
 <div class=tools>${btn('+ Consumer','addUser()','primary')}<input placeholder="Tag, source or node" value="${esc(search)}" onchange="search=this.value;render()"><select aria-label="Service filter" onchange="group=this.value;render()">${opts([['','All services'],...unique(P.u.map(u=>u.group))],group)}</select>${btn('Clear',"search=group='';render()")}<b>${rows.length} of ${P.u.length} · ${f(days(),3)} Nm³/day total</b></div>
-<small>Amber allowance rows in the source correspond to repeated IDs. Use the Design basis allowance control to include or exclude them. The source row ID keeps each record distinct.</small>`.replace('Amber allowance','Allowance')+table('ID|Tag|Service|Node|NL/use|s/use|Qty|Uses/day each|Min barg|NL/s each|Nm³/day|Source|Notes|Edit',rows.map(({u,i})=>{
+<small>Amber allowance rows in the source correspond to repeated IDs. Use the Design basis allowance control to include or exclude them. The source row ID keeps each record distinct.</small>`.replace('Amber allowance','Allowance')+table('ID|Tag|Service|Node|NL/use|s/use|Qty|Uses/day each|Min barg|NL/s each|Nm³/day|Source|Notes|Drawing|Vendor ref|Uncertainty|Owner|Status|Edit',rows.map(({u,i})=>{
 let a=k=>'u.'+i+'.'+k;
-return [esc(u.id),field(a('tag'),null,'wide'),field(a('group')),field(a('node'),nodeOpts()),...['q','t','qty','count','pre'].map(k=>field(a(k))),f(u.q/u.t,3),!P.b.allow&&u.group==='Allowance'?'Excluded':f(daily(u),4),field(a('source'),null,'wide'),field(a('note'),null,'wide'),btn('Schedule','addEvent('+i+')')+' '+btn('Remove',"del('u',"+i+")")]}))+`<small>Editing NL/use affects daily consumption, reserve calculations and any linked Register events. A trace mode can override rate or time. A referenced consumer must be unscheduled before removal.</small>`)+box('Quantity helpers',`<div class=fields>${[['bore','Bore · mm',180],['rod','Rod · mm',40],['stroke','Stroke · mm',1100],['air','Supply · barg',5],['space','Test space · m³',7.931745],['testp','Test · barg',.5]].map(([k,l,v])=>`<label>${l}<input type=number id=${k} value=${v} step=any oninput="helpers()"></label>`).join('')}</div><div id=helper></div><small>Scratch calculations only. Copy verified results to the register. Excludes dead space, venting and leakage.</small>`)}
+return [esc(u.id),field(a('tag'),null,'wide'),field(a('group')),field(a('node'),nodeOpts()),...['q','t','qty','count','pre'].map(k=>field(a(k))),f(u.q/u.t,3),!P.b.allow&&u.group==='Allowance'?'Excluded':f(daily(u),4),field(a('source'),null,'wide'),field(a('note'),null,'wide'),field(a('drawing')),field(a('vendorDoc')),field(a('uncertainty')),field(a('owner')),field(a('status')),btn('Schedule','addEvent('+i+')')+' '+btn('Remove',"del('u',"+i+")")]}))+`<small>Editing NL/use affects daily consumption, reserve calculations and any linked Register events. A trace mode can override rate or time. A referenced consumer must be unscheduled before removal.</small>`)+box('Quantity helpers',`<div class=fields>${[['bore','Bore · mm',180],['rod','Rod · mm',40],['stroke','Stroke · mm',1100],['air','Supply · barg',5],['space','Test space · m³',7.931745],['testp','Test · barg',.5]].map(([k,l,v])=>`<label>${l}<input type=number id=${k} value=${v} step=any oninput="helpers()"></label>`).join('')}</div><div id=helper></div><small>Scratch calculations only. Copy verified results to the register. Excludes dead space, venting and leakage.</small>`)}
 function helpers(){let [d,r,l,p,v,z]=['bore','rod','stroke','air','space','testp'].map(k=>+el(k).value),b=P.b,c=Math.PI*l/4e6*(p+b.atm)/b.pref/R.T;el('helper').textContent=r>d||min(d,r,l,p,v,z)<0?'Check dimensions and pressures.':`Cap end ${f(c*d*d)} NL · Rod end ${f(c*(d*d-r*r))} NL · Test incremental ${f(v*z/b.pref/R.T,3)} Nm³ · Test full displacement ${f(v*(z+b.atm)/b.pref/R.T,3)} Nm³`}
 function addEvent(i=0){if(!P.u.length){alert('Add a consumer first.');return}let u=P.u[i];change(()=>P.events.push({user:u.id,mode:'Register',start:1,duration:max(1,Math.round(u.t)),q:0,mult:1,every:0,reps:1}));go(3)}
 function preset(k){change(()=>{let b=P.b;b.caseName=['Concurrent peak','Delay test 600 s','Single receiver','Supply trip','Two relaxation trains','Incremental fill','Full displacement'][k];b.duty=k===3?0:1;b.nv=k===2?1:2;
@@ -290,9 +489,10 @@ function sequence(){return box('Event schedule',fields('caseName span')+`<div cl
 let k='events.'+i+'.',fixed=e.mode==='Fixed flow',trace=e.mode.endsWith(' IV');
 return [field(k+'user',P.u.map(u=>[u.id,u.id+' · '+u.tag]),'wide'),field(k+'mode',modes),field(k+'start'),!trace||e.mode==='Valve IV'?field(k+'duration'):'Trace',fixed||e.mode==='Test IV'?field(k+'q'):'Auto',field(k+'mult'),trace?'Trace':field(k+'every'),trace?'Trace':field(k+'reps'),f(a.reduce((m,x)=>max(m,x),0),3),f(sum(a)/1000,3),btn('Remove',"del('events',"+i+")")]})))+box('Event rules',`<p>Daily rates and peak cases are independent. Only scheduled events draw air here. Register distributes one NL/use over the entered whole seconds. Fixed flow uses constant NL/s. The multiplier sets simultaneous units, independent of daily quantity. Repeat period is start-to-start. Events clip at the selected horizon.</p>
 <p>IV modes reuse sheet IV timing with the start as second 1 of that trace. Valve IV divides each selected stroke volume by its duration field and retains the recorded pulse windows. Test IV uses the recorded flow when NL/s is zero. Relax and RC use register NL/use divided by register seconds. Instrument IV assigns the original combined instrument trace to one example node and pressure. IV traces stop after 3,651 seconds.</p><p>Dedicated storage is checked separately. Add a fixed refill event at its node to represent a controlled refill. Avoid scheduling the same draw twice.</p>`)}
-function supply(){let s=sizing(),b=P.b;return warnings()+`<div class=cards>${card('Net capacity',f(s.net,3),'Nm³/min after purge')}${card('Gross rating screen',f(s.need,3),'Nm³/min total incl. recharge')}${card('Max inventory draw',f(s.draw,3),'Nm³ in this run')}${card('Peak storage screen',Number.isFinite(s.volume)?f(s.volume)+' m³':'No band','Initial pressure to floor')}</div>`+box('Compressors and dryers',fields('units duty gross derate discharge delay dryer trains correct purge dp recover')+`<p>Dryer upstream of dry storage. Corrected dryer inlet ${f(s.treated)} vs ${f(R.capacity)} Nm³/min gross. Standby units ${b.units-b.duty}. Screening net annual electricity ${f(s.kwh,0)} kWh · SGD ${f(s.kwh*b.tariff,0)} under ideal average load / unload.</p>`)+box('Main receiver and control band',fields('vol nv start on off floor')+`<p>${R.cycles} load requests · ${R.run} loaded seconds · ${R.at===0?'No draw below initial pressure':R.restored===null?'Initial pressure not regained after minimum':'Initial pressure regained at second '+R.restored}.</p><small>Requests are not motor starts. Peak storage assumes unchanged supply history. Check by rerunning the proposed volume and controls. No usable band exists at or below the receiver floor.</small>`)+box('Emergency reserve · no refill',fields('cycles localHigh localMin pen gate')+'<h3>Hopper gates operating together</h3>'+fields('gateA gateB gateC gateD')+table('Duty|NL/stroke|Draw Nm³|Pressure barg|Required m³|Online m³|Check',localRows())+'<p>Full initial charge, two equal strokes per cycle. Local tank pressures are separate from the dynamic network. Recheck emergency starts at the lowest credible charge.</p>')}
+function supply(){let s=sizing(),b=P.b;return warnings()+`<div class=cards>${card('Net capacity',f(s.net,3),'Nm³/min after purge')}${card('Gross rating screen',f(s.need,3),'Nm³/min total incl. recharge')}${card('Max inventory draw',f(s.draw,3),'Nm³ in this run')}${card('Peak storage screen',Number.isFinite(s.volume)?f(s.volume)+' m³':'No band','Initial pressure to floor')}</div>`+box('Compressors and dryers',fields('units duty gross derate discharge delay dryer trains correct purge dp recover')+`<p>Dryer upstream of dry storage. Corrected dryer inlet ${f(s.treated)} vs ${f(R.capacity)} Nm³/min gross. Standby units ${b.units-b.duty}. Screening net annual electricity ${f(s.kwh,0)} kWh · SGD ${f(s.kwh*b.tariff,0)} under ideal average load / unload.</p>`)+box('Main receiver and control band',fields('vol nv start on off floor')+`<p>${R.cycles} load requests · ${R.run} loaded seconds · ${R.at===0?'No draw below initial pressure':R.restored===null?'Initial pressure not regained after minimum':'Initial pressure regained at second '+R.restored}.</p><small>Requests are not motor starts. Peak storage assumes unchanged supply history. Check by rerunning the proposed volume and controls. No usable band exists at or below the receiver floor.</small>`)+box('Local receivers and emergency reserve',fields('local cycles localHigh localMin pen gate')+'<h3>Hopper gates operating together</h3>'+fields('gateA gateB gateC gateD')+table('Duty|NL/stroke|Draw Nm³|Pressure barg|Required m³|Online m³|Check',localRows())+localDyn()+'<p>Full initial charge, two equal strokes per cycle. Static screen uses the full band. With coupled local receivers on, each tank supplies or recharges at its group node in the dynamic network; the same demand is counted once.</p>')}
 function snap(t){
 let r=R.rows[t],load={};for(let z of R.loads){let k=z.user.node;load[k]=(load[k]||0)+z.a[t]}
+if(R.net.general){let h=R.net.solve(load,r.bounds||{});return {pr:h.pr,q:h.q,load}}
 let h=R.net.solve(load),pr={};for(let k in h.delta){let x=(max(0,r.p)+P.b.atm)**2-h.delta[k];pr[k]=x>=P.b.atm**2?Math.sqrt(x)-P.b.atm:NaN}
 return {pr,q:h.q,load}}
 let placing=false,selected=0,metric='mbar',point='A',drag=null;
@@ -312,7 +512,7 @@ if(!P.p.length)return '';
 selected=min(selected,P.p.length-1);
 let i=selected,e=P.p[i],z=hydraulic(i,time),m=R.maxPipe[i],k='p.'+i+'.',pick=`<select aria-label="Selected pipe" onchange="selected=+this.value;render()">${opts(P.p.map((e,j)=>[j,e.id+' · '+e.a+' → '+e.b]),i)}</select>`;
 return `<section id=lineEditor><div class=bar><h2>Segment pressure drop · ${time} s</h2>${pick}${btn(e.open?'Isolate':'Reopen','toggle('+i+')')}${P.main?btn('+ User point','mainAdd()'):btn('Insert tee','insertTee('+i+')')}</div>
-<div class=fields>${[['a','From'],['b','To'],['len','Length · m'],['d','Bore · mm'],['rough','Roughness · mm'],['k','Fittings · ΣK']].map(([x,l])=>'<label>'+l+field(k+x,['a','b'].includes(x)?nodeOpts():null)+'</label>').join('')}</div>
+<div class=fields>${[['a','From'],['b','To'],['len','Length · m'],['d','Bore · mm'],['rough','Roughness · mm'],['k','Fittings · ΣK'],['valves','Valves · count']].map(([x,l])=>'<label>'+l+field(k+x,['a','b'].includes(x)?nodeOpts():null)+'</label>').join('')}</div>
 ${z.a?`<div class=cards>${card('Flow · '+z.a+' → '+z.b,f(Math.abs(z.q),3),'NL/s · '+f(z.v,2)+' m/s')}${card('Inlet → outlet · barg',f(z.p,4),'Outlet '+f(z.r,5)+' barg')}${card('Segment ΔP · mbar',f(z.dp*1000,4),f(z.dp,7)+' bar')}${card('Peak ΔP · mbar',R.bad?'—':f(m.dp*1000,4),R.bad?'Check model':btn('Inspect '+m.at+' s','time='+m.at+';render()','link'))}</div>
 <details open><summary>Calculation · ${e.id}</summary>
 ${table('Parameter|Formula|Substitution|Result',[
@@ -347,21 +547,21 @@ if(cancel)Object.assign(n,{x,y});else{point=n.id;if(moved)dirty=true}
 render();if(!cancel&&!moved)pointForm(null,n)}
 function freeDiagram(t,interactive=false){
 let h=snap(t),node=id=>P.n.find(n=>n.id===id);
-return `<svg viewBox="-10 -7 782 369" style="min-width:690px;${interactive?'touch-action:none;user-select:none;':''}cursor:${placing?'crosshair':'auto'}" ${interactive?'id="netMap" onpointerdown="mapDown(event)" onpointermove="mapMove(event)" onpointerup="mapUp(event)" onpointercancel="mapUp(event,true)"':''} aria-label="Piping diagram"><defs><pattern id="dots${+interactive}" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#c9dae2"/></pattern></defs><rect x="-10" y="-7" width="782" height="369" fill="url(#dots${+interactive})"/>
+return `<svg viewBox="-10 -7 782 369" style="min-width:690px;${interactive?'touch-action:none;user-select:none;':''}cursor:${placing?'crosshair':'auto'}" ${interactive?'id="netMap" onpointerdown="mapDown(event)" onpointermove="mapMove(event)" onpointerup="mapUp(event)" onpointercancel="mapUp(event,true)" onkeydown="mapKey(event)"':''} aria-label="Piping diagram"><defs><pattern id="dots${+interactive}" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#c9dae2"/></pattern></defs><rect x="-10" y="-7" width="782" height="369" fill="url(#dots${+interactive})"/>
 ${P.p.map((e,i)=>{
 let a=node(e.a),b=node(e.b),z=hydraulic(i,t,h),v=z.q,x=(a.x+b.x)/2,y=(a.y+b.y)/2,angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+(v<0?180:0),color=!z.a?'#bc553b':i===selected&&interactive?'#215db1':z.state==='Flow'?'#178b80':'#91a7b5',val=!z.a?z.state:!interactive||metric==='mbar'?f(z.dp*1000,2):metric==='NL/s'?f(Math.abs(v),1):f(z.v,2);
 return `<g data-line="${i}" style="cursor:pointer"><title>${e.id} · ${f(z.dp*1000,4)} mbar · ${f(Math.abs(v),3)} NL/s</title><path class="run" d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="transparent" stroke-width="17"/><path class="run" d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="${color}" stroke-width="${i===selected?5:3}" ${e.open?'':'stroke-dasharray="7 5"'}/><g transform="translate(${x},${y})">${z.state==='Flow'?`<path transform="rotate(${angle})" fill="${color}" d="M-8 -7L8 0L-8 7Z"/>`:''}<rect x="-40" y="6" width="80" height="19" rx="5" fill="white"/><text y="19" text-anchor="middle" fill="${color}" font-size="11" font-weight="700">${e.id} ${val}</text></g></g>`}).join('')}
-${P.n.map(a=>`<g data-node="${a.id}" style="cursor:grab" transform="translate(${a.x},${a.y})"><title>${esc(a.name)} · ${f(h.load[a.id]||0)} NL/s scheduled</title><rect x="-55" y="-22" width="110" height="44" rx="8" fill="${a.id==='S'?'#123847':Number.isFinite(h.pr[a.id])?'#e4f5f0':'#ffeadf'}" stroke="${point===a.id&&interactive?'#2474c1':'#9eb8bb'}"/><g fill="${a.id==='S'?'white':'#133847'}" text-anchor="middle"><text y="-4" font-weight="600">${esc((a.id+' '+a.name).slice(0,15))}</text><text y="13">${R.net.seen.has(a.id)?f(h.pr[a.id],3)+' barg':'Isolated'}</text></g></g>`).join('')}</svg>`}
+${P.n.map(a=>`<g data-node="${a.id}" tabindex="0" role="button" aria-label="Node ${esc(a.id)} ${esc(a.name)}; arrow keys move, Enter edits" style="cursor:grab" transform="translate(${a.x},${a.y})"><title>${esc(a.name)} · arrow keys move, Enter edits · ${f(h.load[a.id]||0)} NL/s scheduled</title><rect x="-55" y="-22" width="110" height="44" rx="8" fill="${a.id==='S'?'#123847':Number.isFinite(h.pr[a.id])?'#e4f5f0':'#ffeadf'}" stroke="${point===a.id&&interactive?'#2474c1':'#9eb8bb'}"/><g fill="${a.id==='S'?'white':'#133847'}" text-anchor="middle"><text y="-4" font-weight="600">${esc((a.id+' '+a.name).slice(0,15))}</text><text y="13">${R.net.seen.has(a.id)?f(h.pr[a.id],3)+' barg':'Isolated'}</text></g></g>`).join('')}</svg>`}
 function inputBox(k,l,v,low=0){return `<label>${l}<input id="pt_${k}" required type=number step=any min="${low}" value="${v}"></label>`}
 function pointForm(pos,n=null,split=-1){
 let e=P.p[split],id=n?.id||next(P.n,'N'),users=P.u.filter(u=>u.node===id),parent=P.n.some(a=>a.id===point)?point:'S',tag=next(P.u,'U');
-el('help').innerHTML=`<form id=pointForm><h2>${n?'Edit point':e?'Insert tee':'New user point'} · ${id}</h2>
+el('help').innerHTML=`<form id=pointForm><h2 id=helpTitle>${n?'Edit point':e?'Insert tee':'New user point'} · ${id}</h2>
 <div class=fields><label>Point name<input id=pt_name required maxlength=60 value="${esc(n?.name||(e?'Tee':'User '+id))}"></label>${inputBox('x','Drawing X',n?.x??pos.x)}${inputBox('y','Drawing Y',n?.y??pos.y)}</div>
 ${n?`<p>${users.length} assigned consumers · ${esc(users.slice(0,3).map(a=>a.tag).join(', '))}${users.length>3?' …':''}</p>`:e?`<p>Split ${e.id} at a measured distance from ${e.a}. The original ${e.len} m and ΣK ${e.k} are preserved. Enter tee losses separately in both segments as appropriate.</p><div class=fields>${inputBox('part','First length · m',e.len/2,.0001)}${inputBox('ks','First segment ΣK',e.k/2)}</div>`:`<div class=fields><label>Branch from<select id=pt_parent>${opts(nodeOpts(),parent)}</select></label>${inputBox('len','Length · m',20,.001)}${inputBox('d','Bore · mm',26.6,.01)}${inputBox('rough','Roughness · mm',.045)}${inputBox('k','Fittings · ΣK',2)}</div>`}
 <label>Consumer assignment<select id=pt_user onchange="updateForm()">${opts([['none','No new assignment'],['new','Create a scheduled user'],...P.u.map(u=>[u.id,u.id+' · '+u.tag+' ('+u.node+')'])],n||e?'none':'new')}</select></label>
 <div id=pt_new><div class=fields><label>Tag<input id=pt_tag required value="USER-${tag}"></label>${inputBox('flow','Demand · NL/s',1,.0001)}${inputBox('pre','Minimum · barg',6)}${inputBox('start','Start · s',1,1)}${inputBox('dur','Duration · s',min(60,P.b.span),1)}${inputBox('day','Uses per day',1)}</div><small>Creates one fixed-flow event. Edit daily usage in Consumers and the peak case in Sequence.</small></div>
 <p id=pt_hint></p><div class=tools><button class=primary type=submit>Apply point</button></div></form>`;
-if(P.main){el('pt_x').parentElement.hidden=true;el('pt_y').parentElement.hidden=true}updateForm();el('modal').showModal();el('modal').addEventListener('close',()=>{if(page===5)render()},{once:true});
+if(P.main){el('pt_x').parentElement.hidden=true;el('pt_y').parentElement.hidden=true}updateForm();openModal();
 el('pointForm').onsubmit=ev=>{
 ev.preventDefault();let str=k=>el('pt_'+k).value.trim(),v=k=>+str(k),u=str('user'),name=str('name'),x=v('x'),y=v('y');
 if(!name||x>760||y>345)return alert('Use a name and coordinates within 0–760 and 0–345.');
@@ -377,18 +577,47 @@ else if(u!=='none')P.u.find(a=>a.id===u).node=id;
 })}}
 function updateForm(){let v=el('pt_user').value;el('pt_new').hidden=v!=='new';el('pt_new').querySelectorAll('input').forEach(i=>i.disabled=v!=='new');el('pt_hint').textContent=v==='none'||v==='new'?'':P.events.some(e=>e.user===v)?'Reassigns this consumer and its existing events to this point.':'This consumer has no scheduled event. Add one under Sequence for hydraulic demand.'}
 function insertTee(i){let e=P.p[i],a=P.n.find(n=>n.id===e.a),b=P.n.find(n=>n.id===e.b);if(!e.len)return alert('Enter positive pipe length first.');pointForm({x:(a.x+b.x)/2,y:(a.y+b.y)/2},null,i)}
+function addSource(){change(()=>{let nodes=P.n.filter(x=>x.id!=='S');if(!nodes.length)throw Error('Add a non-source node first.');let node=el('srcNode')?.value||nodes[0].id;P.sources=P.sources||[];if(P.sources.some(s=>s.node===node))throw Error('That node already has an auxiliary source.');P.sources.push({node,name:'Aux feed '+(P.sources.length+1),pressure:+P.b.start,open:true})})}
+function toggleSource(i){change(()=>{P.sources[i].open=!P.sources[i].open})}
+function sourcePanel(){
+let s=P.sources||[],nodes=P.n.filter(x=>x.id!=='S');
+let rows=s.map((x,i)=>{let k='sources.'+i+'.';let flow=R.rows[time]?.src?.[x.node];return [field(k+'name'),field(k+'node',nodes.map(n=>[n.id,n.id+' · '+n.name])),field(k+'pressure'),btn(x.name+' · '+(x.open?'On':'Off'),'toggleSource('+i+')',x.open?'primary':''),f(flow,3),btn('Remove',"change(()=>P.sources.splice("+i+",1))")]});
+return box('Independent sources',`<div class=tools><select id=srcNode aria-label="New source node">${opts(nodes.map(x=>[x.id,x.id+' · '+x.name]),'')}</select>${btn('+ Aux source','addSource()')}<span class=push>Max node mass residual ${f(R.maxMassRes,6)} NL/s · head ${f(R.maxHeadRes,6)} bar²</span></div>${rows.length?table('Name|Node|Pressure barg|Switch|Flow at '+time+' s NL/s|Action',rows):'<small>No auxiliary source. Add one to solve a second fixed-pressure feed with the general network solver.</small>'}<small>Auxiliary sources hold a fixed pressure while switched on. Positive flow supplies the network; negative flow is recharge into the source node boundary. Switch controls and fields operate by keyboard and pointer.</small>`)}
 function piping(){
 time=min(time,R.rows.length-1);let {pr,q}=snap(time),options=nodeOpts(),data=lineData(time);
 return warnings()+box(P.main?'Main piping and user branches':'Distribution · '+(R.net.loops?R.net.loops+' independent loop(s)':'Radial supply'),P.main?mainPanel():`<div class=tools>${btn('Create header','setMain(false)')}${btn('Create ring','setMain(true)')}${btn(placing?'Cancel placement':'+ User point','placing=!placing;render()','primary')}${btn('+ Segment',`change(()=>P.p.push({id:next(P.p,'P'),a:'S',b:P.n[1].id,len:30,d:52.5,k:3,rough:.045,open:true,material:'CS'}))`)}<select aria-label="Line labels" onchange="metric=this.value;render()">${opts([['mbar','Pressure drop · mbar'],['NL/s','Flow · NL/s'],['m/s','Velocity · m/s']],metric)}</select>${btn('Peak draw','time=R.pt;render()')}${btn('Worst margin','time=R.ct;render()')}${btn('Minimum pressure','time=R.at;render()')}</div>
 ${placing?'<div class=notice>Click the drawing to place a new point. Select the upstream node and enter its actual pipe length.</div>':'<small>Drag a point to move it. Click a point to assign a consumer. Click a pipe to edit or isolate it. Drawing positions do not change developed lengths.</small>'}
 <div class=scroll>${diagram(time,true)}</div><div class=row><b>Labels · ${metric}</b><span class=push>${reading(R.rows[time])}</span></div><input type=range min=0 max=${R.rows.length-1} value=${time} onchange="time=+this.value;render()" aria-label="Network second">
 <details><summary>Replace piping with an example layout</summary><div class=tools>${layouts.map((l,i)=>btn(l,'template('+i+')')).join('')}</div><small>Templates retain existing nodes. Custom nodes will need reconnection.</small></details>`)
-+lineEditor()+box('All segment losses · '+time+' s',btn('Export losses CSV',"csv('Losses-'+time+'s',lineData(time))")+staticTable(data)+'<small>Peak loss is the maximum over all simulated seconds, independently for each segment. Closed and disconnected pipes are excluded.</small>')
++sourcePanel()+lineEditor()+box('All segment losses · '+time+' s',btn('Export losses CSV',"csv('Losses-'+time+'s',lineData(time))")+staticTable(data)+'<small>Peak loss is the maximum over all simulated seconds, independently for each segment. Closed and disconnected pipes are excluded.</small>')
 +box('Active users',table('Active tag|Node|NL/s|After terminal loss barg|Required barg|Margin bar',R.loads.filter(z=>z.a[time]>0).map(z=>{let u=z.user,p=pr[u.node]-P.b.loss;return [esc(u.tag),u.node,f(z.a[time]),f(p,3),f(u.pre),Number.isFinite(p)?f(p-u.pre,3):'Unavailable']})))
 
-+box('Pipe segments',(P.main?'':btn('+ Segment',`change(()=>P.p.push({id:next(P.p,'P'),a:'S',b:P.n[1].id,len:30,d:52.5,k:3,rough:.045,open:true,material:'CS'}))`))+table('Line|Open|From|To|Length m|ID mm|ΣK|ε mm|Material|Signed NL/s|ΔP bar|Max m/s|Edit',P.p.map((e,i)=>{let k='p.'+i+'.';return [e.id,field(k+'open'),field(k+'a',options),field(k+'b',options),...['len','d','k','rough','material'].map(x=>field(k+x)),f(q[e.id]),e.open&&R.rows[time].valid?f(Math.abs(pr[e.a]-pr[e.b]),5):'—',f(R.maxPipe[i].v),P.main?btn('Inspect','selectLine('+i+')'):btn('Remove',"del('p',"+i+")")]}))+'<small>Positive flow follows From → To. A negative value is reverse flow. Set actual bore and roughness independently of material. Remove a line by isolating it first to study the impact.</small>')+(P.main?'':box('Nodes and diagram coordinates',table('ID|Name|X (0–760)|Y (0–345)|Pressure barg|Source loss bar|Edit',P.n.map((a,i)=>[a.id,...['name','x','y'].map(k=>field('n.'+i+'.'+k)),f(pr[a.id],4),f(R.rows[time].p-pr[a.id],4),i?btn('Remove',"del('n',"+i+")"):'Source']))))}
++box('Pipe segments',(P.main?'':btn('+ Segment',`change(()=>P.p.push({id:next(P.p,'P'),a:'S',b:P.n[1].id,len:30,d:52.5,k:3,rough:.045,open:true,material:'CS'}))`))+table('Line|Open|From|To|Length m|ID mm|ΣK|ε mm|Valves|Material|Signed NL/s|ΔP bar|Max m/s|Edit',P.p.map((e,i)=>{let k='p.'+i+'.';return [e.id,field(k+'open'),field(k+'a',options),field(k+'b',options),...['len','d','k','rough','valves','material'].map(x=>field(k+x)),f(q[e.id]),e.open&&R.rows[time].valid?f(Math.abs(pr[e.a]-pr[e.b]),5):'—',f(R.maxPipe[i].v),P.main?btn('Inspect','selectLine('+i+')'):btn('Remove',"del('p',"+i+")")]}))+'<small>Positive flow follows From → To. A negative value is reverse flow. Set actual bore and roughness independently of material. Remove a line by isolating it first to study the impact.</small>')+(P.main?'':box('Nodes and diagram coordinates',table('ID|Name|X (0–760)|Y (0–345)|Pressure barg|Source loss bar|Edit',P.n.map((a,i)=>[a.id,...['name','x','y'].map(k=>field('n.'+i+'.'+k)),f(pr[a.id],4),f(R.rows[time].p-pr[a.id],4),i?btn('Remove',"del('n',"+i+")"):'Source']))))}
 function toggle(i){change(()=>P.p[i].open=!P.p[i].open)}
-function template(k){if(confirm('Replace all pipe segments with example geometry? Existing nodes and consumers remain.'))change(()=>{P.p=pipes(k);selected=0})}
+function template(k){
+if(!confirm('Replace all pipe segments with example geometry? Consumers remain; custom tees are removed.'))return;
+change(()=>{
+if(!P.n.some(n=>n.id==='A'))P.n.splice(1,0,{id:'A',name:'Main tee',x:245,y:153});
+P.n=P.n.filter(n=>!n.tee);
+delete P.main;P.p=pipes(k);selected=0;
+})}
+function teeKey(ev){
+let h=ev.target.closest('[data-slot]');if(!h)return;
+let i=+h.dataset.slot;
+if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();if(h.dataset.user)pointForm(null,P.n.find(n=>n.id===P.main.order[i]));else selectLine(P.p.findIndex(e=>e.b===P.main.order[i]));return}
+if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;
+ev.preventDefault();let j=max(0,min(P.main.order.length-1,i+(ev.key==='ArrowLeft'?-1:1)));if(j===i)return;
+let id=P.main.order[i];moveTee(i,j);
+el('netMap')?.querySelector(`[data-slot="${j}"]${h.dataset.user?'[data-user]':':not([data-user])'}`)?.focus();
+}
+function mapKey(ev){
+let g=ev.target.closest('[data-node]');if(!g)return;
+let id=g.dataset.node,n=P.n.find(x=>x.id===id);if(!n)return;
+if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pointForm(null,n);return}
+let d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[ev.key];
+if(!d)return;ev.preventDefault();change(()=>Object.assign(n,clampPoint({x:n.x+d[0],y:n.y+d[1]})));
+el('netMap')?.querySelector(`[data-node="${id}"]`)?.focus();
+}
 function snapshot(){let {saved,...data}=P;return {data:clone(data),result:[P.b.caseName,f(days()),f(R.peak),f(R.low,3),R.below,f(R.critical,3),f(R.speed),R.activeMiss.length,R.bad||R.depleted?'Invalid':'Screen']}}
 function compare(){return box('Saved cases',fields('caseName')+btn('Capture current case','change(()=>P.saved.push(snapshot()))','primary')+'<p>Snapshots keep all project inputs and the calculated indicators. Restore replaces the working inputs. Save project JSON to keep snapshots after closing.</p>'+table('Case|Nm³/day|NL/s peak|Min barg|Low s|Margin bar|Max m/s|Lost tags|State|Action',[snapshot(),...P.saved].map((x,i)=>[...x.result.map(esc),i?btn('Restore',`if(confirm('Replace working inputs?'))change(()=>P={...clone(P.saved[${i-1}].data),saved:P.saved})`)+btn('Delete',`del('saved',${i-1})`):'Current'])))+box('Operating cases to capture','<p>Use Sequence to test staggered demand, a receiver outage, loss of supply and alternative test volumes. Under Piping network isolate each main and branch in turn. Compare the same schedule and pressure requirements across layouts.</p>'+btn('Edit sequence','go(3)')+' '+btn('Edit network','go(5)'))}
 function formulas(){let b=P.b,s=sizing();return table('Parameter|Formula|Substitution|Result',[
@@ -401,14 +630,25 @@ function formulas(){let b=P.b,s=sizing();return table('Parameter|Formula|Substit
 ['Screen storage · m³','Max draw × Pref × T ratio / (P₀ − floor)',`${f(s.draw,4)} × ${b.pref} × ${f(R.T,4)} / (${b.start} − ${b.floor})`,f(s.volume,4)],
 ['Annual cost · SGD','Annual kWh × tariff',f(s.kwh,1)+' × '+b.tariff,f(s.kwh*b.tariff,0)]
 ])}
-function book(){return box('Calculation trace',formulas()+`<p>One-second integration. Each step adds (supply − demand) × reference pressure × absolute temperature ratio / (1,000 × vessel volume) to receiver pressure. Supply is limited at cut-out. A dash denotes an unavailable result.</p>`)+box('Distribution method',`<p>Dry air, R = 287.05 J/(kg·K). For a pipe with mass flux G, the signed difference in squared absolute pressure in Pa² is (fL/D + ΣK) × G|G| × R × T. Darcy friction uses 64/Re below 2,300 and Swamee–Jain at 4,000 and above, with a linear blend in between. Check transitional flow separately.</p>
-<p>Each second, accumulate active demand upstream on a spanning tree and balance each independent cycle by bisection. Convergence requires residuals below 10⁻⁶ bar² within 90 sweeps. The network uses a single dry receiver source. Velocity uses the lower terminal pressure of each segment. Branch losses and flow direction update after isolation.</p>
-<p>These steady snapshots neglect line pack, heat exchange transients, choking, regulator curves and pressure-dependent consumption. Pressure loss at a terminal is a fixed allowance. No relief sizing or mechanical pressure approval is provided.</p>`)+box('Basis and evidence',`<p>Workbook III supplies capacities and reserve conditions. IV supplies the time profiles. V–X supply the register. Check the 12 allowances, auto sampler units, priming assembly count, integrity volume, simultaneous events and local gate selection. Original side formula V.2 N160 is excluded.</p>
+function book(){return box('Trace any input or result',`<p>Click any underlined basis label or select an input or result below. The trace shows definition, source, formula, substitution, units, result, criterion, status and a return link.</p><div class=tools><select id=traceKey aria-label="Trace target">${opts([...Object.keys(labels).map(k=>['b.'+k,labels[k]]),['r.low','Lowest receiver pressure'],['r.peak','Peak connected draw'],['r.critical','Worst active user margin'],['r.design','Design average demand'],['r.net','Firm net capacity'],['r.treated','Corrected dryer inlet'],['r.need','Gross duty rating screen'],['r.volume','Peak storage screen'],['r.speed','Peak velocity']])}</select>${btn('Show trace','traceSelect()','primary')}</div>`)+box('Calculation trace',formulas()+`<p>One-second integration. Each step adds (supply − demand) × reference pressure × absolute temperature ratio / (1,000 × vessel volume) to receiver pressure. Supply is limited at cut-out. A dash denotes an unavailable result.</p>`)+box('Distribution method',`<p>Dry air, R = 287.05 J/(kg·K). For a pipe with mass flux G, the signed difference in squared absolute pressure in Pa² is (fL/D + ΣK) × G|G| × R × T. Darcy friction uses 64/Re below 2,300 and Swamee–Jain at 4,000 and above, with a linear blend in between. Check transitional flow separately.</p>
+<p>Each second, the base single-source network accumulates active demand upstream on a spanning tree and balances each cycle by bisection; residuals are below 10⁻⁶ bar² within 90 sweeps. When auxiliary sources or coupled local receivers are active, a nodal Newton solver balances all loops, paths and pressure boundaries with mass residuals below 10⁻⁶ NL/s and head residuals below 10⁻⁶ bar². Local receiver storage supplies or recharges at its node, so flow is counted once. Velocity uses the lower terminal pressure of each segment. Branch losses and flow direction update after isolation.</p>
+<p>These steady snapshots neglect line pack, heat exchange transients, choking, regulator curves and pressure-dependent consumption. Pressure loss at a terminal is a fixed allowance. Storage integration is first-order at one second; the test harness can refine substeps. No relief sizing or mechanical pressure approval is provided.</p>`)+box('Basis and evidence',`<p>Workbook III supplies capacities and reserve conditions. IV supplies the time profiles. V–X supply the register. Check the 12 allowances, auto sampler units, priming assembly count, integrity volume, simultaneous events and local gate selection. Original side formula V.2 N160 is excluded.</p>
 <p>Reference links require internet. All calculations run locally.</p><a href="https://www.energy.gov/sites/default/files/2016/03/f30/Improving%20Compressed%20Air%20Sourcebook%20version%203.pdf" target="_blank" rel="noopener">DOE system sourcebook</a> · <a href="https://www.iso.org/standard/46418.html" target="_blank" rel="noopener">ISO 8573-1</a> · <a href="https://www.iso.org/standard/39401.html" target="_blank" rel="noopener">ISO 7183</a> · <a href="https://www.mom.gov.sg/faq/pressure-vessels/what-types-of-air-receivers-need-to-be-registered-with-mom" target="_blank" rel="noopener">Singapore MOM receiver registration</a>`)}
 function mto(){return [['Segment','From','To','Material','ID mm','Length m','K','Rough mm','Open','Max NL/s','Max m/s','Max loss bar','Min ID velocity only mm'],...P.p.map((e,i)=>{let a=R.maxPipe[i];return [e.id,e.a,e.b,e.material,e.d,e.len,e.k,e.rough,e.open?'Yes':'No',f(a.q,3),f(a.v,3),a.ok&&!R.bad?f(a.dp,6):'—',a.v?f(e.d*Math.sqrt(a.v/P.b.vel),1):'—']})]}
-function schedule(){return [['ID','Tag','Group','Node','NL/use','s/use','Qty','Uses/day','Min barg','Daily Nm³','Source','Note'],...P.u.map(u=>[u.id,u.tag,u.group,u.node,u.q,u.t,u.qty,u.count,u.pre,!P.b.allow&&u.group==='Allowance'?0:daily(u),u.source,u.note])]}
+function schedule(){return [['ID','Tag','Group','Node','NL/use','s/use','Qty','Uses/day','Min barg','Daily Nm³','Source','Note','Drawing','Vendor ref','Uncertainty','Owner','Status'],...P.u.map(u=>[u.id,u.tag,u.group,u.node,u.q,u.t,u.qty,u.count,u.pre,!P.b.allow&&u.group==='Allowance'?0:daily(u),u.source,u.note,u.drawing||'',u.vendorDoc||'',u.uncertainty||'',u.owner||'',u.status||''])]}
 function staticTable(data){return table(data[0].join('|'),data.slice(1).map(r=>r.map(esc)))}
-function report(){return box('Offline issue package',`<div class=tools>${btn('Project JSON','save()','primary')}${btn('Consumers CSV',"csv('Consumers',schedule())")}${btn('Pipe MTO CSV',"csv('Lines',mto())")}${btn('Simulation CSV','traceCSV()')}${btn('Print / PDF','printReport()')}</div><p>Save JSON to resume work. The report includes project inputs, event definitions, consumer schedule and line results. Printing requires a browser with print support.</p>`)+box('Pipe schedule · '+f(sum(P.p.map(e=>e.len)),1)+' m installed',staticTable(mto())+'<p>Includes isolated lines. Minimum ID is an initial velocity estimate at observed flow and pressure. Select a commercial bore, recalculate distribution and verify pressure. Fittings and valves require separate counts.</p>')+box('Pipe quantities',table('Material|ID mm|Segments|Total m',unique(P.p.map(e=>JSON.stringify([e.material,e.d]))).map(key=>{let [m,d]=JSON.parse(key),a=P.p.filter(e=>e.material===m&&e.d===d);return [esc(m),d,a.length,f(sum(a.map(e=>e.len)))]})))}
+function datasheets(){let b=P.b,s=sizing();return [['Equipment','Rating','Duty / standby','Control or condition','Status'],
+['Compressor',f(b.gross,3)+' Nm³/min each x '+b.units+' · discharge '+f(b.discharge)+' barg',b.duty+' duty / '+(b.units-b.duty)+' standby','Load '+f(b.on)+' / unload '+f(b.off)+' barg · delay '+b.delay+' s',check(s.net>=s.design)],
+['Dryer',f(b.dryer,3)+' Nm³/min each x '+b.trains,'Corrected inlet '+f(s.treated,3)+' Nm³/min','Loss '+f(b.dp)+' bar · purge '+f(b.purge)+' % · dew point '+f(b.pdp)+' °C',check(s.treated>=R.capacity)],
+['Main receiver',f(b.vol,2)+' m³ each x '+b.nv+' = '+f(R.V,2)+' m³','Initial '+f(b.start)+' barg','Floor '+f(b.floor)+' barg · lowest '+f(R.low,3)+' barg',check(!R.below&&!R.depleted)],
+['Penstock local',f(b.pen,3)+' m³','Initial '+f(b.localHigh)+' barg','Floor '+f(b.localMin)+' barg · static screen '+f(localRows()[1][4],3)+' m³',check(localRows()[1][6].includes('OK'))],
+['Hopper local',f(b.gate,3)+' m³','Initial '+f(b.localHigh)+' barg','Floor '+f(b.localMin)+' barg · static screen '+f(localRows()[2][4],3)+' m³',check(localRows()[2][6].includes('OK'))]]}
+function lineList(){return [['Segment','From','To','Material','ID mm','Length m','ΣK','Valves','Open','Max NL/s','Max m/s','Max loss bar'],...P.p.map((e,i)=>{let a=R.maxPipe[i];return [e.id,e.a,e.b,e.material,e.d,e.len,e.k,e.valves??0,e.open?'Yes':'No',f(a.q,3),f(a.v,3),a.ok&&!R.bad?f(a.dp,6):'—']})]}
+function testPlan(){return [['Class','Scope','Check','Criterion','Status'],
+['L · Page layout','Startup, 10 tabs, dialog, warnings, error states, 1080 and 760 viewports, A4 print','No overlap, clipping or unreachable controls','§18.2 layout criteria',check(false,false)],
+['E · Element physical operation','All buttons, inputs, selects, sliders, diagram drag and keyboard paths, modal focus and return','Keyboard and pointer operation, focus order and return','§18.2 interaction criteria',check(false,false)],
+['F · Function','Replay 3,652 values, 7 presets, V8A example, V8B ring/mixed/local, isolation, residuals, JSON round trip, CSV escape','Correct output, invalid input rejection and recovery','§6.3 F criteria',check(false,false)]]}
+function report(){return box('Offline issue package',`<div class=tools>${btn('Project JSON','save()','primary')}${btn('Consumers CSV',"csv('Consumers',schedule())")}${btn('Pipe MTO CSV',"csv('Lines',mto())")}${btn('Datasheets CSV',"csv('Datasheets',datasheets())")}${btn('Line list CSV',"csv('LineList',lineList())")}${btn('Test plan CSV',"csv('TestPlan',testPlan())")}${btn('Simulation CSV','traceCSV()')}${btn('Print / PDF','printReport()')}</div><p>Save JSON to resume work. The report includes project inputs, event definitions, consumer schedule, datasheets, line list, test plan and line results. Printing requires a browser with print support.</p>`)+box('Equipment datasheets',staticTable(datasheets().map(r=>r.map(x=>typeof x==='string'&&x.includes('<b')?x.replace(/<[^>]+>/g,''):x))))+box('Pipe schedule · '+f(sum(P.p.map(e=>e.len)),1)+' m installed',staticTable(mto())+'<p>Includes isolated lines. Minimum ID is an initial velocity estimate at observed flow and pressure. Select a commercial bore, recalculate distribution and verify pressure.</p>')+box('Line list with fittings and valves',staticTable(lineList()))+box('Pipe quantities',table('Material|ID mm|Segments|Total m',unique(P.p.map(e=>JSON.stringify([e.material,e.d]))).map(key=>{let [m,d]=JSON.parse(key),a=P.p.filter(e=>e.material===m&&e.d===d);return [esc(m),d,a.length,f(sum(a.map(e=>e.len)))]})))+box('Verification test plan',staticTable(testPlan()))}
 function original(){return `<div class=notice>Read-only baseline · Sheet IV, rows 38–3689. Workbook supply schedule and 12 m³ online. Project edits do not affect this page.</div><div class=cards>${card('Replay minimum',f(legacy.low,5),'barg')}${card('Minimum at',legacy.at+' s','IV N246')}${card('Below 6.05 barg',legacy.rows.filter(r=>r.p<6.05).length+' s','One-second samples')}${card('Max error · bar',legacy.err.toExponential(2),'Against stored N')}</div>`+box('Original pressure record',chart(legacy.rows,6.05)+btn('Replay CSV',`csv('Replay',[['s','Demand NL/s','Supply NL/s','Calculated barg','Stored barg'],...legacy.rows.map((r,i)=>[i,r.q,r.s,r.p,ref[i]])])`))}
 function download(name,data,type){let url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download='Airworks-'+name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function csv(name,data){download(name+'.csv','\ufeff'+data.map(r=>r.map(x=>'"'+(typeof x==='string'&&/^\s*[=+@-]/.test(x)&&!Number.isFinite(+x)?"'":'')+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')}
@@ -416,10 +656,10 @@ function traceCSV(){csv('Simulation',[['s','Demand NL/s','Supply NL/s','Receiver
 function save(){download('project.json',JSON.stringify(P,null,2),'application/json');dirty=false;el('dirty').textContent='JSON exported'}
 el('open').onchange=async ev=>{let file=ev.target.files[0];if(!file)return;ev.target.value='';try{let x=JSON.parse(await file.text());validate(x);for(let s of x.saved){if(!Array.isArray(s.result))throw Error('Invalid case');validate({...s.data,saved:[]})}
 if(dirty&&!confirm('Replace unsaved edits?'))return;change(()=>{P=x;page=0;search=group=''});dirty=false;render()}catch(e){alert(e.message)}};
-window.addEventListener('beforeprint',()=>preparePaper());function printReport(){preparePaper();window.print()}function preparePaper(){let b=P.b,prior=zoom;zoom=86400;el('paper').innerHTML=`<h1>${esc(b.name)} · ${esc(b.rev)}</h1><p>${esc(b.doc)} / ${esc(b.caseName)} · Preliminary engineering · Airworks v7</p>${metrics()}${warnings()}${checks()}${chart(R.rows,b.floor,false)}${book()}<h2 class=page>Project inputs</h2>${table('Parameter|Value|Parameter|Value',range(Math.ceil(Object.keys(labels).length/2)).map(i=>Object.keys(labels).slice(i*2,i*2+2).flatMap(k=>[labels[k],esc(b[k])])))}${table('Duty|NL/stroke|Draw Nm³|Pressure barg|Required m³|Online m³|Check',localRows())}<h2 class=page>Operating sequence</h2>${table('User|Mode|Start s|Duration s|NL/s input|Concurrent ×|Period s|Count',P.events.map(e=>[esc(e.user),esc(e.mode),e.start,e.duration,e.q,e.mult,e.every,e.reps]))}${timeline()}<h2 class=page>Network at peak draw · ${R.pt} s · line labels in mbar</h2>${diagram(R.pt)}${staticTable(lineData(R.pt))}${staticTable(mto())}<h2 class=page>Consumer register</h2>${staticTable(schedule().map(r=>r.map(x=>typeof x==='number'&&!Number.isInteger(x)?f(x,4):x)))}`;zoom=prior}
+window.addEventListener('beforeprint',()=>preparePaper());function printReport(){preparePaper();window.print()}function preparePaper(){let b=P.b,prior=zoom;zoom=86400;el('paper').innerHTML=`<h1>${esc(b.name)} · ${esc(b.rev)}</h1><p>${esc(b.doc)} / ${esc(b.caseName)} · Preliminary engineering · Airworks v7.2</p>${metrics()}${warnings()}${checks()}${chart(R.rows,b.floor,false)}${book()}<h2 class=page>Project inputs</h2>${table('Parameter|Value|Parameter|Value',range(Math.ceil(Object.keys(labels).length/2)).map(i=>Object.keys(labels).slice(i*2,i*2+2).flatMap(k=>[labels[k],esc(b[k])])))}${table('Duty|NL/stroke|Draw Nm³|Pressure barg|Required m³|Online m³|Check',localRows())}<h2 class=page>Operating sequence</h2>${table('User|Mode|Start s|Duration s|NL/s input|Concurrent ×|Period s|Count',P.events.map(e=>[esc(e.user),esc(e.mode),e.start,e.duration,e.q,e.mult,e.every,e.reps]))}${timeline()}<h2 class=page>Network at peak draw · ${R.pt} s · line labels in mbar</h2>${diagram(R.pt)}${staticTable(lineData(R.pt))}${staticTable(mto())}<h2 class=page>Equipment datasheets</h2>${staticTable(datasheets().map(r=>r.map(x=>typeof x==='string'&&x.includes('<b')?x.replace(/<[^>]+>/g,''):x)))}<h2 class=page>Line list with fittings and valves</h2>${staticTable(lineList())}<h2 class=page>Consumer register</h2>${staticTable(schedule().map(r=>r.map(x=>typeof x==='number'&&!Number.isInteger(x)?f(x,4):x)))}<h2 class=page>Verification test plan</h2>${staticTable(testPlan())}`;zoom=prior}
 function render(){
 let scroll=[...document.querySelectorAll('main .scroll')].map(x=>[x.scrollLeft,x.scrollTop]);el('dirty').textContent=dirty?'Unsaved changes':'Offline study';
-el('nav').innerHTML='<div class=kicker>Engineering</div>'+names.map((n,i)=>`<button class="${i===page?'active':''}" onclick="go(${i})"><span>${String(i).padStart(2,'0')}</span>${n}</button>`).join('')+'<div class=foot>Preliminary design<br>Single source · Dry air<br>SI units · 1 s steps</div>';
+el('nav').innerHTML='<div class=kicker>Engineering</div>'+names.map((n,i)=>`<button type="button" class="${i===page?'active':''}" onclick="go(${i})"><span>${String(i).padStart(2,'0')}</span>${n}</button>`).join('')+'<div class=foot>Preliminary design<br>Single source · Dry air<br>SI units · 1 s steps</div>';
 el('main').innerHTML=`<div class=bar><div><div class=kicker>${esc(P.b.doc)} &nbsp; / &nbsp; ${esc(P.b.rev)}</div><h1>${names[page]}</h1><p>${esc(P.b.name)} &nbsp; · &nbsp; ${esc(P.b.caseName)}</p></div><span class=pill>PRELIMINARY · VERIFY INPUTS</span></div>`+[overview,basis,consumers,sequence,supply,piping,compare,book,report,original][page]();
 if(page===2)helpers();document.querySelectorAll('main .scroll').forEach((x,i)=>{if(scroll[i])x.scrollTo(...scroll[i])})}
 R=simulate(P);render();

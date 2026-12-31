@@ -1,0 +1,275 @@
+{
+  "metadata": {
+    "projectName": "Compressed Air System EPC Review and Designer",
+    "abbreviation": "CAS",
+    "revision": "1.7",
+    "date": "2026-12-31",
+    "author": "CodeBuddy (AI)",
+    "status": "Phase 5 closed (T5.1 and T5.2 complete; V8B ring, mixed-network and local-receiver verification complete, I019 ALIGNED); Phase 4 closed; P0 basis reconciliation deferred by owner instruction; T7.3/T8 gaps remain open",
+    "governingGuidelines": "AGENTS.md rev 1.90",
+    "activeWorkplan": "workplan/Compressed-Air-EPC-Review-and-Development-Plan-v1.8.md",
+    "archivedWorkplans": [
+      "archive/Compressed-Air-EPC-Review-and-Development-Plan-v1.0.md",
+      "archive/Compressed-Air-EPC-Review-and-Development-Plan-v1.1.md",
+      "archive/Compressed-Air-EPC-Review-and-Development-Plan-v1.2.md",
+      "archive/Compressed-Air-EPC-Review-and-Development-Plan-v1.3.md",
+      "archive/Compressed-Air-EPC-Review-and-Development-Plan-v1.4.md",
+      "archive/Compressed-Air-EPC-Review-and-Development-Plan-v1.5.md",
+      "archive/Compressed-Air-EPC-Review-and-Development-Plan-v1.6.md",
+      "archive/Compressed-Air-EPC-Review-and-Development-Plan-v1.7.md"
+    ],
+    "activeIssueLog": "log/issue_log.md",
+    "activeUpdateLog": "log/update_log.md",
+    "activeTestLog": "log/test_log.md",
+    "logScheme": "Project-wide sequential Ixxx / Uxxx / TLxxx; canonical 9-field issue table"
+  },
+  "architecture": {
+    "deliverable": "Compressed-Air-Designer-v7.html",
+    "type": "Standalone offline HTML5 single file with embedded CSS, SVG and vanilla JavaScript",
+    "externalRuntimeDependencies": [],
+    "htmlVersion": "V7.2",
+    "lines": 667,
+    "bytes": 183090,
+    "functionCount": 121,
+    "pages": [
+      "Overview",
+      "Design basis",
+      "Consumers",
+      "Sequence",
+      "Supply & storage",
+      "Piping network",
+      "Case comparison",
+      "Calculation book",
+      "Reports & MTO",
+      "Workbook replay"
+    ]
+  },
+  "dataFlows": [
+    {
+      "id": "DF1",
+      "name": "Embedded legacy fixture to replay",
+      "path": "raw[6] -> ref (3,652 stored barg values); raw[0..5] -> hist (6 one-second traces) -> replay() -> legacy"
+    },
+    {
+      "id": "DF2",
+      "name": "Seed register to dynamic case",
+      "path": "seed (168 consumers) + base + pipes(0) + 8 events -> initial() -> makeMain() -> P (v:7 project object)"
+    },
+    {
+      "id": "DF3",
+      "name": "Project object to solution",
+      "path": "P -> validate() -> simulate() -> network() spanning tree with loop bisection and 1 s isothermal integration -> R"
+    },
+    {
+      "id": "DF4",
+      "name": "Solution to views and exports",
+      "path": "R -> metrics(), checks(), chart(), diagram(), lineData(), sizing(), localRows(), book(), trace(), datasheets(), lineList(), testPlan(), mto(), schedule(), csv(), save(), printReport()"
+    }
+  ],
+  "schemas": {
+    "projectObject": {
+      "versionField": "v",
+      "acceptedValue": [5, 7],
+      "contract": "v5-v7 project object with b, n, p, u, events, saved, optional main; provenance fields on consumers",
+      "validation": "validate() in Compressed-Air-Designer-v7.html",
+      "exportEscape": "csv() escapes spreadsheet formula prefixes = + @ -"
+    },
+    "sharedKnowledgeSchema": {
+      "expectedPath": "config/schemas/knowledge_base_schema.json",
+      "status": "MISSING in this repository; validation against the shared schema is pending"
+    }
+  },
+  "domainConcepts": [
+    "Normal reference volume and dry air mass conservation",
+    "Daily demand and coincident transient event schedule",
+    "Firm net compressor delivery, purge and dryer correction",
+    "Isothermal receiver inventory and automatic loading band",
+    "Dedicated wet, dry and local emergency storage",
+    "Radial, header and ring distribution with Darcy friction and fitting K",
+    "End-user pressure margin, minimum pressure and UNVERIFIED status"
+  ],
+  "dependencies": [
+    {
+      "name": "Node.js",
+      "version": "v20.18.0",
+      "use": "Read-only extraction and execution of embedded HTML JavaScript for regression checks"
+    },
+    {
+      "name": "Workbook 131236-WIL00-CL-M-0001- 5 mins priming.xlsx",
+      "status": "Source of embedded fixture; not present in this repository"
+    },
+    {
+      "name": "Specifications and BIM model named on sheet I",
+      "status": "Unavailable for independent review"
+    }
+  ],
+  "functions": [
+    "replay",
+    "network",
+    "profile",
+    "validate",
+    "simulate",
+    "simulateClassic",
+    "simulateMixed",
+    "localTankDefs",
+    "sizing",
+    "localRows",
+    "localDyn",
+    "diagram",
+    "mainPanel",
+    "lineEditor",
+    "sourcePanel",
+    "addSource",
+    "toggleSource",
+    "freeDiagram",
+    "pointForm",
+    "teeKey",
+    "mapKey",
+    "modalFocusSelector",
+    "openModal",
+    "preset",
+    "book",
+    "formulas",
+    "trace",
+    "traceSelect",
+    "datasheets",
+    "lineList",
+    "testPlan",
+    "preparePaper",
+    "render",
+    "save",
+    "csv",
+    "printReport"
+  ],
+  "workflows": [
+    {
+      "phase": 0,
+      "name": "Governance and baseline",
+      "status": "Complete",
+      "exitEvidence": "Ten §7 directories, knowledge.json, three logs, TL001, archived plans and active plan"
+    },
+    {
+      "phase": 1,
+      "name": "Design basis, consumer register and network connection data",
+      "status": "Awaiting decision (I002-I007 deferred; T1.3 HTML provenance and revision metadata complete)",
+      "exitEvidence": "Signed consumer matrix, approved P&ID topology, event table, minimum pressure and service quality per tag, provenance fields, HTML revision metadata"
+    },
+    {
+      "phase": 2,
+      "name": "Operating sequence and demand simulation",
+      "status": "Planned",
+      "exitEvidence": "Reproduce 454.205 Nm3/day and 5.18851 barg legacy case; explain corrected deltas; reconciled event traces and interlock logic"
+    },
+    {
+      "phase": 3,
+      "name": "Compressor, dryer and receiver sizing",
+      "status": "Planned",
+      "exitEvidence": "Vendor curves, purge schedule, initial pressure bound, local storage screens, cycling and energy screen"
+    },
+    {
+      "phase": 4,
+      "name": "Dedicated lines, dead-end headers and branched networks",
+      "status": "Complete (T4.1 and T4.2 complete; V8A acceptance and browser element checks pass; closure recorded 2026-12-31)",
+      "exitEvidence": "Fixed template UI; §3.3 V8A acceptance example 60/50/30, 40/30/30 with B unavailable, 10 NL/s with B/C disconnected, capped-stub MTO (TL003); page layout and element physical operation pass (TL002/TL003); reports/Phase-4-Verification-Report.md"
+    },
+    {
+      "phase": 5,
+      "name": "Ring mains, interconnected loops and hybrid networks",
+      "status": "Complete (T5.1 and T5.2 complete; V8B ring, mixed-network, multiple-source and local-receiver verification pass; I019 ALIGNED; closure recorded 2026-12-31)",
+      "exitEvidence": "T5.1 verified ring convergence, symmetric split, closed-leg radial match, maximum loop residual 1.79e-11 bar2 and ring isolation (TL004); T5.2 verified mixed ring/cross-tie+auxiliary source with mass residuals below 1e-6 NL/s, local receiver supply/recharge without double counting, substep refinement 1/2/4/8 and validation/JSON round trip (TL005, 16/16 combined tests); browser mixed controls and 1080/760 layout pass; reports/Phase-5-Verification-Report.md"
+    },
+    {
+      "phase": 6,
+      "name": "Integrated dynamic simulation and failure analysis",
+      "status": "Planned",
+      "exitEvidence": "Minimum case library with repeated sustainable periods; failure modes; residuals and independent software comparison"
+    },
+    {
+      "phase": 7,
+      "name": "Calculation reports, help system and MTO",
+      "status": "In progress (T7.1 and T7.2 complete; JSON file round trip pending)",
+      "exitEvidence": "Per-input calculation book traceability; datasheets, line list and test plan; offline JSON, CSV and print delivery"
+    },
+    {
+      "phase": 8,
+      "name": "Engineering verification and release",
+      "status": "In progress (TL002 browser report complete; unit tests and checker sign-off pending)",
+      "exitEvidence": "Independent checker sign-off, offline browser tests, JSON round trip, named revisions, FAT and SAT records"
+    }
+  ],
+  "generatedArtifacts": [
+    {
+      "file": "Compressed-Air-Designer-v7.html",
+      "producer": "Project engineering author; V7.1 design completion by CodeBuddy (AI) under owner approval 2026-12-31",
+      "use": "Preliminary offline engineering study; not a certified selection tool"
+    },
+    {
+      "file": "workplan/Compressed-Air-EPC-Review-and-Development-Plan-v1.8.md",
+      "producer": "CodeBuddy (AI) under owner instruction 2026-12-30, 2026-12-31",
+      "use": "Active workplan with numeric phases 0-8, task status and L/E/F test classes in success criteria; T5.1/T5.2 complete, Phase 5 Complete, T4.2 and Phase 4 complete; issue details reside in log/issue_log.md; supersedes archive/Compressed-Air-EPC-Review-and-Development-Plan-v1.7.md"
+    },
+    {
+      "file": "test/test_v8a_acceptance.mjs",
+      "producer": "CodeBuddy (AI) under T4.2",
+      "use": "Node node:test V8A acceptance suite: 60/50/30 NL/s, 40/30/30 with B unavailable, 10 NL/s with B/C disconnected, capped stub flow and MTO"
+    },
+    {
+      "file": "test/test_v8b_ring.mjs",
+      "producer": "CodeBuddy (AI) under T5.1",
+      "use": "Node node:test V8B ring suite: default ring convergence, symmetric flow split, closed-leg radial match, loop residual limit and isolation/reopen"
+    },
+    {
+      "file": "test/test_v8b_mixed.mjs",
+      "producer": "CodeBuddy (AI) under T5.2",
+      "use": "Node node:test V8B mixed suite: ring/cross-tie with auxiliary source, source switch/isolation, local receiver supply and recharge, floor visibility, substep refinement and optional-field validation/JSON round trip"
+    },
+    {
+      "file": "workplan/reports/Browser-Verification-Report-V7.1.md",
+      "producer": "CodeBuddy (AI) under TL002; rev 1.1 correction",
+      "use": "§18.2 browser layout, element physical operation and function verification evidence for HTML V7.1"
+    },
+    {
+      "file": "workplan/reports/Phase-4-Verification-Report.md",
+      "producer": "CodeBuddy (AI) under T4.2/Phase 4 closure",
+      "use": "T4.1/T4.2 L/E/F evidence, V8A acceptance results and Phase 4 closure check"
+    },
+    {
+      "file": "workplan/reports/Phase-5-Verification-Report.md",
+      "producer": "CodeBuddy (AI) under T5.2/Phase 5 closure",
+      "use": "T5.1/T5.2 L/E/F evidence, V8B ring/mixed/local results, residuals, substep refinement and Phase 5 closure check"
+    },
+    {
+      "file": "log/issue_log.md",
+      "producer": "CodeBuddy (AI)",
+      "use": "Canonical issue register for all CAS findings"
+    },
+    {
+      "file": "log/update_log.md",
+      "producer": "CodeBuddy (AI)",
+      "use": "Record of controlled file revisions"
+    },
+    {
+      "file": "log/test_log.md",
+      "producer": "CodeBuddy (AI)",
+      "use": "Record of test runs, coverage and uncovered cases"
+    }
+  ],
+  "knownIssues": {
+    "baselineReference": "log/issue_log.md",
+    "counts": {
+      "P0": 6,
+      "P1": 6,
+      "P2": 1,
+      "governance": 1,
+      "verification": 8,
+      "statusSummary": {
+        "OPEN": 7,
+        "DEFERRED": 6,
+        "OPEN_PARTIAL": 1,
+        "ALIGNED": 8,
+        "total": 22
+      }
+    },
+    "criticalNote": "Receiver floor, start and cut-in all equal 6.05 barg. This leaves zero usable reserve above the floor. Do not select a larger compressor before the P0 reconciliation. I002-I007 are DEFERRED by owner instruction on 2026-12-31."
+  }
+}
